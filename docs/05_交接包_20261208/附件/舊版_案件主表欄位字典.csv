@@ -1,0 +1,121 @@
+order,column,dtype,group,source,description,missing
+1,case_key,large_string,鍵,A3,案件鍵＝法院別|案號年|字別|號（官方欄 2–5）；一案一列,不會缺
+2,court_type,large_string,法院,B1,地方法院／簡易庭（由 file_court_code 結尾判斷）,不會缺
+3,file_court_code,large_string,法院,A2,檔名法院代碼（..DV 地院、..EV 簡易庭）,不會缺
+4,period,large_string,期間,B,main（2017–2022）／extension（2023–2025）／out_of_scope,不會缺
+5,end_date,timestamp[us],期間,B,全案終結日期（欄 16–18，民國轉西元）,NaT＝無效日期
+6,end_year,int16,期間,B,終結年（西元）,<NA>＝無效日期
+7,first_instance_class,large_string,B1 一審,B1,可確認一審／非一審／待確認（見 case_word_mapping.csv）,不會缺
+8,analysis_ready,bool,篩選,B,沒有任何排除原因（正式分析母體，分類方案確認前為暫定）,不會缺
+9,exclusion_reasons,large_string,篩選,B,排除原因代碼，固定順序以 ; 連接：PARSE_ERROR;DUP_CONFLICT;NOT_FIRST_INSTANCE;PENDING_FIRST_INSTANCE;SPECIAL_PROCEDURE;DATE_INVALID;OUT_OF_PERIOD,空字串＝無排除原因
+10,lawyer_combo,large_string,B2 律師,B2,雙方無／僅原告／僅被告／雙方有；任一缺 → 缺失,缺失
+11,plaintiff_lawyer,int8,B2 律師,B2,原告是否有律師（欄 14）：1／0,<NA>＝空白或非 0/1，不當成 0
+12,defendant_lawyer,int8,B2 律師,B2,被告是否有律師（欄 15）：1／0,<NA>＝空白或非 0/1，不當成 0
+13,outcome_set,large_string,B3 終結,B3,正規化後標籤的集合（排序，+ 連接）,不會缺
+14,outcome_seq,large_string,B3 終結,B3,正規化後標籤依欄位順序（> 連接）,不會缺
+15,n_outcome_labels,int8,B3 終結,B3,四欄終結情形非空數,不會缺
+16,amount_num,double,B4 金額,B4,訴訟標的金額（欄 30）轉數值（新台幣）,NaN＝空白（多為不以財產價值計算）
+17,amount_status,large_string,B4 金額,B4,ok／missing／non_numeric／zero／negative,不會缺
+18,cause_norm,large_string,B5 案由,B5,案由（欄 6）NFKC 正規化並去空白,不會缺
+19,cause_group_draft,large_string,B5 案由,B5,案由候選分類＝清大裁判書實證研究平台的 27 類（依司法院統計處「地方法院民事第一審終結事件訴訟種類」）；草案，待小組確認,其他＝不屬於任何一類
+20,cause_group_source,large_string,B5 案由,B5,cause_group_draft 從哪裡來：清大對照（這個案由在清大平台上就是這一類）／關鍵字補充（清大沒有這個案由，用補充規則分）,不會缺
+21,base_word,large_string,B1 一審,B1,字別去掉 司／地名／原／審 前綴與 更N 字尾後的基本字別,不會缺
+22,remand_round,int64,B1 一審,B1,更審次數（更一＝1）；0＝非更審；-1＝有「更」但無次數,不會缺
+23,transfer_shell,bool,B3 終結,B3,終結情形只有「移送管轄」（受移送法院可能另有新案號）,不會缺
+24,reassigned,bool,B3 終結,B3,終結情形含「改分審理庭」,不會缺
+25,dup_status,large_string,去重,A3,unique／exact_dup／conflict,不會缺
+26,conflict_kind,large_string,去重,A3,jid_only／format_only／substantive；非 conflict 為空字串,空字串＝非 conflict
+27,dup_provisional_rep,bool,去重,B,conflict 但只差裁判書 ID 或金額格式 → 代表列暫定可用（提案，待小組確認）,不會缺
+28,source_archive,large_string,追溯,A1,代表列所在的原始 7z（data/raw/cases/…），可對 raw_manifest.csv 的 SHA-256,不會缺
+29,rep_record_id,large_string,追溯,A2/A3,代表列的紀錄 ID＝<member_path>#L<行號>；最晚上傳、同月取行號大者,不會缺
+30,member_path,large_string,追溯,A2,代表列的原始 txt（相對 data/interim/civil_txt/）,不會缺
+31,line_no,int64,追溯,A2,代表列在原始 txt 的實體行號（1 起算）,不會缺
+32,package_period,large_string,追溯,A1,來源包期別：民國年（年度包）或民國年月（月包）,不會缺
+33,upload_ym,large_string,追溯,A2,代表列的上傳年月（檔名前 5 碼，民國）,不會缺
+34,encoding,large_string,解析,A2,原始檔編碼：big5hkscs（106–112）或 utf-8（113 起）,不會缺
+35,line_has_replacement,bool,解析,A2,代表列含 U+FFFD（Big5 案由 40 byte 截斷留下半字）,不會缺
+36,field_count_ok,bool,解析,A2,0! 行切成 44 個 token 且最後為空,不會缺
+37,n_tokens,int64,解析,A2,0! 行 split('!') 的 token 數（正常 44）,不會缺
+38,raw_line,large_string,原始,A2,代表列的整行原文（控制碼 0）,不會缺
+39,n_attachment_rows,int64,國賠附屬,A2,控制碼 1 行數,0＝無附屬資料
+40,attachment_continuation,bool,國賠附屬,A2,附屬資料有 3! 續行（已去 3! 後接回）,不會缺
+41,attachment_repeat_suspect,bool,國賠附屬,A2,續行第一組與前一行最後一組相同（疑似重複，未刪）,不會缺
+42,attachment_raw,large_string,國賠附屬,A2,控制碼 1 原文（多行以換行分隔，續行已接回）,空字串＝無
+43,raw_ctrl,large_string,原始欄位,官方欄 1,控制碼（原始字串，未轉型）,空字串＝原始為空
+44,raw_court_name,large_string,原始欄位,官方欄 2,法院別（原始字串，未轉型）,空字串＝原始為空
+45,raw_case_year,large_string,原始欄位,官方欄 3,案號-年（原始字串，未轉型）,空字串＝原始為空
+46,raw_case_word,large_string,原始欄位,官方欄 4,案號-字別（原始字串，未轉型）,空字串＝原始為空
+47,raw_case_no,large_string,原始欄位,官方欄 5,案號-號（原始字串，未轉型）,空字串＝原始為空
+48,raw_cause,large_string,原始欄位,官方欄 6,案由（原始字串，未轉型）,空字串＝原始為空
+49,raw_judge1,large_string,原始欄位,官方欄 7,法官名1（原始字串，未轉型）,空字串＝原始為空
+50,raw_judge2,large_string,原始欄位,官方欄 8,法官名2（原始字串，未轉型）,空字串＝原始為空
+51,raw_judge3,large_string,原始欄位,官方欄 9,法官名3（原始字串，未轉型）,空字串＝原始為空
+52,raw_orig_court,large_string,原始欄位,官方欄 10,原審(前審或確定)法院（原始字串，未轉型）,空字串＝原始為空
+53,raw_orig_case_year,large_string,原始欄位,官方欄 11,原審(前審或確定)案號-年（原始字串，未轉型）,空字串＝原始為空
+54,raw_orig_case_word,large_string,原始欄位,官方欄 12,原審(前審或確定)案號-字別（原始字串，未轉型）,空字串＝原始為空
+55,raw_orig_case_no,large_string,原始欄位,官方欄 13,原審(前審或確定)案號-號（原始字串，未轉型）,空字串＝原始為空
+56,raw_plaintiff_lawyer,large_string,原始欄位,官方欄 14,原告/上訴人是否有律師訴訟代理（原始字串，未轉型）,空字串＝原始為空
+57,raw_defendant_lawyer,large_string,原始欄位,官方欄 15,被告/被上訴人是否有律師訴訟代理（原始字串，未轉型）,空字串＝原始為空
+58,raw_end_y,large_string,原始欄位,官方欄 16,全案終結日期-年（原始字串，未轉型）,空字串＝原始為空
+59,raw_end_m,large_string,原始欄位,官方欄 17,全案終結日期-月（原始字串，未轉型）,空字串＝原始為空
+60,raw_end_d,large_string,原始欄位,官方欄 18,全案終結日期-日（原始字串，未轉型）,空字串＝原始為空
+61,raw_outcome1,large_string,原始欄位,官方欄 19,全案終結情形1（原始字串，未轉型）,空字串＝原始為空
+62,raw_outcome2,large_string,原始欄位,官方欄 20,全案終結情形2（原始字串，未轉型）,空字串＝原始為空
+63,raw_outcome3,large_string,原始欄位,官方欄 21,全案終結情形3（原始字串，未轉型）,空字串＝原始為空
+64,raw_outcome4,large_string,原始欄位,官方欄 22,全案終結情形4（原始字串，未轉型）,空字串＝原始為空
+65,raw_appealable,large_string,原始欄位,官方欄 23,得上訴（原始字串，未轉型）,空字串＝原始為空
+66,raw_not_appealable,large_string,原始欄位,官方欄 24,不得上訴（原始字串，未轉型）,空字串＝原始為空
+67,raw_can_kangao,large_string,原始欄位,官方欄 25,得抗告（原始字串，未轉型）,空字串＝原始為空
+68,raw_cannot_kangao,large_string,原始欄位,官方欄 26,不得抗告（原始字串，未轉型）,空字串＝原始為空
+69,raw_counterclaim,large_string,原始欄位,官方欄 27,被告是否反訴（原始字串，未轉型）,空字串＝原始為空
+70,raw_counterclaim_outcome,large_string,原始欄位,官方欄 28,反訴終結情形（原始字串，未轉型）,空字串＝原始為空
+71,raw_subject_type,large_string,原始欄位,官方欄 29,訴訟標的類別（原始字串，未轉型）,空字串＝原始為空
+72,raw_subject_amount,large_string,原始欄位,官方欄 30,訴訟標的金額（原始字串，未轉型）,空字串＝原始為空
+73,raw_cedaw,large_string,原始欄位,官方欄 31,裁判內容出現「消除對婦女一切形式歧視公約」（原始字串，未轉型）,空字串＝原始為空
+74,raw_crc,large_string,原始欄位,官方欄 32,裁判內容出現「兒童權利公約」（原始字串，未轉型）,空字串＝原始為空
+75,raw_two_covenants,large_string,原始欄位,官方欄 33,裁判內容出現「兩人權公約」（原始字串，未轉型）,空字串＝原始為空
+76,raw_crpd,large_string,原始欄位,官方欄 34,裁判內容出現「身心障礙者權利公約」（原始字串，未轉型）,空字串＝原始為空
+77,raw_sc_agency_type,large_string,原始欄位,官方欄 35,被請求機關之機關類別（國賠適用）（原始字串，未轉型）,空字串＝原始為空
+78,raw_sc_comp_type,large_string,原始欄位,官方欄 36,賠償類別（國賠適用）（原始字串，未轉型）,空字串＝原始為空
+79,raw_sc_court_duty,large_string,原始欄位,官方欄 37,賠償機關如為法院時之義務歸屬（國賠適用）（原始字串，未轉型）,空字串＝原始為空
+80,raw_election_office,large_string,原始欄位,官方欄 38,公職類別（選罷適用）（原始字串，未轉型）,空字串＝原始為空
+81,raw_election_type,large_string,原始欄位,官方欄 39,選舉類別（選罷適用）（原始字串，未轉型）,空字串＝原始為空
+82,raw_plaintiff_identity,large_string,原始欄位,官方欄 40,原告身分（選罷適用）（原始字串，未轉型）,空字串＝原始為空
+83,raw_defendant_identity,large_string,原始欄位,官方欄 41,被告身分（選罷適用）（原始字串，未轉型）,空字串＝原始為空
+84,raw_appellant_type,large_string,原始欄位,官方欄 42,上訴或抗告人別（上訴或抗告適用）（原始字串，未轉型）,空字串＝原始為空
+85,raw_jid,large_string,原始欄位,官方欄 43,裁判書ID（原始字串，未轉型）,空字串＝原始為空
+86,terminated,bool,解析,A2,此事件是否由 # 行正常結束（False＝後面直接接另一筆 0! 行）,不會缺
+87,jid_court_code,large_string,裁判書ID,A3,裁判書 ID 第 1 段：法院代碼,不會缺
+88,jid_date,large_string,裁判書ID,A3,裁判書 ID 第 5 段：裁判日期 YYYYMMDD（西元）,不會缺
+89,jid_seq,large_string,裁判書ID,A3,裁判書 ID 第 6 段：序號,不會缺
+90,jid_mismatch,bool,裁判書ID,A3,裁判書 ID 的年／字別／號與欄 3–5 不一致（年份去前導 0 比較）,不會缺
+91,jid_court_differs_from_file,bool,裁判書ID,A3,裁判書 ID 法院代碼與檔名代碼不同,不會缺
+92,content_sig,large_string,去重,A3,43 欄＋附屬資料原文的 MD5，用來判斷版本是否相同,不會缺
+93,n_versions,int64,去重,A3,此案在所有上傳檔中出現的紀錄數,不會缺
+94,n_distinct_content,int64,去重,A3,內容不同的版本數,不會缺
+95,uploads,large_string,追溯,A3,此案所有版本的上傳年月，依時間排序，; 分隔,不會缺
+96,n_member_files,int64,去重,A3,出現在幾個不同的原始 txt,不會缺
+97,first_upload,large_string,追溯,A3,此案最早出現的上傳年月,不會缺
+98,same_file_dup,bool,去重,A3,同一個 txt 內出現多筆,不會缺
+99,conflict_fields,large_string,去重,A3,conflict 時不同的欄位（; 分隔）,空字串＝非 conflict
+100,amount_format_only,bool,去重,A3,金額只差數字格式（如 250000 vs 250000.0）,不會缺
+101,dup_conflict,bool,去重,A3,dup_status == conflict,不會缺
+102,has_first_only_label,bool,B1 一審,B1,四欄終結情形中有一審專屬標籤（勝訴、敗訴、勝敗互見、裁定駁回、支付命令撤回聲明異議）,不會缺
+103,has_higher_only_label,bool,B1 一審,B1,四欄終結情形中有二審以上專屬標籤,不會缺
+104,procedure_rule,large_string,B1 一審,B1,附表 1 規則判定的區段：一審／二審／更審／再審／抗告／第三人撤銷訴訟／待確認:…,不會缺
+105,official_case_group,large_string,B1 一審,B1,官方字別表裡這個字別的「案件種類」，例如 民事訴訟、民事二審、民事再審,空字串＝官方表沒有這個字別
+106,case_level,large_string,B1 一審,B1,層級：一審／二審／再審／抗告／第三人撤銷訴訟／調解等,空字串＝無法判斷
+107,special_procedure,large_string,B1 一審,B1,依官方表是第一審、但性質特殊的程序：除權判決／選舉訴訟,空字串＝不是特殊程序
+108,first_instance_basis,large_string,B1 一審,B1,分類依據文字,不會缺
+109,word_judicial_officer,bool,B1 一審,B1,字別含「司」前綴（司法事務官）,不會缺
+110,word_place_prefix,large_string,B1 一審,B1,字別的地名前綴（北、板、竹北…）,空字串＝無
+111,word_indigenous,bool,B1 一審,B1,字別含「原」前綴（原住民族專庭）,不會缺
+112,word_pre_review,bool,B1 一審,B1,字別含「審」前綴,不會缺
+113,label_level_mismatch,bool,B1 一審,B1,判為一審但有二審以上專屬標籤,不會缺
+114,lawyer_code_invalid,bool,B2 律師,B2,欄 14 或 15 不是 0/1,不會缺
+115,outcome_has_repeat,bool,B3 終結,B3,同一案四欄中有重複標籤,不會缺
+116,outcome_label_unknown,bool,B3 終結,B3,有標籤正規化後不在附表 1,不會缺
+117,counterclaim,int8,B3 終結,B3,被告是否反訴（欄 27）：1／0,<NA>＝空白
+118,cause_maybe_truncated,bool,B5 案由,B5,案由 Big5 長度 ≥39 byte 或含半字，可能被 40 byte 上限截斷,不會缺
+119,cause_group_own_draft,large_string,B5 案由,B5,我們先前自訂的 18 類草案，只保留作對照,其他＝沒有規則符合
+120,special_fields_nonempty,bool,B6,B6,國賠或選罷特殊欄位（欄 35–41）任一非空,不會缺

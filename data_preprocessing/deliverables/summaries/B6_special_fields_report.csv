@@ -1,0 +1,9 @@
+field,applies_to,nonempty_all_cases,nonempty_analysis_ready,nonempty_ready_by_base_word,decision
+raw_sc_agency_type,國賠,5258,4769,國=1939; 重國=1289; 國簡=844; 國小=697,僅保留原始值
+raw_sc_comp_type,國賠,5258,4769,國=1939; 重國=1289; 國簡=844; 國小=697,僅保留原始值
+raw_sc_court_duty,國賠,609,563,重國=240; 國=164; 國小=93; 國簡=66,僅保留原始值
+raw_election_office,選罷,710,0,,僅保留原始值
+raw_election_type,選罷,689,0,,僅保留原始值
+raw_plaintiff_identity,選罷,710,0,,不得作為一般案件標籤（原告/被告身分僅選罷事件適用）
+raw_defendant_identity,選罷,710,0,,不得作為一般案件標籤（原告/被告身分僅選罷事件適用）
+raw_appellant_type,上訴或抗告,61622,0,,僅保留原始值

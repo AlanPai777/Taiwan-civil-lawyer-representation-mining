@@ -1,0 +1,13 @@
+# 太大的資料：不放進 git
+data_preprocessing/deliverables/cases_master.parquet
+data_preprocessing/deliverables/mappings/excluded_cases.csv
+data_preprocessing/deliverables/excel/
+data_preprocessing/data/raw/cases/
+data_preprocessing/data/raw/docs/
+data_preprocessing/data/interim/
+analysis/data/excluded.csv
+
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store

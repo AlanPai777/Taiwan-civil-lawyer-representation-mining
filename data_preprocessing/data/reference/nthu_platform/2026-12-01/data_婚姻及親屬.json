@@ -1,0 +1,438 @@
+[
+ {
+  "court": "高雄地方法院",
+  "abbr": "高雄",
+  "county": "高雄市",
+  "lat": 22.6273,
+  "lng": 120.3014,
+  "count": 104,
+  "pct": 63.0,
+  "lawyerRate": 11.5,
+  "topCats": [
+   {
+    "name": "離婚",
+    "count": 47,
+    "pct": 45.2
+   },
+   {
+    "name": "給付扶養費",
+    "count": 21,
+    "pct": 20.2
+   },
+   {
+    "name": "離婚等",
+    "count": 11,
+    "pct": 10.6
+   },
+   {
+    "name": "返還代墊扶養費",
+    "count": 6,
+    "pct": 5.8
+   },
+   {
+    "name": "給付贍養費",
+    "count": 4,
+    "pct": 3.8
+   },
+   {
+    "name": "其他",
+    "count": 15,
+    "pct": 14.4
+   }
+  ]
+ },
+ {
+  "court": "橋頭地方法院",
+  "abbr": "橋頭",
+  "county": "高雄市",
+  "lat": 22.7547,
+  "lng": 120.304,
+  "count": 17,
+  "pct": 10.3,
+  "lawyerRate": 17.6,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費",
+    "count": 4,
+    "pct": 23.5
+   },
+   {
+    "name": "給付扶養費",
+    "count": 3,
+    "pct": 17.6
+   },
+   {
+    "name": "給付扶養費等",
+    "count": 2,
+    "pct": 11.8
+   },
+   {
+    "name": "判決離婚",
+    "count": 1,
+    "pct": 5.9
+   },
+   {
+    "name": "履行離婚協議",
+    "count": 1,
+    "pct": 5.9
+   },
+   {
+    "name": "其他",
+    "count": 6,
+    "pct": 35.3
+   }
+  ]
+ },
+ {
+  "court": "臺南地方法院",
+  "abbr": "臺南",
+  "county": "臺南市",
+  "lat": 22.991,
+  "lng": 120.2048,
+  "count": 11,
+  "pct": 6.7,
+  "lawyerRate": 63.6,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費",
+    "count": 6,
+    "pct": 54.5
+   },
+   {
+    "name": "給付代墊扶養費",
+    "count": 2,
+    "pct": 18.2
+   },
+   {
+    "name": "給付代墊扶養費等",
+    "count": 1,
+    "pct": 9.1
+   },
+   {
+    "name": "給付扶養費用欠款",
+    "count": 1,
+    "pct": 9.1
+   },
+   {
+    "name": "返還扶養費等",
+    "count": 1,
+    "pct": 9.1
+   }
+  ]
+ },
+ {
+  "court": "臺中地方法院",
+  "abbr": "臺中",
+  "county": "臺中市",
+  "lat": 24.137,
+  "lng": 120.6869,
+  "count": 7,
+  "pct": 4.2,
+  "lawyerRate": 28.6,
+  "topCats": [
+   {
+    "name": "履行離婚協議",
+    "count": 3,
+    "pct": 42.9
+   },
+   {
+    "name": "返還代墊扶養費",
+    "count": 2,
+    "pct": 28.6
+   },
+   {
+    "name": "給付贍養費",
+    "count": 1,
+    "pct": 14.3
+   },
+   {
+    "name": "返還代墊扶養費等",
+    "count": 1,
+    "pct": 14.3
+   }
+  ]
+ },
+ {
+  "court": "新北地方法院",
+  "abbr": "新北",
+  "county": "新北市",
+  "lat": 25.0119,
+  "lng": 121.4657,
+  "count": 5,
+  "pct": 3.0,
+  "lawyerRate": 40.0,
+  "topCats": [
+   {
+    "name": "履行離婚協議",
+    "count": 2,
+    "pct": 40.0
+   },
+   {
+    "name": "履行離婚協議等",
+    "count": 1,
+    "pct": 20.0
+   },
+   {
+    "name": "給付代墊扶養費",
+    "count": 1,
+    "pct": 20.0
+   },
+   {
+    "name": "返還代墊扶養費",
+    "count": 1,
+    "pct": 20.0
+   }
+  ]
+ },
+ {
+  "court": "彰化地方法院",
+  "abbr": "彰化",
+  "county": "彰化縣",
+  "lat": 24.0717,
+  "lng": 120.544,
+  "count": 4,
+  "pct": 2.4,
+  "lawyerRate": 75.0,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費",
+    "count": 2,
+    "pct": 50.0
+   },
+   {
+    "name": "給付代墊扶養費等",
+    "count": 1,
+    "pct": 25.0
+   },
+   {
+    "name": "給付扶養費",
+    "count": 1,
+    "pct": 25.0
+   }
+  ]
+ },
+ {
+  "court": "基隆地方法院",
+  "abbr": "基隆",
+  "county": "基隆市",
+  "lat": 25.1319,
+  "lng": 121.7386,
+  "count": 3,
+  "pct": 1.8,
+  "lawyerRate": 33.3,
+  "topCats": [
+   {
+    "name": "履行離婚協議書",
+    "count": 2,
+    "pct": 66.7
+   },
+   {
+    "name": "履行離婚協議書等",
+    "count": 1,
+    "pct": 33.3
+   }
+  ]
+ },
+ {
+  "court": "南投地方法院",
+  "abbr": "南投",
+  "county": "南投縣",
+  "lat": 23.913,
+  "lng": 120.685,
+  "count": 2,
+  "pct": 1.2,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "代墊扶養費",
+    "count": 1,
+    "pct": 50.0
+   },
+   {
+    "name": "給付扶養費等",
+    "count": 1,
+    "pct": 50.0
+   }
+  ]
+ },
+ {
+  "court": "宜蘭地方法院",
+  "abbr": "宜蘭",
+  "county": "宜蘭縣",
+  "lat": 24.7592,
+  "lng": 121.7539,
+  "count": 2,
+  "pct": 1.2,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "給付扶養費",
+    "count": 1,
+    "pct": 50.0
+   },
+   {
+    "name": "給付扶養費等",
+    "count": 1,
+    "pct": 50.0
+   }
+  ]
+ },
+ {
+  "court": "花蓮地方法院",
+  "abbr": "花蓮",
+  "county": "花蓮縣",
+  "lat": 23.9911,
+  "lng": 121.6112,
+  "count": 2,
+  "pct": 1.2,
+  "lawyerRate": 50.0,
+  "topCats": [
+   {
+    "name": "給付扶養費",
+    "count": 1,
+    "pct": 50.0
+   },
+   {
+    "name": "返還代墊扶養費",
+    "count": 1,
+    "pct": 50.0
+   }
+  ]
+ },
+ {
+  "court": "嘉義地方法院",
+  "abbr": "嘉義",
+  "county": "嘉義市",
+  "lat": 23.4801,
+  "lng": 120.4491,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "士林地方法院",
+  "abbr": "士林",
+  "county": "臺北市",
+  "lat": 25.0936,
+  "lng": 121.5189,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 100.0,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "屏東地方法院",
+  "abbr": "屏東",
+  "county": "屏東縣",
+  "lat": 22.672,
+  "lng": 120.492,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "返還扶養費",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "新竹地方法院",
+  "abbr": "新竹",
+  "county": "新竹市",
+  "lat": 24.8039,
+  "lng": 120.9687,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "寵物扶養及探視權",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "桃園地方法院",
+  "abbr": "桃園",
+  "county": "桃園市",
+  "lat": 24.9936,
+  "lng": 121.3009,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "給付扶養費用等",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "臺北地方法院",
+  "abbr": "臺北",
+  "county": "臺北市",
+  "lat": 25.0375,
+  "lng": 121.5637,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 0.0,
+  "topCats": [
+   {
+    "name": "給付扶養費",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "苗栗地方法院",
+  "abbr": "苗栗",
+  "county": "苗栗縣",
+  "lat": 24.563,
+  "lng": 120.8214,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 100.0,
+  "topCats": [
+   {
+    "name": "履行離婚協議等",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ },
+ {
+  "court": "雲林地方法院",
+  "abbr": "雲林",
+  "county": "雲林縣",
+  "lat": 23.707,
+  "lng": 120.543,
+  "count": 1,
+  "pct": 0.6,
+  "lawyerRate": 100.0,
+  "topCats": [
+   {
+    "name": "返還代墊扶養費用",
+    "count": 1,
+    "pct": 100.0
+   }
+  ]
+ }
+]

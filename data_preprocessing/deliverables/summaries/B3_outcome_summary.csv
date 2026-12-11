@@ -1,0 +1,3 @@
+period,n_cases,multi_label_cases,multi_label_pct,repeat_label_cases,unknown_label_cases,transfer_shell_cases,reassigned_cases,raw_outcome1_nonempty,raw_outcome2_nonempty,raw_outcome3_nonempty,raw_outcome4_nonempty
+extension,361022,10306,2.855,13,0,19217,142,361022,10306,398,18
+main,717139,17005,2.371,51,1,38629,175,717139,16979,536,46

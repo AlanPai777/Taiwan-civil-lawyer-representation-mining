@@ -1,0 +1,1013 @@
+check,scope_type,scope,n,denominator,pct,note
+end_date_invalid_or_missing,all,all,0,1316341,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,1995,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,1998,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,1999,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2002,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2003,0,2,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2005,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2006,0,2,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2007,0,4,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2008,0,3,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2009,0,3,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2010,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2011,0,3,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2012,0,3,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2013,0,5,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2014,0,1,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2015,0,5,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2016,0,3,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2017,0,116760,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2018,0,117358,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2019,0,146881,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2020,0,149372,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2021,0,134370,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2022,0,145948,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2023,0,137976,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2024,0,134364,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2025,0,138563,0.0,民國年月日無法組成合法日期
+end_date_invalid_or_missing,end_year,2026,0,94709,0.0,民國年月日無法組成合法日期
+end_date_after_upload_month,all,all,0,1316341,0.0,
+end_date_after_upload_month,end_year,1995,0,1,0.0,
+end_date_after_upload_month,end_year,1998,0,1,0.0,
+end_date_after_upload_month,end_year,1999,0,1,0.0,
+end_date_after_upload_month,end_year,2002,0,1,0.0,
+end_date_after_upload_month,end_year,2003,0,2,0.0,
+end_date_after_upload_month,end_year,2005,0,1,0.0,
+end_date_after_upload_month,end_year,2006,0,2,0.0,
+end_date_after_upload_month,end_year,2007,0,4,0.0,
+end_date_after_upload_month,end_year,2008,0,3,0.0,
+end_date_after_upload_month,end_year,2009,0,3,0.0,
+end_date_after_upload_month,end_year,2010,0,1,0.0,
+end_date_after_upload_month,end_year,2011,0,3,0.0,
+end_date_after_upload_month,end_year,2012,0,3,0.0,
+end_date_after_upload_month,end_year,2013,0,5,0.0,
+end_date_after_upload_month,end_year,2014,0,1,0.0,
+end_date_after_upload_month,end_year,2015,0,5,0.0,
+end_date_after_upload_month,end_year,2016,0,3,0.0,
+end_date_after_upload_month,end_year,2017,0,116760,0.0,
+end_date_after_upload_month,end_year,2018,0,117358,0.0,
+end_date_after_upload_month,end_year,2019,0,146881,0.0,
+end_date_after_upload_month,end_year,2020,0,149372,0.0,
+end_date_after_upload_month,end_year,2021,0,134370,0.0,
+end_date_after_upload_month,end_year,2022,0,145948,0.0,
+end_date_after_upload_month,end_year,2023,0,137976,0.0,
+end_date_after_upload_month,end_year,2024,0,134364,0.0,
+end_date_after_upload_month,end_year,2025,0,138563,0.0,
+end_date_after_upload_month,end_year,2026,0,94709,0.0,
+end_year_before_2017,all,all,40,1316341,0.003,
+end_year_before_2017,end_year,1995,1,1,100.0,
+end_year_before_2017,end_year,1998,1,1,100.0,
+end_year_before_2017,end_year,1999,1,1,100.0,
+end_year_before_2017,end_year,2002,1,1,100.0,
+end_year_before_2017,end_year,2003,2,2,100.0,
+end_year_before_2017,end_year,2005,1,1,100.0,
+end_year_before_2017,end_year,2006,2,2,100.0,
+end_year_before_2017,end_year,2007,4,4,100.0,
+end_year_before_2017,end_year,2008,3,3,100.0,
+end_year_before_2017,end_year,2009,3,3,100.0,
+end_year_before_2017,end_year,2010,1,1,100.0,
+end_year_before_2017,end_year,2011,3,3,100.0,
+end_year_before_2017,end_year,2012,3,3,100.0,
+end_year_before_2017,end_year,2013,5,5,100.0,
+end_year_before_2017,end_year,2014,1,1,100.0,
+end_year_before_2017,end_year,2015,5,5,100.0,
+end_year_before_2017,end_year,2016,3,3,100.0,
+end_year_before_2017,end_year,2017,0,116760,0.0,
+end_year_before_2017,end_year,2018,0,117358,0.0,
+end_year_before_2017,end_year,2019,0,146881,0.0,
+end_year_before_2017,end_year,2020,0,149372,0.0,
+end_year_before_2017,end_year,2021,0,134370,0.0,
+end_year_before_2017,end_year,2022,0,145948,0.0,
+end_year_before_2017,end_year,2023,0,137976,0.0,
+end_year_before_2017,end_year,2024,0,134364,0.0,
+end_year_before_2017,end_year,2025,0,138563,0.0,
+end_year_before_2017,end_year,2026,0,94709,0.0,
+end_year_after_2025,all,all,94709,1316341,7.1949,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,1995,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,1998,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,1999,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2002,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2003,0,2,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2005,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2006,0,2,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2007,0,4,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2008,0,3,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2009,0,3,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2010,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2011,0,3,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2012,0,3,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2013,0,5,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2014,0,1,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2015,0,5,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2016,0,3,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2017,0,116760,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2018,0,117358,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2019,0,146881,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2020,0,149372,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2021,0,134370,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2022,0,145948,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2023,0,137976,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2024,0,134364,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2025,0,138563,0.0,115 年上傳檔只用來補 2025 年以前終結的案件
+end_year_after_2025,end_year,2026,94709,94709,100.0,115 年上傳檔只用來補 2025 年以前終結的案件
+raw_plaintiff_lawyer=1,all,all,223229,1316341,16.9583,
+raw_plaintiff_lawyer=1,end_year,1995,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,1998,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,1999,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,2002,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,2003,0,2,0.0,
+raw_plaintiff_lawyer=1,end_year,2005,1,1,100.0,
+raw_plaintiff_lawyer=1,end_year,2006,0,2,0.0,
+raw_plaintiff_lawyer=1,end_year,2007,1,4,25.0,
+raw_plaintiff_lawyer=1,end_year,2008,1,3,33.3333,
+raw_plaintiff_lawyer=1,end_year,2009,0,3,0.0,
+raw_plaintiff_lawyer=1,end_year,2010,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,2011,1,3,33.3333,
+raw_plaintiff_lawyer=1,end_year,2012,3,3,100.0,
+raw_plaintiff_lawyer=1,end_year,2013,3,5,60.0,
+raw_plaintiff_lawyer=1,end_year,2014,0,1,0.0,
+raw_plaintiff_lawyer=1,end_year,2015,5,5,100.0,
+raw_plaintiff_lawyer=1,end_year,2016,2,3,66.6667,
+raw_plaintiff_lawyer=1,end_year,2017,19668,116760,16.8448,
+raw_plaintiff_lawyer=1,end_year,2018,19928,117358,16.9805,
+raw_plaintiff_lawyer=1,end_year,2019,21754,146881,14.8106,
+raw_plaintiff_lawyer=1,end_year,2020,23116,149372,15.4755,
+raw_plaintiff_lawyer=1,end_year,2021,20020,134370,14.8992,
+raw_plaintiff_lawyer=1,end_year,2022,24185,145948,16.571,
+raw_plaintiff_lawyer=1,end_year,2023,24583,137976,17.8169,
+raw_plaintiff_lawyer=1,end_year,2024,25017,134364,18.6188,
+raw_plaintiff_lawyer=1,end_year,2025,26789,138563,19.3334,
+raw_plaintiff_lawyer=1,end_year,2026,18152,94709,19.1661,
+raw_plaintiff_lawyer=0,all,all,1093112,1316341,83.0417,
+raw_plaintiff_lawyer=0,end_year,1995,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,1998,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,1999,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,2002,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,2003,2,2,100.0,
+raw_plaintiff_lawyer=0,end_year,2005,0,1,0.0,
+raw_plaintiff_lawyer=0,end_year,2006,2,2,100.0,
+raw_plaintiff_lawyer=0,end_year,2007,3,4,75.0,
+raw_plaintiff_lawyer=0,end_year,2008,2,3,66.6667,
+raw_plaintiff_lawyer=0,end_year,2009,3,3,100.0,
+raw_plaintiff_lawyer=0,end_year,2010,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,2011,2,3,66.6667,
+raw_plaintiff_lawyer=0,end_year,2012,0,3,0.0,
+raw_plaintiff_lawyer=0,end_year,2013,2,5,40.0,
+raw_plaintiff_lawyer=0,end_year,2014,1,1,100.0,
+raw_plaintiff_lawyer=0,end_year,2015,0,5,0.0,
+raw_plaintiff_lawyer=0,end_year,2016,1,3,33.3333,
+raw_plaintiff_lawyer=0,end_year,2017,97092,116760,83.1552,
+raw_plaintiff_lawyer=0,end_year,2018,97430,117358,83.0195,
+raw_plaintiff_lawyer=0,end_year,2019,125127,146881,85.1894,
+raw_plaintiff_lawyer=0,end_year,2020,126256,149372,84.5245,
+raw_plaintiff_lawyer=0,end_year,2021,114350,134370,85.1008,
+raw_plaintiff_lawyer=0,end_year,2022,121763,145948,83.429,
+raw_plaintiff_lawyer=0,end_year,2023,113393,137976,82.1831,
+raw_plaintiff_lawyer=0,end_year,2024,109347,134364,81.3812,
+raw_plaintiff_lawyer=0,end_year,2025,111774,138563,80.6666,
+raw_plaintiff_lawyer=0,end_year,2026,76557,94709,80.8339,
+raw_plaintiff_lawyer=blank,all,all,0,1316341,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,1995,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,1998,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,1999,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2002,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2003,0,2,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2005,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2006,0,2,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2007,0,4,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2008,0,3,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2009,0,3,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2010,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2011,0,3,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2012,0,3,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2013,0,5,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2014,0,1,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2015,0,5,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2016,0,3,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2017,0,116760,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2018,0,117358,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2019,0,146881,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2020,0,149372,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2021,0,134370,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2022,0,145948,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2023,0,137976,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2024,0,134364,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2025,0,138563,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=blank,end_year,2026,0,94709,0.0,缺失，不可當成 0
+raw_plaintiff_lawyer=other,all,all,0,1316341,0.0,
+raw_plaintiff_lawyer=other,end_year,1995,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,1998,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,1999,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,2002,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,2003,0,2,0.0,
+raw_plaintiff_lawyer=other,end_year,2005,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,2006,0,2,0.0,
+raw_plaintiff_lawyer=other,end_year,2007,0,4,0.0,
+raw_plaintiff_lawyer=other,end_year,2008,0,3,0.0,
+raw_plaintiff_lawyer=other,end_year,2009,0,3,0.0,
+raw_plaintiff_lawyer=other,end_year,2010,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,2011,0,3,0.0,
+raw_plaintiff_lawyer=other,end_year,2012,0,3,0.0,
+raw_plaintiff_lawyer=other,end_year,2013,0,5,0.0,
+raw_plaintiff_lawyer=other,end_year,2014,0,1,0.0,
+raw_plaintiff_lawyer=other,end_year,2015,0,5,0.0,
+raw_plaintiff_lawyer=other,end_year,2016,0,3,0.0,
+raw_plaintiff_lawyer=other,end_year,2017,0,116760,0.0,
+raw_plaintiff_lawyer=other,end_year,2018,0,117358,0.0,
+raw_plaintiff_lawyer=other,end_year,2019,0,146881,0.0,
+raw_plaintiff_lawyer=other,end_year,2020,0,149372,0.0,
+raw_plaintiff_lawyer=other,end_year,2021,0,134370,0.0,
+raw_plaintiff_lawyer=other,end_year,2022,0,145948,0.0,
+raw_plaintiff_lawyer=other,end_year,2023,0,137976,0.0,
+raw_plaintiff_lawyer=other,end_year,2024,0,134364,0.0,
+raw_plaintiff_lawyer=other,end_year,2025,0,138563,0.0,
+raw_plaintiff_lawyer=other,end_year,2026,0,94709,0.0,
+raw_defendant_lawyer=1,all,all,151032,1316341,11.4736,
+raw_defendant_lawyer=1,end_year,1995,0,1,0.0,
+raw_defendant_lawyer=1,end_year,1998,0,1,0.0,
+raw_defendant_lawyer=1,end_year,1999,0,1,0.0,
+raw_defendant_lawyer=1,end_year,2002,0,1,0.0,
+raw_defendant_lawyer=1,end_year,2003,1,2,50.0,
+raw_defendant_lawyer=1,end_year,2005,0,1,0.0,
+raw_defendant_lawyer=1,end_year,2006,1,2,50.0,
+raw_defendant_lawyer=1,end_year,2007,2,4,50.0,
+raw_defendant_lawyer=1,end_year,2008,1,3,33.3333,
+raw_defendant_lawyer=1,end_year,2009,0,3,0.0,
+raw_defendant_lawyer=1,end_year,2010,0,1,0.0,
+raw_defendant_lawyer=1,end_year,2011,2,3,66.6667,
+raw_defendant_lawyer=1,end_year,2012,2,3,66.6667,
+raw_defendant_lawyer=1,end_year,2013,0,5,0.0,
+raw_defendant_lawyer=1,end_year,2014,0,1,0.0,
+raw_defendant_lawyer=1,end_year,2015,4,5,80.0,
+raw_defendant_lawyer=1,end_year,2016,2,3,66.6667,
+raw_defendant_lawyer=1,end_year,2017,13919,116760,11.921,
+raw_defendant_lawyer=1,end_year,2018,14021,117358,11.9472,
+raw_defendant_lawyer=1,end_year,2019,15233,146881,10.371,
+raw_defendant_lawyer=1,end_year,2020,15994,149372,10.7075,
+raw_defendant_lawyer=1,end_year,2021,13638,134370,10.1496,
+raw_defendant_lawyer=1,end_year,2022,16520,145948,11.3191,
+raw_defendant_lawyer=1,end_year,2023,16389,137976,11.8782,
+raw_defendant_lawyer=1,end_year,2024,16180,134364,12.0419,
+raw_defendant_lawyer=1,end_year,2025,17305,138563,12.4889,
+raw_defendant_lawyer=1,end_year,2026,11818,94709,12.4782,
+raw_defendant_lawyer=0,all,all,1165309,1316341,88.5264,
+raw_defendant_lawyer=0,end_year,1995,1,1,100.0,
+raw_defendant_lawyer=0,end_year,1998,1,1,100.0,
+raw_defendant_lawyer=0,end_year,1999,1,1,100.0,
+raw_defendant_lawyer=0,end_year,2002,1,1,100.0,
+raw_defendant_lawyer=0,end_year,2003,1,2,50.0,
+raw_defendant_lawyer=0,end_year,2005,1,1,100.0,
+raw_defendant_lawyer=0,end_year,2006,1,2,50.0,
+raw_defendant_lawyer=0,end_year,2007,2,4,50.0,
+raw_defendant_lawyer=0,end_year,2008,2,3,66.6667,
+raw_defendant_lawyer=0,end_year,2009,3,3,100.0,
+raw_defendant_lawyer=0,end_year,2010,1,1,100.0,
+raw_defendant_lawyer=0,end_year,2011,1,3,33.3333,
+raw_defendant_lawyer=0,end_year,2012,1,3,33.3333,
+raw_defendant_lawyer=0,end_year,2013,5,5,100.0,
+raw_defendant_lawyer=0,end_year,2014,1,1,100.0,
+raw_defendant_lawyer=0,end_year,2015,1,5,20.0,
+raw_defendant_lawyer=0,end_year,2016,1,3,33.3333,
+raw_defendant_lawyer=0,end_year,2017,102841,116760,88.079,
+raw_defendant_lawyer=0,end_year,2018,103337,117358,88.0528,
+raw_defendant_lawyer=0,end_year,2019,131648,146881,89.629,
+raw_defendant_lawyer=0,end_year,2020,133378,149372,89.2925,
+raw_defendant_lawyer=0,end_year,2021,120732,134370,89.8504,
+raw_defendant_lawyer=0,end_year,2022,129428,145948,88.6809,
+raw_defendant_lawyer=0,end_year,2023,121587,137976,88.1218,
+raw_defendant_lawyer=0,end_year,2024,118184,134364,87.9581,
+raw_defendant_lawyer=0,end_year,2025,121258,138563,87.5111,
+raw_defendant_lawyer=0,end_year,2026,82891,94709,87.5218,
+raw_defendant_lawyer=blank,all,all,0,1316341,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,1995,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,1998,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,1999,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2002,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2003,0,2,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2005,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2006,0,2,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2007,0,4,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2008,0,3,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2009,0,3,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2010,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2011,0,3,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2012,0,3,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2013,0,5,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2014,0,1,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2015,0,5,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2016,0,3,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2017,0,116760,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2018,0,117358,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2019,0,146881,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2020,0,149372,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2021,0,134370,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2022,0,145948,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2023,0,137976,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2024,0,134364,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2025,0,138563,0.0,缺失，不可當成 0
+raw_defendant_lawyer=blank,end_year,2026,0,94709,0.0,缺失，不可當成 0
+raw_defendant_lawyer=other,all,all,0,1316341,0.0,
+raw_defendant_lawyer=other,end_year,1995,0,1,0.0,
+raw_defendant_lawyer=other,end_year,1998,0,1,0.0,
+raw_defendant_lawyer=other,end_year,1999,0,1,0.0,
+raw_defendant_lawyer=other,end_year,2002,0,1,0.0,
+raw_defendant_lawyer=other,end_year,2003,0,2,0.0,
+raw_defendant_lawyer=other,end_year,2005,0,1,0.0,
+raw_defendant_lawyer=other,end_year,2006,0,2,0.0,
+raw_defendant_lawyer=other,end_year,2007,0,4,0.0,
+raw_defendant_lawyer=other,end_year,2008,0,3,0.0,
+raw_defendant_lawyer=other,end_year,2009,0,3,0.0,
+raw_defendant_lawyer=other,end_year,2010,0,1,0.0,
+raw_defendant_lawyer=other,end_year,2011,0,3,0.0,
+raw_defendant_lawyer=other,end_year,2012,0,3,0.0,
+raw_defendant_lawyer=other,end_year,2013,0,5,0.0,
+raw_defendant_lawyer=other,end_year,2014,0,1,0.0,
+raw_defendant_lawyer=other,end_year,2015,0,5,0.0,
+raw_defendant_lawyer=other,end_year,2016,0,3,0.0,
+raw_defendant_lawyer=other,end_year,2017,0,116760,0.0,
+raw_defendant_lawyer=other,end_year,2018,0,117358,0.0,
+raw_defendant_lawyer=other,end_year,2019,0,146881,0.0,
+raw_defendant_lawyer=other,end_year,2020,0,149372,0.0,
+raw_defendant_lawyer=other,end_year,2021,0,134370,0.0,
+raw_defendant_lawyer=other,end_year,2022,0,145948,0.0,
+raw_defendant_lawyer=other,end_year,2023,0,137976,0.0,
+raw_defendant_lawyer=other,end_year,2024,0,134364,0.0,
+raw_defendant_lawyer=other,end_year,2025,0,138563,0.0,
+raw_defendant_lawyer=other,end_year,2026,0,94709,0.0,
+raw_outcome1_nonempty,all,all,1316341,1316341,100.0,
+raw_outcome1_nonempty,end_year,1995,1,1,100.0,
+raw_outcome1_nonempty,end_year,1998,1,1,100.0,
+raw_outcome1_nonempty,end_year,1999,1,1,100.0,
+raw_outcome1_nonempty,end_year,2002,1,1,100.0,
+raw_outcome1_nonempty,end_year,2003,2,2,100.0,
+raw_outcome1_nonempty,end_year,2005,1,1,100.0,
+raw_outcome1_nonempty,end_year,2006,2,2,100.0,
+raw_outcome1_nonempty,end_year,2007,4,4,100.0,
+raw_outcome1_nonempty,end_year,2008,3,3,100.0,
+raw_outcome1_nonempty,end_year,2009,3,3,100.0,
+raw_outcome1_nonempty,end_year,2010,1,1,100.0,
+raw_outcome1_nonempty,end_year,2011,3,3,100.0,
+raw_outcome1_nonempty,end_year,2012,3,3,100.0,
+raw_outcome1_nonempty,end_year,2013,5,5,100.0,
+raw_outcome1_nonempty,end_year,2014,1,1,100.0,
+raw_outcome1_nonempty,end_year,2015,5,5,100.0,
+raw_outcome1_nonempty,end_year,2016,3,3,100.0,
+raw_outcome1_nonempty,end_year,2017,116760,116760,100.0,
+raw_outcome1_nonempty,end_year,2018,117358,117358,100.0,
+raw_outcome1_nonempty,end_year,2019,146881,146881,100.0,
+raw_outcome1_nonempty,end_year,2020,149372,149372,100.0,
+raw_outcome1_nonempty,end_year,2021,134370,134370,100.0,
+raw_outcome1_nonempty,end_year,2022,145948,145948,100.0,
+raw_outcome1_nonempty,end_year,2023,137976,137976,100.0,
+raw_outcome1_nonempty,end_year,2024,134364,134364,100.0,
+raw_outcome1_nonempty,end_year,2025,138563,138563,100.0,
+raw_outcome1_nonempty,end_year,2026,94709,94709,100.0,
+raw_outcome2_nonempty,all,all,32300,1316341,2.4538,
+raw_outcome2_nonempty,end_year,1995,0,1,0.0,
+raw_outcome2_nonempty,end_year,1998,0,1,0.0,
+raw_outcome2_nonempty,end_year,1999,0,1,0.0,
+raw_outcome2_nonempty,end_year,2002,0,1,0.0,
+raw_outcome2_nonempty,end_year,2003,0,2,0.0,
+raw_outcome2_nonempty,end_year,2005,1,1,100.0,
+raw_outcome2_nonempty,end_year,2006,0,2,0.0,
+raw_outcome2_nonempty,end_year,2007,0,4,0.0,
+raw_outcome2_nonempty,end_year,2008,0,3,0.0,
+raw_outcome2_nonempty,end_year,2009,0,3,0.0,
+raw_outcome2_nonempty,end_year,2010,0,1,0.0,
+raw_outcome2_nonempty,end_year,2011,1,3,33.3333,
+raw_outcome2_nonempty,end_year,2012,0,3,0.0,
+raw_outcome2_nonempty,end_year,2013,0,5,0.0,
+raw_outcome2_nonempty,end_year,2014,0,1,0.0,
+raw_outcome2_nonempty,end_year,2015,0,5,0.0,
+raw_outcome2_nonempty,end_year,2016,0,3,0.0,
+raw_outcome2_nonempty,end_year,2017,2731,116760,2.339,
+raw_outcome2_nonempty,end_year,2018,2833,117358,2.414,
+raw_outcome2_nonempty,end_year,2019,3090,146881,2.1037,
+raw_outcome2_nonempty,end_year,2020,3322,149372,2.224,
+raw_outcome2_nonempty,end_year,2021,2837,134370,2.1113,
+raw_outcome2_nonempty,end_year,2022,3552,145948,2.4337,
+raw_outcome2_nonempty,end_year,2023,3319,137976,2.4055,
+raw_outcome2_nonempty,end_year,2024,3551,134364,2.6428,
+raw_outcome2_nonempty,end_year,2025,4139,138563,2.9871,
+raw_outcome2_nonempty,end_year,2026,2924,94709,3.0874,
+raw_outcome3_nonempty,all,all,1047,1316341,0.0795,
+raw_outcome3_nonempty,end_year,1995,0,1,0.0,
+raw_outcome3_nonempty,end_year,1998,0,1,0.0,
+raw_outcome3_nonempty,end_year,1999,0,1,0.0,
+raw_outcome3_nonempty,end_year,2002,0,1,0.0,
+raw_outcome3_nonempty,end_year,2003,0,2,0.0,
+raw_outcome3_nonempty,end_year,2005,0,1,0.0,
+raw_outcome3_nonempty,end_year,2006,0,2,0.0,
+raw_outcome3_nonempty,end_year,2007,0,4,0.0,
+raw_outcome3_nonempty,end_year,2008,0,3,0.0,
+raw_outcome3_nonempty,end_year,2009,0,3,0.0,
+raw_outcome3_nonempty,end_year,2010,0,1,0.0,
+raw_outcome3_nonempty,end_year,2011,0,3,0.0,
+raw_outcome3_nonempty,end_year,2012,0,3,0.0,
+raw_outcome3_nonempty,end_year,2013,0,5,0.0,
+raw_outcome3_nonempty,end_year,2014,0,1,0.0,
+raw_outcome3_nonempty,end_year,2015,0,5,0.0,
+raw_outcome3_nonempty,end_year,2016,0,3,0.0,
+raw_outcome3_nonempty,end_year,2017,90,116760,0.0771,
+raw_outcome3_nonempty,end_year,2018,98,117358,0.0835,
+raw_outcome3_nonempty,end_year,2019,86,146881,0.0586,
+raw_outcome3_nonempty,end_year,2020,104,149372,0.0696,
+raw_outcome3_nonempty,end_year,2021,74,134370,0.0551,
+raw_outcome3_nonempty,end_year,2022,94,145948,0.0644,
+raw_outcome3_nonempty,end_year,2023,111,137976,0.0804,
+raw_outcome3_nonempty,end_year,2024,128,134364,0.0953,
+raw_outcome3_nonempty,end_year,2025,167,138563,0.1205,
+raw_outcome3_nonempty,end_year,2026,95,94709,0.1003,
+raw_outcome4_nonempty,all,all,73,1316341,0.0055,
+raw_outcome4_nonempty,end_year,1995,0,1,0.0,
+raw_outcome4_nonempty,end_year,1998,0,1,0.0,
+raw_outcome4_nonempty,end_year,1999,0,1,0.0,
+raw_outcome4_nonempty,end_year,2002,0,1,0.0,
+raw_outcome4_nonempty,end_year,2003,0,2,0.0,
+raw_outcome4_nonempty,end_year,2005,0,1,0.0,
+raw_outcome4_nonempty,end_year,2006,0,2,0.0,
+raw_outcome4_nonempty,end_year,2007,0,4,0.0,
+raw_outcome4_nonempty,end_year,2008,0,3,0.0,
+raw_outcome4_nonempty,end_year,2009,0,3,0.0,
+raw_outcome4_nonempty,end_year,2010,0,1,0.0,
+raw_outcome4_nonempty,end_year,2011,0,3,0.0,
+raw_outcome4_nonempty,end_year,2012,0,3,0.0,
+raw_outcome4_nonempty,end_year,2013,0,5,0.0,
+raw_outcome4_nonempty,end_year,2014,0,1,0.0,
+raw_outcome4_nonempty,end_year,2015,0,5,0.0,
+raw_outcome4_nonempty,end_year,2016,0,3,0.0,
+raw_outcome4_nonempty,end_year,2017,15,116760,0.0128,
+raw_outcome4_nonempty,end_year,2018,11,117358,0.0094,
+raw_outcome4_nonempty,end_year,2019,4,146881,0.0027,
+raw_outcome4_nonempty,end_year,2020,4,149372,0.0027,
+raw_outcome4_nonempty,end_year,2021,4,134370,0.003,
+raw_outcome4_nonempty,end_year,2022,9,145948,0.0062,
+raw_outcome4_nonempty,end_year,2023,5,137976,0.0036,
+raw_outcome4_nonempty,end_year,2024,6,134364,0.0045,
+raw_outcome4_nonempty,end_year,2025,7,138563,0.0051,
+raw_outcome4_nonempty,end_year,2026,8,94709,0.0084,
+all_outcomes_blank,all,all,0,1316341,0.0,
+all_outcomes_blank,end_year,1995,0,1,0.0,
+all_outcomes_blank,end_year,1998,0,1,0.0,
+all_outcomes_blank,end_year,1999,0,1,0.0,
+all_outcomes_blank,end_year,2002,0,1,0.0,
+all_outcomes_blank,end_year,2003,0,2,0.0,
+all_outcomes_blank,end_year,2005,0,1,0.0,
+all_outcomes_blank,end_year,2006,0,2,0.0,
+all_outcomes_blank,end_year,2007,0,4,0.0,
+all_outcomes_blank,end_year,2008,0,3,0.0,
+all_outcomes_blank,end_year,2009,0,3,0.0,
+all_outcomes_blank,end_year,2010,0,1,0.0,
+all_outcomes_blank,end_year,2011,0,3,0.0,
+all_outcomes_blank,end_year,2012,0,3,0.0,
+all_outcomes_blank,end_year,2013,0,5,0.0,
+all_outcomes_blank,end_year,2014,0,1,0.0,
+all_outcomes_blank,end_year,2015,0,5,0.0,
+all_outcomes_blank,end_year,2016,0,3,0.0,
+all_outcomes_blank,end_year,2017,0,116760,0.0,
+all_outcomes_blank,end_year,2018,0,117358,0.0,
+all_outcomes_blank,end_year,2019,0,146881,0.0,
+all_outcomes_blank,end_year,2020,0,149372,0.0,
+all_outcomes_blank,end_year,2021,0,134370,0.0,
+all_outcomes_blank,end_year,2022,0,145948,0.0,
+all_outcomes_blank,end_year,2023,0,137976,0.0,
+all_outcomes_blank,end_year,2024,0,134364,0.0,
+all_outcomes_blank,end_year,2025,0,138563,0.0,
+all_outcomes_blank,end_year,2026,0,94709,0.0,
+"outcome_gap(later column filled, earlier blank)",all,all,31,1316341,0.0024,
+"outcome_gap(later column filled, earlier blank)",end_year,1995,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,1998,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,1999,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2002,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2003,0,2,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2005,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2006,0,2,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2007,0,4,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2008,0,3,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2009,0,3,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2010,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2011,0,3,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2012,0,3,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2013,0,5,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2014,0,1,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2015,0,5,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2016,0,3,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2017,17,116760,0.0146,
+"outcome_gap(later column filled, earlier blank)",end_year,2018,14,117358,0.0119,
+"outcome_gap(later column filled, earlier blank)",end_year,2019,0,146881,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2020,0,149372,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2021,0,134370,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2022,0,145948,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2023,0,137976,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2024,0,134364,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2025,0,138563,0.0,
+"outcome_gap(later column filled, earlier blank)",end_year,2026,0,94709,0.0,
+multiple_outcome_labels,all,all,32331,1316341,2.4561,
+multiple_outcome_labels,end_year,1995,0,1,0.0,
+multiple_outcome_labels,end_year,1998,0,1,0.0,
+multiple_outcome_labels,end_year,1999,0,1,0.0,
+multiple_outcome_labels,end_year,2002,0,1,0.0,
+multiple_outcome_labels,end_year,2003,0,2,0.0,
+multiple_outcome_labels,end_year,2005,1,1,100.0,
+multiple_outcome_labels,end_year,2006,0,2,0.0,
+multiple_outcome_labels,end_year,2007,0,4,0.0,
+multiple_outcome_labels,end_year,2008,0,3,0.0,
+multiple_outcome_labels,end_year,2009,0,3,0.0,
+multiple_outcome_labels,end_year,2010,0,1,0.0,
+multiple_outcome_labels,end_year,2011,1,3,33.3333,
+multiple_outcome_labels,end_year,2012,0,3,0.0,
+multiple_outcome_labels,end_year,2013,0,5,0.0,
+multiple_outcome_labels,end_year,2014,0,1,0.0,
+multiple_outcome_labels,end_year,2015,0,5,0.0,
+multiple_outcome_labels,end_year,2016,0,3,0.0,
+multiple_outcome_labels,end_year,2017,2748,116760,2.3535,
+multiple_outcome_labels,end_year,2018,2847,117358,2.4259,
+multiple_outcome_labels,end_year,2019,3090,146881,2.1037,
+multiple_outcome_labels,end_year,2020,3322,149372,2.224,
+multiple_outcome_labels,end_year,2021,2837,134370,2.1113,
+multiple_outcome_labels,end_year,2022,3552,145948,2.4337,
+multiple_outcome_labels,end_year,2023,3319,137976,2.4055,
+multiple_outcome_labels,end_year,2024,3551,134364,2.6428,
+multiple_outcome_labels,end_year,2025,4139,138563,2.9871,
+multiple_outcome_labels,end_year,2026,2924,94709,3.0874,
+amount_blank,all,all,116459,1316341,8.8472,
+amount_blank,end_year,1995,0,1,0.0,
+amount_blank,end_year,1998,0,1,0.0,
+amount_blank,end_year,1999,0,1,0.0,
+amount_blank,end_year,2002,0,1,0.0,
+amount_blank,end_year,2003,0,2,0.0,
+amount_blank,end_year,2005,0,1,0.0,
+amount_blank,end_year,2006,1,2,50.0,
+amount_blank,end_year,2007,0,4,0.0,
+amount_blank,end_year,2008,0,3,0.0,
+amount_blank,end_year,2009,1,3,33.3333,
+amount_blank,end_year,2010,1,1,100.0,
+amount_blank,end_year,2011,0,3,0.0,
+amount_blank,end_year,2012,0,3,0.0,
+amount_blank,end_year,2013,0,5,0.0,
+amount_blank,end_year,2014,0,1,0.0,
+amount_blank,end_year,2015,0,5,0.0,
+amount_blank,end_year,2016,0,3,0.0,
+amount_blank,end_year,2017,10343,116760,8.8583,
+amount_blank,end_year,2018,9505,117358,8.0991,
+amount_blank,end_year,2019,10128,146881,6.8954,
+amount_blank,end_year,2020,10615,149372,7.1064,
+amount_blank,end_year,2021,12194,134370,9.0749,
+amount_blank,end_year,2022,16792,145948,11.5055,
+amount_blank,end_year,2023,13084,137976,9.4828,
+amount_blank,end_year,2024,12076,134364,8.9875,
+amount_blank,end_year,2025,12593,138563,9.0883,
+amount_blank,end_year,2026,9126,94709,9.6358,
+amount_non_numeric,all,all,0,1316341,0.0,
+amount_non_numeric,end_year,1995,0,1,0.0,
+amount_non_numeric,end_year,1998,0,1,0.0,
+amount_non_numeric,end_year,1999,0,1,0.0,
+amount_non_numeric,end_year,2002,0,1,0.0,
+amount_non_numeric,end_year,2003,0,2,0.0,
+amount_non_numeric,end_year,2005,0,1,0.0,
+amount_non_numeric,end_year,2006,0,2,0.0,
+amount_non_numeric,end_year,2007,0,4,0.0,
+amount_non_numeric,end_year,2008,0,3,0.0,
+amount_non_numeric,end_year,2009,0,3,0.0,
+amount_non_numeric,end_year,2010,0,1,0.0,
+amount_non_numeric,end_year,2011,0,3,0.0,
+amount_non_numeric,end_year,2012,0,3,0.0,
+amount_non_numeric,end_year,2013,0,5,0.0,
+amount_non_numeric,end_year,2014,0,1,0.0,
+amount_non_numeric,end_year,2015,0,5,0.0,
+amount_non_numeric,end_year,2016,0,3,0.0,
+amount_non_numeric,end_year,2017,0,116760,0.0,
+amount_non_numeric,end_year,2018,0,117358,0.0,
+amount_non_numeric,end_year,2019,0,146881,0.0,
+amount_non_numeric,end_year,2020,0,149372,0.0,
+amount_non_numeric,end_year,2021,0,134370,0.0,
+amount_non_numeric,end_year,2022,0,145948,0.0,
+amount_non_numeric,end_year,2023,0,137976,0.0,
+amount_non_numeric,end_year,2024,0,134364,0.0,
+amount_non_numeric,end_year,2025,0,138563,0.0,
+amount_non_numeric,end_year,2026,0,94709,0.0,
+amount_zero,all,all,0,1316341,0.0,
+amount_zero,end_year,1995,0,1,0.0,
+amount_zero,end_year,1998,0,1,0.0,
+amount_zero,end_year,1999,0,1,0.0,
+amount_zero,end_year,2002,0,1,0.0,
+amount_zero,end_year,2003,0,2,0.0,
+amount_zero,end_year,2005,0,1,0.0,
+amount_zero,end_year,2006,0,2,0.0,
+amount_zero,end_year,2007,0,4,0.0,
+amount_zero,end_year,2008,0,3,0.0,
+amount_zero,end_year,2009,0,3,0.0,
+amount_zero,end_year,2010,0,1,0.0,
+amount_zero,end_year,2011,0,3,0.0,
+amount_zero,end_year,2012,0,3,0.0,
+amount_zero,end_year,2013,0,5,0.0,
+amount_zero,end_year,2014,0,1,0.0,
+amount_zero,end_year,2015,0,5,0.0,
+amount_zero,end_year,2016,0,3,0.0,
+amount_zero,end_year,2017,0,116760,0.0,
+amount_zero,end_year,2018,0,117358,0.0,
+amount_zero,end_year,2019,0,146881,0.0,
+amount_zero,end_year,2020,0,149372,0.0,
+amount_zero,end_year,2021,0,134370,0.0,
+amount_zero,end_year,2022,0,145948,0.0,
+amount_zero,end_year,2023,0,137976,0.0,
+amount_zero,end_year,2024,0,134364,0.0,
+amount_zero,end_year,2025,0,138563,0.0,
+amount_zero,end_year,2026,0,94709,0.0,
+amount_negative,all,all,0,1316341,0.0,
+amount_negative,end_year,1995,0,1,0.0,
+amount_negative,end_year,1998,0,1,0.0,
+amount_negative,end_year,1999,0,1,0.0,
+amount_negative,end_year,2002,0,1,0.0,
+amount_negative,end_year,2003,0,2,0.0,
+amount_negative,end_year,2005,0,1,0.0,
+amount_negative,end_year,2006,0,2,0.0,
+amount_negative,end_year,2007,0,4,0.0,
+amount_negative,end_year,2008,0,3,0.0,
+amount_negative,end_year,2009,0,3,0.0,
+amount_negative,end_year,2010,0,1,0.0,
+amount_negative,end_year,2011,0,3,0.0,
+amount_negative,end_year,2012,0,3,0.0,
+amount_negative,end_year,2013,0,5,0.0,
+amount_negative,end_year,2014,0,1,0.0,
+amount_negative,end_year,2015,0,5,0.0,
+amount_negative,end_year,2016,0,3,0.0,
+amount_negative,end_year,2017,0,116760,0.0,
+amount_negative,end_year,2018,0,117358,0.0,
+amount_negative,end_year,2019,0,146881,0.0,
+amount_negative,end_year,2020,0,149372,0.0,
+amount_negative,end_year,2021,0,134370,0.0,
+amount_negative,end_year,2022,0,145948,0.0,
+amount_negative,end_year,2023,0,137976,0.0,
+amount_negative,end_year,2024,0,134364,0.0,
+amount_negative,end_year,2025,0,138563,0.0,
+amount_negative,end_year,2026,0,94709,0.0,
+amount_ge_1e9,all,all,866,1316341,0.0658,十億以上，需人工確認
+amount_ge_1e9,end_year,1995,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,1998,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,1999,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2002,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2003,0,2,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2005,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2006,0,2,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2007,0,4,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2008,0,3,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2009,0,3,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2010,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2011,0,3,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2012,0,3,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2013,0,5,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2014,0,1,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2015,0,5,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2016,0,3,0.0,十億以上，需人工確認
+amount_ge_1e9,end_year,2017,247,116760,0.2115,十億以上，需人工確認
+amount_ge_1e9,end_year,2018,92,117358,0.0784,十億以上，需人工確認
+amount_ge_1e9,end_year,2019,74,146881,0.0504,十億以上，需人工確認
+amount_ge_1e9,end_year,2020,52,149372,0.0348,十億以上，需人工確認
+amount_ge_1e9,end_year,2021,36,134370,0.0268,十億以上，需人工確認
+amount_ge_1e9,end_year,2022,33,145948,0.0226,十億以上，需人工確認
+amount_ge_1e9,end_year,2023,62,137976,0.0449,十億以上，需人工確認
+amount_ge_1e9,end_year,2024,53,134364,0.0394,十億以上，需人工確認
+amount_ge_1e9,end_year,2025,124,138563,0.0895,十億以上，需人工確認
+amount_ge_1e9,end_year,2026,93,94709,0.0982,十億以上，需人工確認
+amount_has_fraction,all,all,45,1316341,0.0034,
+amount_has_fraction,end_year,1995,0,1,0.0,
+amount_has_fraction,end_year,1998,0,1,0.0,
+amount_has_fraction,end_year,1999,0,1,0.0,
+amount_has_fraction,end_year,2002,0,1,0.0,
+amount_has_fraction,end_year,2003,0,2,0.0,
+amount_has_fraction,end_year,2005,0,1,0.0,
+amount_has_fraction,end_year,2006,0,2,0.0,
+amount_has_fraction,end_year,2007,0,4,0.0,
+amount_has_fraction,end_year,2008,0,3,0.0,
+amount_has_fraction,end_year,2009,0,3,0.0,
+amount_has_fraction,end_year,2010,0,1,0.0,
+amount_has_fraction,end_year,2011,0,3,0.0,
+amount_has_fraction,end_year,2012,0,3,0.0,
+amount_has_fraction,end_year,2013,0,5,0.0,
+amount_has_fraction,end_year,2014,0,1,0.0,
+amount_has_fraction,end_year,2015,0,5,0.0,
+amount_has_fraction,end_year,2016,0,3,0.0,
+amount_has_fraction,end_year,2017,0,116760,0.0,
+amount_has_fraction,end_year,2018,0,117358,0.0,
+amount_has_fraction,end_year,2019,0,146881,0.0,
+amount_has_fraction,end_year,2020,0,149372,0.0,
+amount_has_fraction,end_year,2021,11,134370,0.0082,
+amount_has_fraction,end_year,2022,7,145948,0.0048,
+amount_has_fraction,end_year,2023,5,137976,0.0036,
+amount_has_fraction,end_year,2024,5,134364,0.0037,
+amount_has_fraction,end_year,2025,10,138563,0.0072,
+amount_has_fraction,end_year,2026,7,94709,0.0074,
+subject_type=新台幣,all,all,1186920,1316341,90.1681,
+subject_type=不以財產價值計算,all,all,84115,1316341,6.3901,
+subject_type=(blank),all,all,31916,1316341,2.4246,
+subject_type=財產權、非財產權皆有,all,all,12962,1316341,0.9847,
+subject_type=其他,all,all,428,1316341,0.0325,
+dup_exact,all,all,18312,1316341,1.3911,
+dup_exact,end_year,1995,0,1,0.0,
+dup_exact,end_year,1998,0,1,0.0,
+dup_exact,end_year,1999,0,1,0.0,
+dup_exact,end_year,2002,0,1,0.0,
+dup_exact,end_year,2003,1,2,50.0,
+dup_exact,end_year,2005,0,1,0.0,
+dup_exact,end_year,2006,0,2,0.0,
+dup_exact,end_year,2007,0,4,0.0,
+dup_exact,end_year,2008,0,3,0.0,
+dup_exact,end_year,2009,1,3,33.3333,
+dup_exact,end_year,2010,0,1,0.0,
+dup_exact,end_year,2011,0,3,0.0,
+dup_exact,end_year,2012,0,3,0.0,
+dup_exact,end_year,2013,0,5,0.0,
+dup_exact,end_year,2014,0,1,0.0,
+dup_exact,end_year,2015,1,5,20.0,
+dup_exact,end_year,2016,1,3,33.3333,
+dup_exact,end_year,2017,1,116760,0.0009,
+dup_exact,end_year,2018,0,117358,0.0,
+dup_exact,end_year,2019,1,146881,0.0007,
+dup_exact,end_year,2020,51,149372,0.0341,
+dup_exact,end_year,2021,0,134370,0.0,
+dup_exact,end_year,2022,246,145948,0.1686,
+dup_exact,end_year,2023,4,137976,0.0029,
+dup_exact,end_year,2024,92,134364,0.0685,
+dup_exact,end_year,2025,14105,138563,10.1795,
+dup_exact,end_year,2026,3808,94709,4.0207,
+dup_conflict,all,all,1373,1316341,0.1043,
+dup_conflict,end_year,1995,0,1,0.0,
+dup_conflict,end_year,1998,0,1,0.0,
+dup_conflict,end_year,1999,0,1,0.0,
+dup_conflict,end_year,2002,0,1,0.0,
+dup_conflict,end_year,2003,0,2,0.0,
+dup_conflict,end_year,2005,0,1,0.0,
+dup_conflict,end_year,2006,0,2,0.0,
+dup_conflict,end_year,2007,0,4,0.0,
+dup_conflict,end_year,2008,0,3,0.0,
+dup_conflict,end_year,2009,0,3,0.0,
+dup_conflict,end_year,2010,0,1,0.0,
+dup_conflict,end_year,2011,0,3,0.0,
+dup_conflict,end_year,2012,0,3,0.0,
+dup_conflict,end_year,2013,0,5,0.0,
+dup_conflict,end_year,2014,0,1,0.0,
+dup_conflict,end_year,2015,0,5,0.0,
+dup_conflict,end_year,2016,0,3,0.0,
+dup_conflict,end_year,2017,25,116760,0.0214,
+dup_conflict,end_year,2018,26,117358,0.0222,
+dup_conflict,end_year,2019,13,146881,0.0089,
+dup_conflict,end_year,2020,9,149372,0.006,
+dup_conflict,end_year,2021,18,134370,0.0134,
+dup_conflict,end_year,2022,26,145948,0.0178,
+dup_conflict,end_year,2023,30,137976,0.0217,
+dup_conflict,end_year,2024,10,134364,0.0074,
+dup_conflict,end_year,2025,685,138563,0.4944,
+dup_conflict,end_year,2026,531,94709,0.5607,
+same_file_dup,all,all,191,1316341,0.0145,
+same_file_dup,end_year,1995,0,1,0.0,
+same_file_dup,end_year,1998,0,1,0.0,
+same_file_dup,end_year,1999,0,1,0.0,
+same_file_dup,end_year,2002,0,1,0.0,
+same_file_dup,end_year,2003,0,2,0.0,
+same_file_dup,end_year,2005,0,1,0.0,
+same_file_dup,end_year,2006,0,2,0.0,
+same_file_dup,end_year,2007,0,4,0.0,
+same_file_dup,end_year,2008,0,3,0.0,
+same_file_dup,end_year,2009,0,3,0.0,
+same_file_dup,end_year,2010,0,1,0.0,
+same_file_dup,end_year,2011,0,3,0.0,
+same_file_dup,end_year,2012,0,3,0.0,
+same_file_dup,end_year,2013,0,5,0.0,
+same_file_dup,end_year,2014,0,1,0.0,
+same_file_dup,end_year,2015,0,5,0.0,
+same_file_dup,end_year,2016,0,3,0.0,
+same_file_dup,end_year,2017,23,116760,0.0197,
+same_file_dup,end_year,2018,24,117358,0.0205,
+same_file_dup,end_year,2019,8,146881,0.0054,
+same_file_dup,end_year,2020,0,149372,0.0,
+same_file_dup,end_year,2021,0,134370,0.0,
+same_file_dup,end_year,2022,0,145948,0.0,
+same_file_dup,end_year,2023,0,137976,0.0,
+same_file_dup,end_year,2024,0,134364,0.0,
+same_file_dup,end_year,2025,136,138563,0.0982,
+same_file_dup,end_year,2026,0,94709,0.0,
+rep_line_has_replacement_char,all,all,3,1316341,0.0002,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,1995,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,1998,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,1999,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2002,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2003,0,2,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2005,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2006,0,2,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2007,0,4,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2008,0,3,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2009,0,3,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2010,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2011,0,3,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2012,0,3,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2013,0,5,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2014,0,1,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2015,0,5,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2016,0,3,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2017,0,116760,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2018,0,117358,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2019,1,146881,0.0007,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2020,2,149372,0.0013,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2021,0,134370,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2022,0,145948,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2023,0,137976,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2024,0,134364,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2025,0,138563,0.0,案由 40 byte 截斷留下半字
+rep_line_has_replacement_char,end_year,2026,0,94709,0.0,案由 40 byte 截斷留下半字
+has_state_comp_attachment,all,all,631,1316341,0.0479,
+has_state_comp_attachment,end_year,1995,0,1,0.0,
+has_state_comp_attachment,end_year,1998,0,1,0.0,
+has_state_comp_attachment,end_year,1999,0,1,0.0,
+has_state_comp_attachment,end_year,2002,0,1,0.0,
+has_state_comp_attachment,end_year,2003,0,2,0.0,
+has_state_comp_attachment,end_year,2005,0,1,0.0,
+has_state_comp_attachment,end_year,2006,0,2,0.0,
+has_state_comp_attachment,end_year,2007,0,4,0.0,
+has_state_comp_attachment,end_year,2008,0,3,0.0,
+has_state_comp_attachment,end_year,2009,0,3,0.0,
+has_state_comp_attachment,end_year,2010,0,1,0.0,
+has_state_comp_attachment,end_year,2011,0,3,0.0,
+has_state_comp_attachment,end_year,2012,0,3,0.0,
+has_state_comp_attachment,end_year,2013,0,5,0.0,
+has_state_comp_attachment,end_year,2014,0,1,0.0,
+has_state_comp_attachment,end_year,2015,0,5,0.0,
+has_state_comp_attachment,end_year,2016,0,3,0.0,
+has_state_comp_attachment,end_year,2017,67,116760,0.0574,
+has_state_comp_attachment,end_year,2018,45,117358,0.0383,
+has_state_comp_attachment,end_year,2019,68,146881,0.0463,
+has_state_comp_attachment,end_year,2020,76,149372,0.0509,
+has_state_comp_attachment,end_year,2021,52,134370,0.0387,
+has_state_comp_attachment,end_year,2022,57,145948,0.0391,
+has_state_comp_attachment,end_year,2023,58,137976,0.042,
+has_state_comp_attachment,end_year,2024,64,134364,0.0476,
+has_state_comp_attachment,end_year,2025,87,138563,0.0628,
+has_state_comp_attachment,end_year,2026,57,94709,0.0602,
+records_total,all,all,1337083,1337083,100.0,
+records_line_has_replacement_char,all,all,3,1337083,0.0002,
+a2_n_empty_events,all,all,141,1337083,0.0105,
+a2_n_unterminated_events,all,all,141,1337083,0.0105,
+a2_n_field_count_errors,all,all,0,1337083,0.0,
+a2_n_stray_lines,all,all,0,1337083,0.0,
+a2_n_continuation_lines,all,all,2,1337083,0.0001,
+court_month_below_30pct_median,court,CCEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,CDEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,CHEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,CLEV,2,117,1.7094,11006 11007
+court_month_below_30pct_median,court,CPEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,CSEV,3,117,2.5641,10809 11007 11409
+court_month_below_30pct_median,court,CYDV,1,117,0.8547,11006
+court_month_below_30pct_median,court,CYEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,FYEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,GSEV,2,117,1.7094,10709 11006
+court_month_below_30pct_median,court,HLEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,HUEV,3,117,2.5641,10609 11006 11502
+court_month_below_30pct_median,court,ILDV,1,117,0.8547,11007
+court_month_below_30pct_median,court,ILEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,KLDV,1,117,0.8547,11006
+court_month_below_30pct_median,court,KMDV,4,117,3.4188,10711 11302 11304 11509
+court_month_below_30pct_median,court,KMEV,3,117,2.5641,11408 11409 11509
+court_month_zero_records,court,LCDV,21,117,17.9487,10602 10606 10609 10611 10612 10702 10710 10802 10805 10807 10909 11010 11105 11109 11302 11305 11307 11308 11309 11310 11509
+court_month_below_30pct_median,court,LTEV,3,117,2.5641,10609 11006 11007
+court_month_below_30pct_median,court,MKEV,5,117,4.2735,10602 11006 11007 11407 11502
+court_month_below_30pct_median,court,MLDV,1,117,0.8547,11006
+court_month_below_30pct_median,court,NHEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,NTDV,1,117,0.8547,11006
+court_month_below_30pct_median,court,NTEV,2,117,1.7094,11006 11007
+court_month_below_30pct_median,court,OLEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,PCEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,PDEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,PHDV,3,117,2.5641,10802 10810 11412
+court_month_below_30pct_median,court,PKEV,8,117,6.8376,10704 10706 10708 10709 11001 11006 11201 11209
+court_month_below_30pct_median,court,PTEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,SDEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,SJEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,SLEV,2,117,1.7094,11006 11007
+court_month_below_30pct_median,court,SSEV,3,117,2.5641,11001 11006 11007
+court_month_below_30pct_median,court,STEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,SYEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TCEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TLEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TNEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TPEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TTDV,1,117,0.8547,11110
+court_month_below_30pct_median,court,TTEV,1,117,0.8547,11006
+court_month_below_30pct_median,court,TYEV,2,117,1.7094,11006 11007
+records_per_upload_month,upload_ym,10601,7512,1337083,0.5618,
+records_per_upload_month,upload_ym,10602,7556,1337083,0.5651,
+records_per_upload_month,upload_ym,10603,10361,1337083,0.7749,
+records_per_upload_month,upload_ym,10604,8440,1337083,0.6312,
+records_per_upload_month,upload_ym,10605,9656,1337083,0.7222,
+records_per_upload_month,upload_ym,10606,10529,1337083,0.7875,
+records_per_upload_month,upload_ym,10607,9437,1337083,0.7058,
+records_per_upload_month,upload_ym,10608,11384,1337083,0.8514,
+records_per_upload_month,upload_ym,10609,9859,1337083,0.7374,
+records_per_upload_month,upload_ym,10610,9286,1337083,0.6945,
+records_per_upload_month,upload_ym,10611,10709,1337083,0.8009,
+records_per_upload_month,upload_ym,10612,12053,1337083,0.9014,
+records_per_upload_month,upload_ym,10701,9699,1337083,0.7254,
+records_per_upload_month,upload_ym,10702,7497,1337083,0.5607,
+records_per_upload_month,upload_ym,10703,10598,1337083,0.7926,
+records_per_upload_month,upload_ym,10704,7993,1337083,0.5978,
+records_per_upload_month,upload_ym,10705,10223,1337083,0.7646,
+records_per_upload_month,upload_ym,10706,8562,1337083,0.6403,
+records_per_upload_month,upload_ym,10707,9563,1337083,0.7152,
+records_per_upload_month,upload_ym,10708,10216,1337083,0.7641,
+records_per_upload_month,upload_ym,10709,8452,1337083,0.6321,
+records_per_upload_month,upload_ym,10710,10881,1337083,0.8138,
+records_per_upload_month,upload_ym,10711,10756,1337083,0.8044,
+records_per_upload_month,upload_ym,10712,12942,1337083,0.9679,
+records_per_upload_month,upload_ym,10801,10408,1337083,0.7784,
+records_per_upload_month,upload_ym,10802,7612,1337083,0.5693,
+records_per_upload_month,upload_ym,10803,11817,1337083,0.8838,
+records_per_upload_month,upload_ym,10804,12376,1337083,0.9256,
+records_per_upload_month,upload_ym,10805,14269,1337083,1.0672,
+records_per_upload_month,upload_ym,10806,12591,1337083,0.9417,
+records_per_upload_month,upload_ym,10807,13279,1337083,0.9931,
+records_per_upload_month,upload_ym,10808,13015,1337083,0.9734,
+records_per_upload_month,upload_ym,10809,10111,1337083,0.7562,
+records_per_upload_month,upload_ym,10810,13622,1337083,1.0188,
+records_per_upload_month,upload_ym,10811,12411,1337083,0.9282,
+records_per_upload_month,upload_ym,10812,15378,1337083,1.1501,
+records_per_upload_month,upload_ym,10901,8591,1337083,0.6425,
+records_per_upload_month,upload_ym,10902,10832,1337083,0.8101,
+records_per_upload_month,upload_ym,10903,13595,1337083,1.0168,
+records_per_upload_month,upload_ym,10904,12585,1337083,0.9412,
+records_per_upload_month,upload_ym,10905,11925,1337083,0.8919,
+records_per_upload_month,upload_ym,10906,12181,1337083,0.911,
+records_per_upload_month,upload_ym,10907,13235,1337083,0.9898,
+records_per_upload_month,upload_ym,10908,12782,1337083,0.956,
+records_per_upload_month,upload_ym,10909,12534,1337083,0.9374,
+records_per_upload_month,upload_ym,10910,12077,1337083,0.9032,
+records_per_upload_month,upload_ym,10911,13144,1337083,0.983,
+records_per_upload_month,upload_ym,10912,15893,1337083,1.1886,
+records_per_upload_month,upload_ym,11001,9103,1337083,0.6808,
+records_per_upload_month,upload_ym,11002,9046,1337083,0.6765,
+records_per_upload_month,upload_ym,11003,13269,1337083,0.9924,
+records_per_upload_month,upload_ym,11004,13127,1337083,0.9818,
+records_per_upload_month,upload_ym,11005,9751,1337083,0.7293,
+records_per_upload_month,upload_ym,11006,2682,1337083,0.2006,
+records_per_upload_month,upload_ym,11007,6402,1337083,0.4788,
+records_per_upload_month,upload_ym,11008,15877,1337083,1.1874,
+records_per_upload_month,upload_ym,11009,14016,1337083,1.0483,
+records_per_upload_month,upload_ym,11010,11623,1337083,0.8693,
+records_per_upload_month,upload_ym,11011,14313,1337083,1.0705,
+records_per_upload_month,upload_ym,11012,15202,1337083,1.137,
+records_per_upload_month,upload_ym,11101,11197,1337083,0.8374,
+records_per_upload_month,upload_ym,11102,9525,1337083,0.7124,
+records_per_upload_month,upload_ym,11103,14015,1337083,1.0482,
+records_per_upload_month,upload_ym,11104,11241,1337083,0.8407,
+records_per_upload_month,upload_ym,11105,12397,1337083,0.9272,
+records_per_upload_month,upload_ym,11106,11848,1337083,0.8861,
+records_per_upload_month,upload_ym,11107,11653,1337083,0.8715,
+records_per_upload_month,upload_ym,11108,12723,1337083,0.9515,
+records_per_upload_month,upload_ym,11109,11272,1337083,0.843,
+records_per_upload_month,upload_ym,11110,11488,1337083,0.8592,
+records_per_upload_month,upload_ym,11111,13879,1337083,1.038,
+records_per_upload_month,upload_ym,11112,14955,1337083,1.1185,
+records_per_upload_month,upload_ym,11201,8078,1337083,0.6042,
+records_per_upload_month,upload_ym,11202,10384,1337083,0.7766,
+records_per_upload_month,upload_ym,11203,14129,1337083,1.0567,
+records_per_upload_month,upload_ym,11204,10606,1337083,0.7932,
+records_per_upload_month,upload_ym,11205,12314,1337083,0.921,
+records_per_upload_month,upload_ym,11206,11679,1337083,0.8735,
+records_per_upload_month,upload_ym,11207,11609,1337083,0.8682,
+records_per_upload_month,upload_ym,11208,10636,1337083,0.7955,
+records_per_upload_month,upload_ym,11209,10548,1337083,0.7889,
+records_per_upload_month,upload_ym,11210,11405,1337083,0.853,
+records_per_upload_month,upload_ym,11211,12985,1337083,0.9711,
+records_per_upload_month,upload_ym,11212,13588,1337083,1.0162,
+records_per_upload_month,upload_ym,11301,11459,1337083,0.857,
+records_per_upload_month,upload_ym,11302,8101,1337083,0.6059,
+records_per_upload_month,upload_ym,11303,11237,1337083,0.8404,
+records_per_upload_month,upload_ym,11304,11285,1337083,0.844,
+records_per_upload_month,upload_ym,11305,11879,1337083,0.8884,
+records_per_upload_month,upload_ym,11306,10302,1337083,0.7705,
+records_per_upload_month,upload_ym,11307,11205,1337083,0.838,
+records_per_upload_month,upload_ym,11308,10807,1337083,0.8083,
+records_per_upload_month,upload_ym,11309,10549,1337083,0.789,
+records_per_upload_month,upload_ym,11310,10313,1337083,0.7713,
+records_per_upload_month,upload_ym,11311,13016,1337083,0.9735,
+records_per_upload_month,upload_ym,11312,14148,1337083,1.0581,
+records_per_upload_month,upload_ym,11401,9320,1337083,0.697,
+records_per_upload_month,upload_ym,11402,11065,1337083,0.8275,
+records_per_upload_month,upload_ym,11403,12287,1337083,0.9189,
+records_per_upload_month,upload_ym,11404,11652,1337083,0.8714,
+records_per_upload_month,upload_ym,11405,11389,1337083,0.8518,
+records_per_upload_month,upload_ym,11406,11544,1337083,0.8634,
+records_per_upload_month,upload_ym,11407,11944,1337083,0.8933,
+records_per_upload_month,upload_ym,11408,12465,1337083,0.9323,
+records_per_upload_month,upload_ym,11409,10119,1337083,0.7568,
+records_per_upload_month,upload_ym,11410,12435,1337083,0.93,
+records_per_upload_month,upload_ym,11411,12448,1337083,0.931,
+records_per_upload_month,upload_ym,11412,13021,1337083,0.9738,
+records_per_upload_month,upload_ym,11501,12901,1337083,0.9649,
+records_per_upload_month,upload_ym,11502,8733,1337083,0.6531,
+records_per_upload_month,upload_ym,11503,11522,1337083,0.8617,
+records_per_upload_month,upload_ym,11504,12380,1337083,0.9259,
+records_per_upload_month,upload_ym,11505,12945,1337083,0.9682,
+records_per_upload_month,upload_ym,11506,12609,1337083,0.943,
+records_per_upload_month,upload_ym,11507,12609,1337083,0.943,
+records_per_upload_month,upload_ym,11508,12118,1337083,0.9063,
+records_per_upload_month,upload_ym,11509,18284,1337083,1.3675,

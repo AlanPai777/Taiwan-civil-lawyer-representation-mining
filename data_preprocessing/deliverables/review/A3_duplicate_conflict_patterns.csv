@@ -1,0 +1,14 @@
+conflict_fields,n_keys,n_same_file,example_key
+raw_jid,1280,190,南投地方法院|106|投簡|136
+raw_subject_amount,77,0,南投地方法院|106|訴|398
+raw_subject_amount;raw_jid,5,0,新北地方法院|110|板小|984
+raw_judge1;raw_subject_amount,2,0,士林地方法院|110|重訴|67
+raw_defendant_lawyer,1,0,橋頭地方法院|114|訴|139
+raw_judge1;raw_judge2;raw_judge3;raw_defendant_lawyer;raw_end_y;raw_end_m;raw_end_d;raw_outcome1;raw_appealable;raw_can_kangao;raw_jid,1,0,新北地方法院|114|訴|62
+raw_end_y;raw_end_m;raw_end_d;raw_outcome1;raw_appealable;raw_can_kangao;raw_jid,1,0,高雄地方法院|113|雄簡|1935
+raw_defendant_lawyer;raw_end_m;raw_end_d;raw_outcome2;raw_appealable;raw_can_kangao;raw_jid,1,0,彰化地方法院|113|員國簡|2
+raw_judge3;raw_subject_amount,1,0,臺中地方法院|106|醫|10
+raw_outcome1;raw_subject_amount,1,0,桃園地方法院|111|壢簡|1999
+raw_outcome1,1,0,桃園地方法院|114|桃簡|1408
+raw_subject_type;raw_subject_amount,1,0,士林地方法院|114|湖簡|963
+raw_subject_type;raw_subject_amount;raw_jid,1,1,士林地方法院|114|湖簡|803

@@ -1,0 +1,3 @@
+# 保留原始位元組，只有 shell script 固定用 LF
+* -text
+*.sh text eol=lf
