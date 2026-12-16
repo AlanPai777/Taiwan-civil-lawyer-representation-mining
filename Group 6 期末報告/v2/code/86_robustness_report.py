@@ -1,6 +1,6 @@
 """穩健性報告 PDF（WP4）。數字全部讀自 ../robustness（84、85 產生）。
 
-輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv）、excluded_*.csv、permutation_*.csv
+輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv、threshold_lift_grid.csv）、excluded_*.csv、permutation_*.csv
 輸出：../robustness/robustness_report.pdf、../robustness/figures/fig*.png
 執行：python3 86_robustness_report.py
 """
@@ -70,6 +70,22 @@ for ax, (m, lab) in zip(axes, [("n_value", "「有研究價值」的規則數"),
     ax.set_xlim(-2, act * 1.08)
 fig.suptitle(f"圖 4　置換檢定：把律師象限打亂 {int(ps.n_rep.iloc[0])} 次，隨機下找到的規則數（橘線＝實際）", x=.01, ha="left", fontsize=10.5)
 fig.tight_layout(); fig.savefig(F / "fig4_permutation.png", dpi=200); plt.close()
+
+# 圖7 Lift 擴充網格
+lg = read_csv(O / "threshold_lift_grid.csv")
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.1))
+ax = axes[0]; ax.plot(lg.lift, lg.n_robust, marker="o", color=C1, lw=2)
+for x_, y_ in zip(lg.lift, lg.n_robust): ax.annotate(f"{int(y_)}", (x_, y_), xytext=(0, 6), textcoords="offset points", ha="center", fontsize=7)
+ax.scatter([1.5], lg[lg.lift == 1.5].n_robust, s=110, facecolor="none", edgecolor=C2, lw=2, zorder=4)
+ax.set_xlabel("「明顯」的 Lift 標準"); ax.set_ylabel("逐年穩健的規則數"); ax.set_title("標準越嚴，規則越少", fontsize=9, loc="left")
+ax = axes[1]
+ax.plot(lg.lift, lg.top50_jaccard * 100, marker="o", color=C3, lw=2, label="最強前 50 條相同 %")
+ax.plot(lg.lift, lg.formal_exact_or_similar_pct, marker="s", color=C1, lw=2, label="原本 220 條仍入選 %")
+ax.plot(lg.lift, lg.formal_eligible_exact_or_similar_pct, marker="^", color=C4, lw=1.5, ls="--", label="仍符合新標準者仍入選 %")
+ax.axvline(1.5, color=C2, lw=1, ls=":"); ax.set_ylim(0, 108); ax.set_xlabel("「明顯」的 Lift 標準"); ax.set_ylabel("%")
+ax.legend(fontsize=6.8, frameon=False, loc="lower left"); ax.set_title("和主設定（1.5）比", fontsize=9, loc="left")
+fig.suptitle("圖 7　「明顯」的 Lift 標準換成 1.2–2.5（事後加做；橘＝主設定 1.5）", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig7_lift_grid.png", dpi=200); plt.close()
 
 # 圖6 增量門檻與條件長度（擴充網格）
 kd = read_csv(O / "threshold_kmax_detail.csv", dtype={"target": str}); kmx = kd.groupby(["increment_pp", "k"]).pct.max().unstack("k")
@@ -149,6 +165,23 @@ R.B(f"<b>放寬門檻</b>（n(z) 100、200；Lift 1.25）：逐年穩健規則�
     f"{T.loc['Lift 2.0', 'formal_eligible_exact_or_similar_pct']:.0f}% 仍入選。前 50 名 Jaccard {T.loc['Lift 2.0', 'top50_jaccard']:.2f}，最強的規則不受影響。")
 R.P("<b>依事先寫定的標準</b>，n(z) 500、1,000、Lift 2.0、拿掉法院 四個設定「結論改變」。這些都是「門檻變嚴、規則變少」的方向，"
     "不是規則的方向反轉；報告照實列出，不事後修改標準。")
+R.h("「明顯」的 Lift 標準（擴充網格）")
+lg = read_csv(O / "threshold_lift_grid.csv")
+R.P("1.5 是事先訂的判斷（v1：預先設定，不依結果調整），E1 沒有用實驗選它。V7 原本只測 1.25 與 2.0；WP4 完成後經討論，擴充為 1.2 到 2.5 共 8 個值（事後加做）。")
+R.T([["Lift 標準", "逐年穩健規則數", "最強前 50 條相同 %", "原本 220 條仍入選 %", "仍符合新標準者仍入選 %"]] +
+    [[f"{r.lift:g}" + ("＊" if str(r.in_V7_grid) == "True" else "") + ("（主）" if r.lift == 1.5 else ""), int(r.n_robust), f"{r.top50_jaccard * 100:.0f}",
+      f"{r.formal_exact_or_similar_pct:.0f}", f"{r.formal_eligible_exact_or_similar_pct:.0f}（{int(r.formal_eligible)} 條）"] for _, r in lg.iterrows()],
+    [28, 30, 34, 36, 44], fs=8.4)
+R.P("＊為 V7 原網格（含主設定）。「仍符合新標準者」指原本 220 條中，整體 Lift 與相對父條件倍數都達到新標準的規則。")
+R.IMG("fig7_lift_grid.png", 172)
+lo, hi = lg[lg.lift < 1.5], lg[lg.lift > 1.5]
+R.B(f"放寬（1.2–1.4）：規則增加到 {int(lo.n_robust.min())}–{int(lo.n_robust.max())} 條，原本 220 條仍入選 {lo.formal_exact_or_similar_pct.min():.0f}% 以上。",
+    f"收緊（1.75–2.5）：規則減少到 {int(hi.n_robust.min())}–{int(hi.n_robust.max())} 條；仍符合新標準的原規則 {hi.formal_eligible_exact_or_similar_pct.min():.0f}% 以上仍入選。",
+    f"最強前 50 條在 1.2–2.5 之間相同 {lg.top50_jaccard.min() * 100:.0f}%–{lg.top50_jaccard.max() * 100:.0f}%。",
+    "規則數在 1.5 之前下降較快（每提高 0.1 約少 70–120 條），1.5 之後變緩；但這是漸進的彎曲，不像條件長度那樣有明確的懸崖，"
+    "而且標準提高時規則數本來就會越降越慢，所以不能據此說 1.5 是資料選出的「最佳值」（前 50 條在 1.5 為 100% 只是因為和自己比較）。"
+    "可以說的是：標準在 1.2–2.0 之間變動時，原本的規則不會因此消失（仍符合新標準者 100% 入選），最強的前 50 條也有八成以上相同；到 2.5 才降到約三分之二。"
+    "限制：1.5 仍是研究者事先的判斷，擴充網格是事後加做的探索性檢查。")
 R.h("條件長度")
 R.P("「有新資訊」的標準：一個條件的比例要和每個少一項的上一層都差至少某個百分點（主設定 2 個百分點）；某個條件數中有新資訊的條件 ≥ 5%，才用到這個長度（決策紀錄 V10）。"
     "V7 原本只測 1、2、3 個百分點；WP4 完成後經討論，擴充為 0.5 到 5 個百分點共 8 個值（事後加做，表中以＊標示原網格）。")

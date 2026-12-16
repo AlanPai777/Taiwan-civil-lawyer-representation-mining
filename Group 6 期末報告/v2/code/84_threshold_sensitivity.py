@@ -4,6 +4,7 @@
   規則：條件件數 n(z) 100／200／**300**／500／1,000；明顯 Lift 1.25／**1.5**／2.0（同時用於相對父條件倍數）；拿掉法院特徵
         相對父條件增量 1／**2**／3 個百分點（決定條件長度 kmax 的判準，見 V10）
         ＊增量網格於 2026-12-16 WP4 完成後、經討論擴充為 0.5／1／1.5／2／2.5／3／4／5 個百分點（不在 V7 原網格，事後加做，照實標示）
+        ＊Lift 網格同日經討論擴充為 1.2／1.25／1.3／1.4／1.5／1.75／2.0／2.5（另存 threshold_lift_grid.csv，不改動 threshold_rules.csv）
   4A：每層最少件數 **30**／50／100；難度門檻 75/25／**80/20**／85/15
 另報告「仍符合新門檻的正式規則」中仍入選的比例（說明用，不改變 V7 的判準）。
 「結論不變」（V7）：
@@ -15,7 +16,7 @@
 
 輸入：../experiments/conditions/B_find|B_select|main.parquet（10）、../experiments/plan_B/E5_rule_eval.csv（50）、cases_M（經 load_cases）
 輸出：../robustness/ 下 threshold_rules.csv、threshold_kmax.csv（各增量的 kmax）、threshold_kmax_detail.csv（各增量 × 條件長度 × 代理的新資訊比例）、
-      threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
+      threshold_lift_grid.csv（Lift 擴充網格，事後加做）、threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
       excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）
 執行：python3 84_threshold_sensitivity.py
 """
@@ -73,6 +74,23 @@ tr = pd.DataFrame(rows)
 tr["pass_top50"] = tr.top50_jaccard >= .7
 tr["pass_formal_exact"] = tr.formal_exact_pct >= 90; tr["pass_formal_similar"] = tr.formal_exact_or_similar_pct >= 90
 write_csv(tr.round(4), O / "threshold_rules.csv")
+
+# ---------- Lift 擴充網格（2026-12-16 經討論事後加做；不在 V7 原網格） ----------
+LIFTS = [1.2, 1.25, 1.3, 1.4, 1.5, 1.75, 2.0, 2.5]
+HAVE = {1.25: "Lift 1.25", 1.5: "主設定", 2.0: "Lift 2.0"}
+rows = []
+for lv in LIFTS:
+    if lv in HAVE:
+        S = sets[HAVE[lv]]
+    else:
+        P, D, R = pipeline(fc0, sc0, NZf, mmin=300, strong_thr=lv); S = R.merge(yearly_E5(R, M), on="rule_id")
+    rob = S[S.robust]; m = matched(formal, rob); top = key(S.nlargest(50, "conservative"))
+    elig = ((formal.lift >= lv) | (formal.lift <= 1 / lv)).to_numpy() & (np.abs(np.log(formal.lift_vs_parent)) >= np.log(lv) - 1e-12).to_numpy()
+    rows.append({"lift": lv, "in_V7_grid": lv in HAVE, "n_selected": len(S), "n_robust": len(rob), "top50_jaccard": len(top & top0) / len(top | top0),
+                 "formal_exact_or_similar_pct": (m >= 1).mean() * 100, "formal_eligible": int(elig.sum()),
+                 "formal_eligible_exact_or_similar_pct": (m[elig] >= 1).mean() * 100 if elig.any() else np.nan})
+    print(f"Lift {lv}: 精選 {len(S)}、逐年穩健 {len(rob)}、前 50 Jaccard {rows[-1]['top50_jaccard']:.2f}")
+lg = write_csv(pd.DataFrame(rows).round(4), O / "threshold_lift_grid.csv")
 
 # ---------- 增量門檻 → kmax ----------
 C, _, _ = (lambda c: (metrics(c, *base_of(c)), 0, 0))(fc0); C = redundancy(C)
@@ -144,4 +162,5 @@ hh = hc[hc.cut == "80/20"].set_index(["difficulty", "contrast"]).adj_diff
 ck.ok("難案 80/20＝WP3 結果", all(abs(hh[k] - h80[k]) < 1e-6 for k in h80.index))
 ck.ok("增量 2 個百分點時 kmax＝3（同 WP2）", int(kk[kk.increment_pp == 2].kmax.iloc[0]) == 3)
 ck.ok("擴充網格包含 V7 原網格（1、2、3 個百分點）", set(kk[kk.in_V7_grid].increment_pp) == {1.0, 2.0, 3.0})
+ck.ok("Lift 擴充網格：1.5 的結果＝主設定（220 條、Jaccard 1）", int(lg[lg.lift == 1.5].n_robust.iloc[0]) == 220 and lg[lg.lift == 1.5].top50_jaccard.iloc[0] == 1)
 ck.report()
