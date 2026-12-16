@@ -83,6 +83,7 @@ for nm in sub.contrast.unique():
 greedy = write_csv(pd.DataFrame(rows).round(5), O / "strata_greedy.csv")
 
 # ⑤ 平衡檢查：分層前（全部）與分層後（合格層，對照組權重＝該層有律師組件數／對照組件數）的 SMD
+#    門檻 0.1：傾向分數研究常用的慣例（Normand et al., 2001；Austin, 2009）；另有較寬鬆的 0.25（Rubin, 2001；Stuart, 2010）
 BAL = SIX + ["end_year"]
 X = pd.get_dummies(J[BAL].astype(str), prefix_sep="=").astype(float)
 rows = []

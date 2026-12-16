@@ -376,15 +376,19 @@ R.T([["數字", "用在哪裡", "依據種類", "證據"],
      ["每層 ≥ 30 件", "4A", "④（背景：教科書經驗法則）", "1–300 掃描，10–100 平坦；改用「贏、輸各 ≥ 10」結論相同"],
      ["難度 80/20", "4A", "④", "75/25、85/15 模式相同"],
      ["ARI ≥ 0.8", "4A、4B 分群", "④", "4A 穩定；4B 在 0.7 時變成 K＝5"],
-     ["95%、預期 ≥ 5、加 0.5、切 5 組", "各處", "② 慣例", "引用出處，不另做敏感度"]],
+     ["95%、預期 ≥ 5、加 0.5、切 5 組、SMD 0.1", "各處", "② 慣例", "引用出處，不另做敏感度；SMD 改用 0.25 結論相同（決策紀錄 V5）"]],
     [34, 24, 28, 86], fs=8.2)
 R.P("<b>參考文獻</b>：Cochran, W. G. (1954). Some methods for strengthening the common χ² tests. <i>Biometrics</i>, 10, 417–451.　"
     "Cochran, W. G. (1968). The effectiveness of adjustment by subclassification in removing bias in observational studies. <i>Biometrics</i>, 24, 295–313.　"
+    "Austin, P. C. (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. <i>Statistics in Medicine</i>, 28, 3083–3107.　"
     "Haldane, J. B. S. (1956). The estimation and significance of the logarithm of a ratio of frequencies. <i>Annals of Human Genetics</i>, 20, 309–311.　"
     "Hesterberg, T. (2008). It's time to retire the \"n ≥ 30\" rule. Google Research（research.google/pubs/pub34906）.　"
+    "Normand, S.-L. T., et al. (2001). Validating recommendations for coronary angiography following acute myocardial infarction in the elderly: a matched analysis using propensity scores. <i>Journal of Clinical Epidemiology</i>, 54, 387–398.　"
     "Randahl, D. (2024). arXiv:2409.06413.　"
+    "Rubin, D. B. (2001). Using propensity scores to help design observational studies. <i>Health Services and Outcomes Research Methodology</i>, 2, 169–188.　"
     "Rosenbaum, P. R., &amp; Rubin, D. B. (1984). Reducing bias in observational studies using subclassification on the propensity score. <i>JASA</i>, 79, 516–524.　"
-    "SAGE Encyclopedia of Epidemiology, “Central Limit Theorem”.")
+    "SAGE Encyclopedia of Epidemiology, “Central Limit Theorem”.　"
+    "Stuart, E. A. (2010). Matching methods for causal inference: a review and a look forward. <i>Statistical Science</i>, 25, 1–21.")
 
 R.H("六、由實驗定出的設定與下一步")
 R.T([["項目", "結論"],

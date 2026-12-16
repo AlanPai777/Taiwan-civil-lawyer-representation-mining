@@ -200,11 +200,14 @@ R.B("圖 5 讓資料自己挑順序（change-in-estimate）：每一步加入讓
 R.h("3.4 沒放進分層的特徵，平衡了嗎")
 R.IMG("fig6_balance.png", 165)
 nb = bs[~bs.in_strata.astype(str).eq("True")]
-R.B("標準化差異（SMD）衡量兩組在某個特徵上差多少，|SMD| < 0.1 通常視為平衡。分層後的計算只用合格層，對照組依該層有律師組件數重新加權。",
+R.B("標準化差異（SMD）衡量兩組在某個特徵上差多少（比例差 ÷ 合併標準差）。|SMD| < 0.1 是傾向分數研究最常引用的平衡門檻"
+    "（Normand et al., 2001, <i>J Clin Epidemiol</i> 54: 387–398；Austin, 2009, <i>Stat Med</i> 28: 3083–3107）；學界沒有唯一標準，"
+    "也有較寬鬆的 0.25（Rubin, 2001；Stuart, 2010）。分層後的計算只用合格層，對照組依該層有律師組件數重新加權。",
     f"分層前，法院類型的 |SMD| 最高達 {nb[nb.variable == 'court_type'].max_abs_before.max():.2f}；分層後全部 ≤ {nb[nb.variable == 'court_type'].max_abs_after.max():.2f}。"
     f"法院（22 所）分層前最高 {nb[nb.variable == 'court'].max_abs_before.max():.2f}，分層後 ≤ {nb[nb.variable == 'court'].max_abs_after.max():.2f}。",
     f"仍超過 0.1 的只剩專業的少數類別（{int(nb.n_over_01_after.sum())} 個），主要是<b>醫療</b>：被告有律師的案件中醫療較多（10 vs 00 分層後 SMD 仍有 "
-    f"{bal[(bal.contrast == 'q10−q00') & (bal.level == '醫療')].smd_after.iloc[0]:.2f}）。這和 v1 4B 的發現一致（醫療案件的被告多是醫院）。")
+    f"{bal[(bal.contrast == 'q10−q00') & (bal.level == '醫療')].smd_after.iloc[0]:.2f}）。這和 v1 4B 的發現一致（醫療案件的被告多是醫院）。",
+    f"換用 0.25 的門檻，分層後沒有任何特徵超過（最大 {nb.max_abs_after.max():.2f}）：兩種門檻的結論相同，只有醫療等專業類別略不平衡。")
 R.DEC("V5", "4A 主分層維持案由×金額×程序",
       "主分層不變。WP3 的三角驗證另加「案由×程序×專業」（資料挑出的組合）與三種資料驅動分層（結果分布分群、propensity score、決策樹）。",
       "① 案由、程序、金額是和 L、W 關聯最強的特徵；② 案由是差距變化的主因，程序與金額可互換；③ 三者分層後，法院類型、法院都已平衡；"
