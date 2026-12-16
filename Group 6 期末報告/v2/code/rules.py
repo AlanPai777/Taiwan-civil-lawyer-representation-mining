@@ -89,15 +89,15 @@ def stability(C, Ca, Cb):
     return pd.DataFrame(rows)
 
 
-def length_table(C):
+def length_table(C, inc_pp=.02):
     rows = []
     for k in range(1, 7):
         ck = C[(C.k == k) & (C.n_z >= 100)]
         for q in TARGET:
             sk = ck[(strong(ck[f"lift{q}"]) != "其他") & ~ck.redundant]; inc = sk[f"min_increment{q}"]
             rows.append({"k": k, "target": q, "n_conditions_100": len(ck), "strong_nonredundant": len(sk),
-                         "increment_2pp": int((inc >= .02).sum()) if k > 1 else len(sk),
-                         "pct": round(((inc >= .02).mean() if k > 1 else 1) * 100, 1) if len(sk) else np.nan})
+                         "increment_2pp": int((inc >= inc_pp).sum()) if k > 1 else len(sk),
+                         "pct": round(((inc >= inc_pp).mean() if k > 1 else 1) * 100, 1) if len(sk) else np.nan})
     return pd.DataFrame(rows)
 
 
@@ -146,9 +146,11 @@ def build_master(fc, sc, b, b2, sec="sel_", mmin=MMIN, kmax=KMAX):
 
 
 # ---------- 30：E3（v1 30_E3.py） ----------
-def classify_E3(P, N, b, b2, sec="sel_", seg="挑規律段", trad_min=None, mmin=MMIN):
+def classify_E3(P, N, b, b2, sec="sel_", seg="挑規律段", trad_min=None, mmin=MMIN, strong_thr=STRONG):
     """每個條件 × 代理一列：最佳父條件、相對父條件、第二段重現、研究價值分類。
-    trad_min：傳統 MinSup 0.1% 的共現件數門檻（v1＝714）；共現 ≥ 此值即「傳統門檻也找得到」。"""
+    trad_min：傳統 MinSup 0.1% 的共現件數門檻（v1＝714）；共現 ≥ 此值即「傳統門檻也找得到」。
+    strong_thr：「明顯」的 Lift 門檻，同時用於相對父條件的倍數（v1＝1.5；WP4 敏感度用 1.25、2.0）。"""
+    ls = np.log(strong_thr)
     key = dict(zip(P.condition, P.index)); rows = []
     for i, r in P.iterrows():
         it = r.condition.split(" & ")
@@ -171,11 +173,11 @@ def classify_E3(P, N, b, b2, sec="sel_", seg="挑規律段", trad_min=None, mmin
                          f"{sec}n_z": nze, f"{sec}o": oe, f"{sec}lift": r[f"{sec}lift{q}"], f"{sec}lift_vs_parent": ratio2})
     D = pd.DataFrame(rows)
     D["frequency"] = np.where(D.o >= 0.001 * N, "高頻", "低頻")
-    D["strength"] = np.where(D.lift >= STRONG, "明顯集中", np.where(D.lift <= 1 / STRONG, "明顯缺乏", "近獨立"))
+    D["strength"] = np.where(D.lift >= strong_thr, "明顯集中", np.where(D.lift <= 1 / strong_thr, "明顯缺乏", "近獨立"))
     D["zero"] = D.o == 0
     D["zero_meaningful_global"] = D.zero & (D.e >= 5); D["zero_meaningful_parent"] = D.zero & (D.e_parent >= 5)
     D["in_traditional"] = (D.o >= trad_min) if trad_min is not None else np.nan
-    D["novel_vs_parent"] = np.abs(np.log(D.lift_vs_parent)) >= LS
+    D["novel_vs_parent"] = np.abs(np.log(D.lift_vs_parent)) >= ls
     D[f"{sec}enough"] = D[f"{sec}n_z"] >= mmin
     same_dir = np.sign(np.log(D.lift_vs_parent)) == np.sign(np.log(D[f"{sec}lift_vs_parent"]))
     D[f"{sec}replicated"] = np.where(~D[f"{sec}enough"], f"{seg}件數不足", np.where(same_dir, "同方向", "方向相反"))
@@ -234,6 +236,22 @@ def select_E4(D, NZ, sec="sel_", thr=.9, e_parent_min=10):
     R = R.sort_values(["target", "類型", "conservative"], ascending=[True, True, False])
     R["排名"] = R.groupby(["target", "類型"]).cumcount() + 1
     return R, V, pd.DataFrame(sens)
+
+
+# ---------- 30＋40 一次跑完（WP4 敏感度、置換檢定用） ----------
+def pipeline(fc, sc, NZ, mmin=MMIN, kmax=KMAX, strong_thr=STRONG):
+    """fc、sc：找規律段與挑規律段的條件計數（至少含 k ≤ kmax）。回傳 (主紀錄 P, E3 分類 D, 精選規則 R)。"""
+    (N, nq), (N2, nq2) = base_of(fc), base_of(sc)
+    b, b2 = {q: nq[q] / N for q in Q}, {q: nq2[q] / N2 for q in Q}
+    P = build_master(fc, sc, b, b2, sec="sel_", mmin=mmin, kmax=kmax)
+    D = classify_E3(P, N, b, b2, sec="sel_", trad_min=round(.001 * N), mmin=mmin, strong_thr=strong_thr)
+    R, _, _ = select_E4(D, NZ, sec="sel_")
+    return P, D, R
+
+
+def drop_feature(c, name):
+    """拿掉含某特徵的條件（等於列舉時不用這個特徵）。"""
+    return c[~c.condition.str.contains(rf"(?:^| ){name}=", regex=True)].reset_index(drop=True)
 
 
 # ---------- 50：E5 逐年穩定（v1 50_E5.py 第 4 步） ----------

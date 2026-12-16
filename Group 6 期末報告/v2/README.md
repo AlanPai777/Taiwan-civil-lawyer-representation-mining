@@ -32,8 +32,9 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | `docs/decisions_v2.pdf` | 決策紀錄 v2：和 v1 的差異、三段切分、分層變數的資料證據、事先設定的門檻網格與判準 |
 | `experiments/E1_E5_v2_report.pdf` | E1–E5 v2：找規律與挑規律分開後重跑，和 v1 比較 |
 | `stage4A/stage4A_v2_report.pdf` | 4A v2：三角驗證、把所有結局一起看、logistic regression 與 MH-OR |
+| `robustness/robustness_report.pdf` | 穩健性：換門檻會不會改變結論、隨機打亂也找得到規則嗎 |
 
-## 目前發現（WP1–WP3，只用 2017–2022）
+## 目前發現（WP1–WP4，只用 2017–2022）
 
 以下是手寫摘要，數字取自各報告；重跑程式後要人工更新。所有結果都是關聯，不代表因果。
 
@@ -43,7 +44,9 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 4. **被告端結論最穩**：六種分層方式中，五種都得到被告有律師時被告全勝多約 24–29 個百分點（10 vs 00）；logistic regression 與 MH-OR 方向相同，小額程序的關聯最強（OR 約 10.5）。（`stage4A/stage4A_v2_report.pdf`）
 5. **原告端要把所有結局一起看**：只看實體判決時，原告有律師的全勝率略低（約 −4 個百分點）。把裁定駁回等全部結局算進來，原告有律師的勝訴比例反而較高（45.9% 對 37.5%），因為同組成的對照組有 23% 在判決前被裁定駁回（有律師組只有 2%）。裁定駁回多為程序原因，WP6 判決試讀會檢查。
 6. **資料驅動分群太粗**：依結局比例分群，兩半資料能一致分出的只有 3 群，控制不了案由，差距偏離其他方法；只作為對照。
-7. **難案假設只得到部分支持**：原告端在較不明朗的案件差距較小（−3.6 對一面倒 −7.8）；被告端兩類相近。
+7. **難案假設只得到部分支持**：原告端在較不明朗的案件差距較小（−3.6 對一面倒 −7.8）；被告端兩類相近。三種難度門檻（75/25、80/20、85/15）下模式相同。
+8. **換門檻（WP4）**：4A 四組比較在每層最少 30／50／100 件下方向都不變。規則在放寬門檻時 100% 仍入選；門檻變嚴（n(z) 500、1,000、Lift 2.0、拿掉法院）時，依事先寫定的標準「未通過」，但沒入選的都是不符合新門檻的規則，仍符合者 100% 仍入選。約一半正式規則含法院（地區）特徵。增量門檻放寬到 1 個百分點時 kmax 會變成 4。（`robustness/robustness_report.pdf`）
+9. **置換檢定（WP4）**：把律師象限打亂 100 次，平均找到 10.3 條精選規則（實際 229），可視為誤報估計；只保留案由關聯時，2–3 項條件的規則平均 21 條（實際 158）。規則不是隨機也找得到的，也不只是案由效果。
 
 ## 資料夾
 
@@ -70,7 +73,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | 30–51 | `30_E3.py`、`40_E4.py`、`50_E5.py`、`51_E1_E5_report.py` | E3–E5 重跑與報告（`experiments/E1_E5_v2_report.pdf`） | 完成 |
 | 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結、最終測試 | |
 | 80–82 | `80_4A_stratification.py`、`81_4A_outcome_models.py`、`82_4A_report.py` | 4A v2：資料驅動分層與三角驗證、完整結局、logistic／MH-OR、難案假設（`stage4A/stage4A_v2_report.pdf`） | 完成 |
-| 84–86 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py` | 穩健性 | |
+| 84–86 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py` | 穩健性：門檻敏感度、置換檢定（`robustness/robustness_report.pdf`） | 完成 |
 | 90–92 | `90_4B_typology.py`、`91_judgment_pilot.py`、`92_4B_report.py` | 4B v2 | |
 | 93–95 | `93_plain_summary.py`、`94_crop_figures.py`、`95_full_report.py` | 白話總結、完整報告 | |
 

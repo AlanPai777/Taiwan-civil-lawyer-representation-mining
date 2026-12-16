@@ -29,7 +29,7 @@ from sklearn.metrics import adjusted_rand_score, log_loss, roc_auc_score
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier, export_text
 from common import ROOT, V1, MAIN, STRATA, CONTRASTS, MIN_STRATUM, OUTCOME_NAME, load_cases, load_segments, outcome_flags, contrast, \
-    Checks, write_csv, read_csv
+    strat_est, Checks, write_csv, read_csv
 O = ROOT / "stage4A"; O.mkdir(exist_ok=True)
 SEED = 0
 FEAT = ["cause_group", "amount_bin", "procedure", "specialty", "court_type", "court"]
@@ -47,19 +47,6 @@ def outcome6(d):
 
 OUT6 = ["原告勝訴", "勝敗互見", "原告敗訴", "裁定駁回", "移送管轄", "撤回、和解、其他"]
 M["outcome6"] = outcome6(M)
-
-
-def strat_est(d, a, c, y, key, mn=MIN_STRATUM):
-    """調整後差距（以有律師組件數加權，同 v1）與標準誤。key 為分層欄位名稱。"""
-    sub = d[d.quadrant.isin([a, c])]
-    g = sub.groupby([key, "quadrant"], observed=True)[y].agg(["sum", "count"]).unstack("quadrant")
-    na, nc = g[("count", a)].fillna(0), g[("count", c)].fillna(0)
-    ok = (na >= mn) & (nc >= mn)
-    pa, pc = (g[("sum", a)] / na)[ok], (g[("sum", c)] / nc)[ok]; w = na[ok] / na[ok].sum()
-    est = float((w * (pa - pc)).sum())
-    se = float(np.sqrt((w ** 2 * (pa * (1 - pa) / na[ok] + pc * (1 - pc) / nc[ok])).sum()))
-    return {"adj_diff": est, "se": se, "ci_lo": est - 1.96 * se, "ci_hi": est + 1.96 * se, "n_strata": int(ok.sum()),
-            "coverage_pct": na[ok].sum() / (sub.quadrant == a).sum() * 100, "n_a": int((sub.quadrant == a).sum()), "n_c": int((sub.quadrant == c).sum())}
 
 
 # ---------- S3 結果分布分群 ----------

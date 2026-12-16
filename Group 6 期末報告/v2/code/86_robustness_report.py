@@ -1,0 +1,169 @@
+"""穩健性報告 PDF（WP4）。數字全部讀自 ../robustness（84、85 產生）。
+
+輸入：../robustness/threshold_*.csv、excluded_*.csv、permutation_*.csv
+輸出：../robustness/robustness_report.pdf、../robustness/figures/fig*.png
+執行：python3 86_robustness_report.py
+"""
+import numpy as np, pandas as pd
+from common import ROOT, Report, setup_plot, read_csv, n, C1, C2, C3, C4, GREY
+O = ROOT / "robustness"; F = O / "figures"; F.mkdir(exist_ok=True)
+plt = setup_plot()
+tr = read_csv(O / "threshold_rules.csv"); kk = read_csv(O / "threshold_kmax.csv"); t4 = read_csv(O / "threshold_4A.csv")
+hc = read_csv(O / "threshold_hard_case.csv"); exs = read_csv(O / "excluded_by_cause.csv"); ex = read_csv(O / "excluded_cells.csv")
+nl = read_csv(O / "permutation_null.csv"); ps = read_csv(O / "permutation_summary.csv")
+CO = ["q01−q00", "q11−q10", "q10−q00", "q11−q01"]
+pp = lambda v: f"{v * 100:+.1f}"
+OK, NG = "#d3f9d8", "#ffe3e3"
+
+# 圖1 規則門檻：表格式熱度圖
+cols = [("n_robust", "逐年穩健\n規則數", None), ("top50_jaccard", "前 50 名\nJaccard", .7), ("formal_exact_pct", "正式規則仍入選 %\n（完全相同）", 90),
+        ("formal_exact_or_similar_pct", "正式規則仍入選 %\n（含近似）", 90), ("formal_eligible_exact_or_similar_pct", "仍符合新門檻者\n仍入選 %（說明用）", None)]
+fig, ax = plt.subplots(figsize=(7.6, 3.4)); ax.set_xlim(0, len(cols)); ax.set_ylim(0, len(tr)); ax.invert_yaxis(); ax.axis("off")
+for i, r in tr.iterrows():
+    for j, (c, lab, thr) in enumerate(cols):
+        v = r[c]; col = "white" if thr is None else (OK if v >= thr else NG)
+        ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor=col, edgecolor="#cccccc"))
+        txt = f"{v:.2f}" if c == "top50_jaccard" else (f"{int(v)}" if c == "n_robust" else f"{v:.0f}")
+        ax.text(j + .5, i + .5, txt, ha="center", va="center", fontsize=8.5, fontweight="bold" if i == 0 else "normal")
+    ax.text(-.05, i + .5, r.setting, ha="right", va="center", fontsize=8.5)
+for j, (c, lab, thr) in enumerate(cols): ax.text(j + .5, -.15, lab, ha="center", va="bottom", fontsize=7.5)
+fig.suptitle("圖 1　規則的門檻敏感度（綠＝達到 V7 事先寫定的標準，紅＝未達）", x=.01, ha="left", fontsize=10.5)
+fig.subplots_adjust(left=.17, right=.99, top=.78, bottom=.02); fig.savefig(F / "fig1_rules_threshold.png", dpi=200); plt.close()
+
+# 圖2 4A：每層最少件數
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.9), sharey=True)
+MC = {30: C1, 50: C2, 100: C3}
+for ax, d in zip(axes, ["全勝", "至少部分勝訴"]):
+    for i, nm in enumerate(CO):
+        for j, mn in enumerate([30, 50, 100]):
+            r = t4[(t4.contrast == nm) & (t4.definition == d) & (t4.min_per_stratum == mn)].iloc[0]
+            ax.errorbar(r.adj_diff * 100, i + (j - 1) * .22, xerr=1.96 * r.se * 100, fmt="o", color=MC[mn], ms=4.5, label=f"≥{mn} 件" if i == 0 else None)
+    ax.axvline(0, color="#777777", lw=.8); ax.set_yticks(range(4)); ax.set_yticklabels(CO, fontsize=8); ax.grid(axis="y", visible=False)
+    ax.set_title(d, fontsize=9.5, loc="left"); ax.set_xlabel("調整後差距（百分點）", fontsize=8.5)
+axes[0].invert_yaxis()                                  # 兩圖共用 y 軸，只反轉一次
+axes[1].legend(fontsize=7.5, frameon=False, loc="upper right", title="每層兩組各", title_fontsize=7)
+fig.suptitle("圖 2　4A：每層最少件數從 30 改成 50、100，四組比較的方向都不變", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig2_4A_min_stratum.png", dpi=200); plt.close()
+
+# 圖3 難案門檻
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.8))
+for ax, nm in zip(axes, ["q01−q00", "q10−q00"]):
+    cuts = ["75/25", "80/20", "85/15"]; x = np.arange(3)
+    for j, (dif, c) in enumerate([("一面倒", GREY), ("較不明朗", C1)]):
+        d = hc[(hc.contrast == nm) & (hc.difficulty == dif)].set_index("cut").reindex(cuts)
+        ax.bar(x + (j - .5) * .36, d.adj_diff * 100, .34, color=c, yerr=1.96 * d.se * 100, capsize=2, label=dif)
+    ax.axhline(0, color="#777777", lw=.8); ax.set_xticks(x); ax.set_xticklabels(cuts); ax.set_xlabel("難度門檻（一面倒：00 原告全勝率 ≥ 上限或 ≤ 下限）", fontsize=7.5)
+    ax.set_title(nm, fontsize=9.5, loc="left"); ax.set_ylabel("調整後差距（百分點）", fontsize=8); ax.grid(axis="x", visible=False)
+axes[0].legend(fontsize=7.5, frameon=False, loc="lower left")
+fig.suptitle("圖 3　難案假設：三種難度門檻下，01 vs 00 都是「較不明朗」的負差距較小", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig3_hard_case.png", dpi=200); plt.close()
+
+# 圖4 置換檢定
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0))
+for ax, (m, lab) in zip(axes, [("n_value", "「有研究價值」的規則數"), ("n_selected", "精選規則數")]):
+    act = ps[ps.metric == m].actual.iloc[0]; hi = 0
+    for null, c in [("全體打亂", GREY), ("案由內打亂", C4)]:
+        v = nl[nl["null"] == null][m]; hi = max(hi, v.max())
+        ax.hist(v, bins=np.arange(-.5, v.max() + 1.5, max(1, (v.max() + 1) // 25)), color=c, alpha=.8, label=f"{null}（平均 {v.mean():.1f}）")
+    ax.axvline(act, color=C2, lw=2); ax.text(act, ax.get_ylim()[1] * .9, f" 實際 {int(act)}", color=C2, fontsize=8.5, ha="right" if act > hi else "left")
+    ax.set_xlabel(lab, fontsize=8.5); ax.set_ylabel("次數", fontsize=8.5); ax.legend(fontsize=7, frameon=False, loc="upper center"); ax.grid(axis="x", visible=False)
+    ax.set_xlim(-2, act * 1.08)
+fig.suptitle(f"圖 4　置換檢定：把律師象限打亂 {int(ps.n_rep.iloc[0])} 次，隨機下找到的規則數（橘線＝實際）", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig4_permutation.png", dpi=200); plt.close()
+
+# 圖5 沒有進入 4A 的格子
+fig, ax = plt.subplots(figsize=(7.4, 2.8))
+tot = exs.groupby("contrast").share_of_a_pct.sum().reindex(CO)
+top = exs.sort_values("n_a_excluded", ascending=False).groupby("contrast").head(3)
+for i, nm in enumerate(CO):
+    left = 0; g = top[top.contrast == nm]
+    for (_, r), c in zip(g.iterrows(), [C1, C2, C3]):
+        ax.barh(i, r.share_of_a_pct, left=left, color=c, height=.6)
+        if r.share_of_a_pct > tot.max() * .09: ax.text(left + r.share_of_a_pct / 2, i, r.cause_group, ha="center", va="center", fontsize=6.5, color="white")
+        left += r.share_of_a_pct
+    ax.barh(i, tot[nm] - left, left=left, color="#d0d0d0", height=.6); ax.text(tot[nm] + .05, i, f"{tot[nm]:.1f}%", va="center", fontsize=8)
+ax.set_yticks(range(4)); ax.set_yticklabels(CO, fontsize=8); ax.invert_yaxis(); ax.set_xlabel("沒進入 4A 的有律師組案件，占該組 %（彩色＝前三大案由，灰＝其他；名稱見 excluded_by_cause.csv）", fontsize=7.5)
+ax.grid(axis="y", visible=False); ax.set_xlim(0, tot.max() * 1.15)
+fig.suptitle("圖 5　主分層下每層件數不足而沒有進入 4A 的案件", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig5_excluded.png", dpi=200); plt.close()
+
+# ===== PDF =====
+R = Report("穩健性：門檻敏感度與置換檢定", "WP4　｜　2026-12-16　｜　資料：2017–2022、方案 B（2023–2025 未使用）", O / "robustness_report.pdf",
+           fig_dir=F, footer="穩健性報告")
+T = tr.set_index("setting"); P_ = ps.set_index(["null", "metric"])
+fail = T[~(T.pass_top50 & T.pass_formal_similar)].index.tolist()
+s4 = t4.groupby(["contrast", "definition"]).same_sign_as_main.all().all()
+R.box(f"<b>結論</b>：① <b>4A 很穩</b>：每層最少件數 30／50／100 下，四組比較的方向全部不變；難案的模式在三種難度門檻下也相同。"
+      f"② <b>規則對放寬門檻很穩</b>：n(z) 降到 100、200 或 Lift 降到 1.25 時，正式規則 100% 仍入選。"
+      f"③ <b>變嚴格時，事先寫定的標準有 {len(fail)} 個設定未通過</b>（{'、'.join(fail)}），因為較嚴的門檻本來就會刪掉不符合的規則；"
+      "只看仍符合新門檻的正式規則，每個設定都 100% 仍入選。"
+      f"④ <b>置換檢定</b>：律師象限全體打亂後平均只找到 {P_.loc[('全體打亂', 'n_selected'), 'null_mean']:.1f} 條精選規則（實際 {int(P_.loc[('全體打亂', 'n_selected'), 'actual'])}），"
+      f"案由內打亂平均 {P_.loc[('案由內打亂', 'n_selected'), 'null_mean']:.1f} 條；100 次中沒有一次達到實際值（p＝{P_.loc[('全體打亂', 'n_selected'), 'p_value']:.3f}，為最小可能值）。"
+      "找到的規則不是隨機也找得到的；全體打亂的平均值可視為約 10 條的誤報估計。")
+
+R.H("一、做什麼")
+R.P("穩健性要回答兩個問題：<b>換一把尺，答案會不會變？</b>（門檻敏感度）以及<b>隨便亂找，也能找到這麼多嗎？</b>（置換檢定）。"
+    "門檻網格與「結論不變」的定義都在看結果前寫在決策紀錄 v2 V7：")
+R.T([["項目", "網格（粗體為主設定）", "結論不變的標準"],
+     ["規則", "n(z) 100／200／<b>300</b>／500／1,000；Lift 1.25／<b>1.5</b>／2.0；拿掉法院特徵", "前 50 名規則 Jaccard ≥ 0.7；正式規則（V11）≥ 90% 仍入選"],
+     ["條件長度", "相對父條件增量 1／<b>2</b>／3 個百分點", "kmax 不變（V10 判準）"],
+     ["4A", "每層最少件數 <b>30</b>／50／100", "四組比較的方向不變"],
+     ["難案", "難度門檻 75/25／<b>80/20</b>／85/15", "（描述）"]], [22, 86, 64], fs=8.4)
+R.P("V7 沒有說明「仍入選」是否包括由近似規則代表的情形（換門檻後，同一群近似規則常改由另一條代表），所以「完全相同」與「含近似」兩種都報告。")
+
+R.H("二、規則的門檻敏感度")
+R.IMG("fig1_rules_threshold.png", 172)
+R.B(f"<b>放寬門檻</b>（n(z) 100、200；Lift 1.25）：逐年穩健規則增加到 {int(T.loc['n(z) 100', 'n_robust'])}／{int(T.loc['n(z) 200', 'n_robust'])}／{int(T.loc['Lift 1.25', 'n_robust'])} 條，"
+    "主設定的 220 條正式規則全部仍入選（含近似），前 50 名也大致相同。放寬只是多找到一些，原本的不會消失。",
+    f"<b>n(z) 500、1,000</b>：正式規則仍入選 {T.loc['n(z) 500', 'formal_exact_or_similar_pct']:.0f}%、{T.loc['n(z) 1,000', 'formal_exact_or_similar_pct']:.0f}%，未達 90%。"
+    f"但沒入選的都是件數不到 500 或 1,000 的規則；仍符合新門檻的正式規則有 {T.loc['n(z) 500', 'formal_eligible_exact_or_similar_pct']:.0f}%、{T.loc['n(z) 1,000', 'formal_eligible_exact_or_similar_pct']:.0f}% 仍入選。",
+    f"<b>拿掉法院特徵</b>：正式規則中有 {220 - int(T.loc['拿掉法院特徵', 'formal_eligible'])} 條含法院，拿掉後自然消失；其餘 {int(T.loc['拿掉法院特徵', 'formal_eligible'])} 條有 "
+    f"{T.loc['拿掉法院特徵', 'formal_eligible_exact_or_similar_pct']:.0f}% 仍入選。所以約一半的正式規則和地區有關，解讀時要注意（v1 E5 的「法律情境」已區分）。",
+    f"<b>Lift 2.0</b>：只剩 {int(T.loc['Lift 2.0', 'n_robust'])} 條；仍符合 2.0 倍門檻的正式規則 {int(T.loc['Lift 2.0', 'formal_eligible'])} 條中，"
+    f"{T.loc['Lift 2.0', 'formal_eligible_exact_or_similar_pct']:.0f}% 仍入選。前 50 名 Jaccard {T.loc['Lift 2.0', 'top50_jaccard']:.2f}，最強的規則不受影響。")
+R.P("<b>依事先寫定的標準</b>，n(z) 500、1,000、Lift 2.0、拿掉法院 四個設定「結論改變」。這些都是「門檻變嚴、規則變少」的方向，"
+    "不是規則的方向反轉；報告照實列出，不事後修改標準。")
+R.h("條件長度")
+R.T([["增量門檻", "kmax", "k＝2 最大比例", "k＝3", "k＝4"]] +
+    [[f"{r.increment_pp:.0f} 個百分點", int(r.kmax), f"{r.k2_max_pct:.1f}%", f"{r.k3_max_pct:.1f}%", f"{r.k4_max_pct:.1f}%"] for _, r in kk.iterrows()], [34, 20, 34, 30, 30], fs=8.6)
+R.P(f"增量門檻放寬到 1 個百分點時，4 項條件有 {kk[kk.increment_pp == 1].k4_max_pct.iloc[0]:.1f}% 達標（超過 5%），kmax 變成 4。"
+    "也就是說，若接受「只比父條件多 1 個百分點」就算有新資訊，4 項條件仍有少量值得看；主設定（2 個百分點）下的結論是 3 項就夠。")
+
+R.H("三、4A 的門檻敏感度")
+R.IMG("fig2_4A_min_stratum.png", 172)
+t = t4.pivot_table(index=["contrast", "definition"], columns="min_per_stratum", values="adj_diff")
+R.T([["比較", "定義", "≥30（主）", "≥50", "≥100"]] + [[i[0], i[1]] + [pp(v) for v in r] for i, r in t.reindex(CO, level=0).iterrows()], [26, 34, 34, 34, 34], fs=8.4)
+R.P(f"每層最少件數改成 50、100，四組比較兩種定義的方向{'全部' if s4 else '並非全部'}不變，大小變化都在 1 個百分點以內。")
+R.IMG("fig3_hard_case.png", 165)
+R.P("難案假設在三種難度門檻下呈現相同模式：01 vs 00「較不明朗」案件的負差距較小；10 vs 00 兩類相近。")
+R.IMG("fig5_excluded.png", 160)
+R.P(f"主分層下，每層兩組都要 ≥ 30 件才納入。沒進入的有律師組案件：01 vs 00 {exs[exs.contrast == 'q01−q00'].share_of_a_pct.sum():.1f}%、"
+    f"11 vs 10 {exs[exs.contrast == 'q11−q10'].share_of_a_pct.sum():.1f}%、10 vs 00 {exs[exs.contrast == 'q10−q00'].share_of_a_pct.sum():.1f}%、11 vs 01 {exs[exs.contrast == 'q11−q01'].share_of_a_pct.sum():.1f}%。"
+    "主要是件數少的案由×金額×程序組合；完整清單見 robustness/excluded_cells.csv。4A 的結論不涵蓋這些案件。")
+
+R.H("四、置換檢定")
+R.P("把律師象限打亂，等於讓「案件條件」和「有沒有律師」完全無關，再用同一套流程（E3＋E4）找規則。像把考卷答案隨機重排後再批改：如果隨機答案也能得高分，原本的高分就不可信。")
+R.IMG("fig4_permutation.png", 172)
+rows = [["虛無假設", "指標", "實際", "虛無平均", "虛無 95 百分位", "虛無最大", "經驗 p 值"]]
+NM = {"n_value": "有研究價值", "n_selected": "精選規則", "n_selected_k23": "精選（2–3 項條件）", "n_strong_nonredundant": "明顯且非冗餘"}
+for (null, m), r in P_.iterrows():
+    if m in NM: rows.append([null, NM[m], int(r.actual), f"{r.null_mean:.1f}", f"{r.null_p95:.0f}", int(r.null_max), f"{r.p_value:.3f}"])
+R.T(rows, [24, 36, 18, 22, 28, 20, 22], fs=8.4)
+g1, g2 = nl[nl["null"] == "全體打亂"], nl[nl["null"] == "案由內打亂"]
+R.B(f"<b>全體打亂</b>：切斷所有關聯後，流程平均仍找到 {g1.n_selected.mean():.1f} 條精選規則（最多 {int(g1.n_selected.max())} 條），約為實際 229 條的 "
+    f"{g1.n_selected.mean() / 229 * 100:.1f}%；其中 {g1.n_value_10.mean() / max(g1.n_value.mean(), 1e-9) * 100:.0f}% 是「僅被告有律師（10）」的規則。"
+    "10 只占全部案件約 3%，件數少的條件容易因隨機而偏離。這個數字可以看成流程的<b>誤報估計</b>：229 條中大約有 10 條可能是偶然。",
+    f"<b>案由內打亂</b>：保留「案由 ⇔ 律師」的關聯，只切斷其他特徵。1 項條件的精選規則平均 {g2.n_selected_k1.mean():.0f} 條（實際 {int(P_.loc[('案由內打亂', 'n_selected_k1'), 'actual'])}），"
+    "表示只含案由的規則多半就是案由效果本身（符合設計）；2–3 項條件的規則平均只有 "
+    f"{g2.n_selected_k23.mean():.0f} 條，實際卻有 {int(P_.loc[('案由內打亂', 'n_selected_k23'), 'actual'])} 條。金額、程序、專業、法院等特徵帶來的規律，不只是案由效果的翻版。",
+    f"經驗 p 值的最小可能值是 1／({int(ps.n_rep.iloc[0])}＋1)＝{1 / (ps.n_rep.iloc[0] + 1):.3f}；實際值超過所有隨機結果時，p 值就是這個數。")
+
+R.H("五、由實驗定出的設定與下一步")
+R.T([["項目", "結論"],
+     ["主設定", "維持（n(z) 300、Lift 1.5、增量 2 個百分點、每層 ≥ 30 件、難度 80/20）；不因敏感度結果修改"],
+     ["報告方式", "最終測試與完整報告中，規則結論附註：門檻變嚴時規則數減少，約一半的正式規則含法院（地區）特徵"],
+     ["4A", "結論對每層最少件數與難度門檻都穩健"],
+     ["置換檢定", "規則不是隨機也找得到的（誤報估計約 10 條／229 條，多為僅被告有律師的規則）；2–3 項條件的規則不只是案由效果"]], [30, 142], fs=8.6)
+R.P("下一步：WP5 凍結決策紀錄 v2 V11、V13 的內容並產出事前登記文件（含已知資訊聲明），由使用者單獨提交後，才在 2023–2025 做唯一一次最終測試。")
+R.build()
+print("輸出：", O / "robustness_report.pdf")
