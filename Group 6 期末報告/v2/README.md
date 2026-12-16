@@ -33,6 +33,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | `experiments/E1_E5_v2_report.pdf` | E1–E5 v2：找規律與挑規律分開後重跑，和 v1 比較 |
 | `stage4A/stage4A_v2_report.pdf` | 4A v2：三角驗證、把所有結局一起看、logistic regression 與 MH-OR |
 | `robustness/robustness_report.pdf` | 穩健性：換門檻會不會改變結論、隨機打亂也找得到規則嗎 |
+| `docs/preregistration.md` | 事前登記文件：最終測試要測什麼、怎麼算、怎樣算通過（在看 2023–2025 之前寫定） |
 
 ## 目前發現（WP1–WP4，只用 2017–2022）
 
@@ -71,7 +72,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | — | `rules.py` | E0–E5 規則探勘邏輯（v1 程式改寫成函式，v1 與 v2 共用；以 v1 輸入重跑結果和 v1 完全相同） | 完成 |
 | 10–11 | `10_enumerate_conditions.py`、`11_E0_E1.py` | 依資料段計數條件、E0、E1 | 完成 |
 | 30–51 | `30_E3.py`、`40_E4.py`、`50_E5.py`、`51_E1_E5_report.py` | E3–E5 重跑與報告（`experiments/E1_E5_v2_report.pdf`） | 完成 |
-| 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結、最終測試 | |
+| 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結（`docs/preregistration.md`）、最終測試 | 凍結完成；測試待提交後執行 |
 | 80–82 | `80_4A_stratification.py`、`81_4A_outcome_models.py`、`82_4A_report.py` | 4A v2：資料驅動分層與三角驗證、完整結局、logistic／MH-OR、難案假設（`stage4A/stage4A_v2_report.pdf`） | 完成 |
 | 84–86 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py` | 穩健性：門檻敏感度、置換檢定（`robustness/robustness_report.pdf`） | 完成 |
 | 90–92 | `90_4B_typology.py`、`91_judgment_pilot.py`、`92_4B_report.py` | 4B v2 | |
