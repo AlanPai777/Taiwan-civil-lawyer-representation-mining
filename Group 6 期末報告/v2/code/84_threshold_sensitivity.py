@@ -5,6 +5,7 @@
         相對父條件增量 1／**2**／3 個百分點（決定條件長度 kmax 的判準，見 V10）
         ＊增量網格於 2026-12-16 WP4 完成後、經討論擴充為 0.5／1／1.5／2／2.5／3／4／5 個百分點（不在 V7 原網格，事後加做，照實標示）
         ＊Lift 網格同日經討論擴充為 1.2／1.25／1.3／1.4／1.5／1.75／2.0／2.5（另存 threshold_lift_grid.csv，不改動 threshold_rules.csv）
+        ＊同日另做：新資訊標準改用「比每個上一層差 1.5 倍」（E3 的標準）時，kmax 是否仍為 3（另存 threshold_kmax_relative.csv）
   4A：每層最少件數 **30**／50／100；難度門檻 75/25／**80/20**／85/15
 另報告「仍符合新門檻的正式規則」中仍入選的比例（說明用，不改變 V7 的判準）。
 「結論不變」（V7）：
@@ -16,13 +17,14 @@
 
 輸入：../experiments/conditions/B_find|B_select|main.parquet（10）、../experiments/plan_B/E5_rule_eval.csv（50）、cases_M（經 load_cases）
 輸出：../robustness/ 下 threshold_rules.csv、threshold_kmax.csv（各增量的 kmax）、threshold_kmax_detail.csv（各增量 × 條件長度 × 代理的新資訊比例）、
-      threshold_lift_grid.csv（Lift 擴充網格，事後加做）、threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
+      threshold_lift_grid.csv（Lift 擴充網格，事後加做）、threshold_kmax_relative.csv（以 1.5 倍為新資訊標準，事後加做）、
+      threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
       excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）
 執行：python3 84_threshold_sensitivity.py
 """
 import numpy as np, pandas as pd
 from common import ROOT, MAIN, STRATA, CONTRASTS, load_cases, load_segments, outcome_flags, strat_est, Checks, write_csv, read_csv
-from rules import FEAT, metrics, redundancy, length_table, choose_kmax, base_of, pipeline, drop_feature, yearly_E5, jaccard
+from rules import FEAT, metrics, redundancy, length_table, choose_kmax, base_of, pipeline, drop_feature, yearly_E5, jaccard, strong
 X = ROOT / "experiments"; CD = X / "conditions"; O = ROOT / "robustness"; O.mkdir(exist_ok=True)
 fc0, sc0 = pd.read_parquet(CD / "B_find.parquet"), pd.read_parquet(CD / "B_select.parquet")
 NZf = dict(zip(fc0.condition, fc0.n_z))
@@ -105,6 +107,22 @@ for inc in INC_ALL:
 kk = write_csv(pd.DataFrame(rows).round(2), O / "threshold_kmax.csv")
 write_csv(pd.concat(det, ignore_index=True), O / "threshold_kmax_detail.csv")
 
+# 新資訊標準改用相對倍數（E3 的 1.5 倍）：比每個上一層的比例都差 1.5 倍以上（或 1/1.5 以下）才算有新資訊（事後加做）
+idx = {s_: i for i, s_ in enumerate(C.condition)}
+rows = []
+for q in ["01", "10"]:
+    pq = C[f"p{q}"].to_numpy()
+    for k in range(2, 7):
+        sub = C[(C.k == k) & (C.n_z >= 100) & ~C.redundant & (strong(C[f"lift{q}"]) != "其他")]
+        ok = 0
+        for i, s_ in zip(sub.index, sub.condition):
+            it = s_.split(" & "); par = [idx[" & ".join(it[:j] + it[j + 1:])] for j in range(len(it))]
+            ok += all(((pq[i] + 1e-9) / (pq[j] + 1e-9) >= 1.5) or ((pq[i] + 1e-9) / (pq[j] + 1e-9) <= 1 / 1.5) for j in par)
+        rows.append({"target": q, "k": k, "n_strong_nonredundant": len(sub), "n_ratio_1_5": int(ok), "pct": round(ok / len(sub) * 100, 1) if len(sub) else np.nan})
+kr = pd.DataFrame(rows); kr_k = int(kr.groupby("k").pct.max().pipe(lambda g: g[g >= 5].index.max()))
+kr["kmax_by_5pct"] = kr_k
+write_csv(kr, O / "threshold_kmax_relative.csv")
+
 # ---------- 4A：每層最少件數 ----------
 J = outcome_flags(M[M.in_Mj]).reset_index(drop=True); J["cell"] = J[STRATA].agg("|".join, axis=1)
 rows = []
@@ -162,5 +180,6 @@ hh = hc[hc.cut == "80/20"].set_index(["difficulty", "contrast"]).adj_diff
 ck.ok("難案 80/20＝WP3 結果", all(abs(hh[k] - h80[k]) < 1e-6 for k in h80.index))
 ck.ok("增量 2 個百分點時 kmax＝3（同 WP2）", int(kk[kk.increment_pp == 2].kmax.iloc[0]) == 3)
 ck.ok("擴充網格包含 V7 原網格（1、2、3 個百分點）", set(kk[kk.in_V7_grid].increment_pp) == {1.0, 2.0, 3.0})
+ck.ok("新資訊標準改用 1.5 倍時，最多仍為 3 個條件", kr_k == 3)
 ck.ok("Lift 擴充網格：1.5 的結果＝主設定（220 條、Jaccard 1）", int(lg[lg.lift == 1.5].n_robust.iloc[0]) == 220 and lg[lg.lift == 1.5].top50_jaccard.iloc[0] == 1)
 ck.report()
