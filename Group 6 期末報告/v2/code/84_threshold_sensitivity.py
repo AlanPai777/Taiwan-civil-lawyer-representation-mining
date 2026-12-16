@@ -15,16 +15,27 @@
      完全相同＝同條件、同代理；近似相同＝同代理、同方向、案件重疊 Jaccard ≥ 0.9（同 E5 的比較）。
 另輸出主分層下沒有進入 4A 的格子（每組 < 30 件），說明 4A 結論涵蓋不到哪些案件。
 
+【數字依據補充，2026-12-17】替「研究者自己選的數字」補敏感度依據（標準在執行前寫定，沿用 V7）：
+  ④ 4A 每層最少件數掃描 1／5／10／20／30／50／75／100／150／200／300 → threshold_4A_minscan.csv
+       標準：10–100 之間四組比較方向不變、與 30 的差距 < 1 個百分點。
+  ⑤ E4 父條件預期件數 5／**10**／20；E5 每年最少件數 50／**100**／200；E5 容許例外年數 0／**1**／2 → threshold_E4E5.csv
+       標準同 V7 ②③：前 50 名 Jaccard ≥ 0.7；仍符合新門檻的正式規則 ≥ 90% 仍入選（完全或近似相同）。
+  ⑥ E1 選 mmin 的判準：同向且明顯 70／**80**／90%、方向相反 5／**7**／10% → threshold_E1_criteria.csv；標準：mmin 仍為 300。
+     E1 選 kmax 的「新資訊比例 ≥ 5%」：列出能得到相同 kmax 的比例範圍（不重算，讀 E1_length.csv）→ threshold_kmax_pct_range.csv
+  ⑦ 分群 K 的判準 ARI ≥ 0.7／**0.8**／0.9（4A 結果分布分群、4B 配置類型）→ threshold_cluster_K.csv；標準：K 不變。
+  有公認出處的慣例（95% 信賴區間、預期 ≥ 5、加 0.5、傾向分數切 5 組）直接採用，不做敏感度。
+
 輸入：../experiments/conditions/B_find|B_select|main.parquet（10）、../experiments/plan_B/E5_rule_eval.csv（50）、cases_M（經 load_cases）
 輸出：../robustness/ 下 threshold_rules.csv、threshold_kmax.csv（各增量的 kmax）、threshold_kmax_detail.csv（各增量 × 條件長度 × 代理的新資訊比例）、
       threshold_lift_grid.csv（Lift 擴充網格，事後加做）、threshold_kmax_relative.csv（以 1.5 倍為新資訊標準，事後加做）、
       threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
-      excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）
+      excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）、
+      threshold_4A_minscan.csv、threshold_E4E5.csv、threshold_E1_criteria.csv、threshold_kmax_pct_range.csv、threshold_cluster_K.csv（數字依據補充）
 執行：python3 84_threshold_sensitivity.py
 """
 import numpy as np, pandas as pd
 from common import ROOT, MAIN, STRATA, CONTRASTS, load_cases, load_segments, outcome_flags, strat_est, Checks, write_csv, read_csv
-from rules import FEAT, metrics, redundancy, length_table, choose_kmax, base_of, pipeline, drop_feature, yearly_E5, jaccard, strong
+from rules import FEAT, metrics, redundancy, length_table, choose_kmax, choose_mmin, base_of, pipeline, drop_feature, yearly_E5, jaccard, strong, select_E4
 X = ROOT / "experiments"; CD = X / "conditions"; O = ROOT / "robustness"; O.mkdir(exist_ok=True)
 fc0, sc0 = pd.read_parquet(CD / "B_find.parquet"), pd.read_parquet(CD / "B_select.parquet")
 NZf = dict(zip(fc0.condition, fc0.n_z))
@@ -166,6 +177,74 @@ print(t4.pivot_table(index=["contrast", "definition"], columns="min_per_stratum"
 print(hc.pivot_table(index=["contrast", "difficulty"], columns="cut", values="adj_diff").mul(100).round(2).to_string())
 print(exs.groupby("contrast").head(4).round(2).to_string(index=False))
 
+
+# ==================== 數字依據補充（2026-12-17；標準見檔頭 ④–⑦） ====================
+# ④ 4A 每層最少件數掃描
+rows = []
+for mn in [1, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300]:
+    for nm, fix, a, c, y1, y2 in CONTRASTS:
+        for y, d in [(y1, "全勝"), (y2, "至少部分勝訴")]:
+            rows.append({"min_per_stratum": mn, "contrast": nm, "definition": d, **strat_est(J, a, c, y, "cell", mn=mn)})
+ms = pd.DataFrame(rows)
+ms["diff_vs_30_pp"] = [(r.adj_diff - base4[(r.contrast, r.definition)]) * 100 for r in ms.itertuples()]
+ms["same_sign_as_30"] = [np.sign(r.adj_diff) == np.sign(base4[(r.contrast, r.definition)]) for r in ms.itertuples()]
+ms = write_csv(ms.round(6), O / "threshold_4A_minscan.csv")
+flat = ms[ms.min_per_stratum.between(10, 100)]
+minscan_pass = bool(flat.same_sign_as_30.all() and (flat.diff_vs_30_pp.abs() < 1).all())
+
+# ⑤ E4 父條件預期、E5 每年最少件數與容許例外年數
+P0, D0, _ = pipeline(fc0, sc0, NZf)
+
+
+def compare(S, name, param, value, elig):
+    rob = S[S.robust]; m = matched(formal, rob); top = key(S.nlargest(50, "conservative"))
+    return {"setting": name, "param": param, "value": value, "n_selected": len(S), "n_robust": len(rob),
+            "top50_jaccard": len(top & top0) / len(top | top0), "formal_exact_or_similar_pct": (m >= 1).mean() * 100,
+            "formal_eligible": int(elig.sum()), "formal_eligible_exact_or_similar_pct": (m[elig] >= 1).mean() * 100 if elig.any() else np.nan}
+
+
+rows = []
+for ep in [5, 10, 20]:
+    R, _, _ = select_E4(D0, NZf, sec="sel_", e_parent_min=ep); S = R.merge(yearly_E5(R, M), on="rule_id")
+    rows.append(compare(S, f"父條件預期 ≥ {ep}", "e_parent_min", ep, (formal.e_parent >= ep).to_numpy()))
+mainR = main.drop(columns=[c for c in ["years_valid", "years_same", "yearly_ratio_min", "yearly_ratio_max", "yearly", "robust", "setting"] if c in main])
+for mn in [50, 100, 200]:
+    S = mainR.merge(yearly_E5(mainR, M, min_year_n=mn), on="rule_id")
+    rows.append(compare(S, f"每年最少 {mn} 件", "min_year_n", mn, np.ones(len(formal), bool)))
+ys0 = main[["rule_id", "years_valid", "years_same"]]
+for ex in [0, 1, 2]:
+    S = main.copy(); S["robust"] = (S.years_valid > 0) & (S.years_same >= S.years_valid - ex)
+    el = (formal.years_same >= formal.years_valid - ex).to_numpy()
+    rows.append(compare(S, f"容許 {ex} 年例外", "exceptions", ex, el))
+e45 = pd.DataFrame(rows)
+e45["pass_top50"] = e45.top50_jaccard >= .7; e45["pass_formal"] = e45.formal_eligible_exact_or_similar_pct >= 90
+e45 = write_csv(e45.round(4), O / "threshold_E4E5.csv")
+
+# ⑥ E1 判準：mmin 用的 80%／7%；kmax 用的 5%
+st_b = read_csv(X / "E0_E1/E1_stability.csv", dtype={"target": str}); st_b = st_b[st_b.plan == "B"]
+st_b["n_bin"] = pd.Categorical(st_b.n_bin, categories=["30–99", "100–299", "300–999", "1000–2999", "≥3000"], ordered=True)
+rows = [{"same_pct": sp, "reversed_pct": rp, "mmin": choose_mmin(st_b, same=sp, rev=rp)} for sp in [70, 80, 90] for rp in [5, 7, 10]]
+e1c = write_csv(pd.DataFrame(rows), O / "threshold_E1_criteria.csv")
+lt_b = read_csv(X / "E0_E1/E1_length.csv", dtype={"target": str}); lt_b = lt_b[lt_b.plan == "B"]
+mx = lt_b.groupby("k").pct.max()
+kpr = write_csv(pd.DataFrame({"k": mx.index.astype(int), "max_pct_01_10": mx.values}), O / "threshold_kmax_pct_range.csv")
+k3, k4 = float(mx.loc[3]), float(mx.loc[4])          # 新資訊比例門檻落在 (k4, k3] 之間時，kmax 都是 3
+
+# ⑦ 分群 K 的 ARI 門檻
+rows = []
+for src, f, col in [("4A 結果分布分群", ROOT / "stage4A/cluster_k_selection.csv", "ARI"), ("4B 配置類型", ROOT / "stage4B/typology_k_selection.csv", "ARI_B_halves")]:
+    ks = read_csv(f)
+    for thr in [.7, .8, .9]:
+        ok = ks[ks[col] >= thr]
+        rows.append({"source": src, "ari_threshold": thr, "K": int(ok.K.max()) if len(ok) else int(ks.loc[ks[col].idxmax(), "K"]),
+                     "fallback_max_ari": not len(ok), "K_main": int(ks[ks.chosen].K.iloc[0])})
+ck_K = pd.DataFrame(rows); ck_K["same_as_main"] = ck_K.K == ck_K.K_main
+ck_K = write_csv(ck_K, O / "threshold_cluster_K.csv")
+
+print("④ 10–100 之間方向不變且與 30 差 < 1 個百分點：", minscan_pass, "；最大差", round(flat.diff_vs_30_pp.abs().max(), 2))
+print(ms[ms.definition == "全勝"].pivot_table(index="min_per_stratum", columns="contrast", values="adj_diff").mul(100).round(1).to_string())
+print(e45.to_string(index=False)); print(e1c.to_string(index=False)); print(f"kmax 新資訊比例：k3 {k3}%、k4 {k4}%"); print(ck_K.to_string(index=False))
+
 # ---------- 一致性檢查 ----------
 ck = Checks()
 ck.ok("只用 2017–2022", (M.period == MAIN).all())
@@ -182,4 +261,10 @@ ck.ok("增量 2 個百分點時 kmax＝3（同 WP2）", int(kk[kk.increment_pp =
 ck.ok("擴充網格包含 V7 原網格（1、2、3 個百分點）", set(kk[kk.in_V7_grid].increment_pp) == {1.0, 2.0, 3.0})
 ck.ok("新資訊標準改用 1.5 倍時，最多仍為 3 個條件", kr_k == 3)
 ck.ok("Lift 擴充網格：1.5 的結果＝主設定（220 條、Jaccard 1）", int(lg[lg.lift == 1.5].n_robust.iloc[0]) == 220 and lg[lg.lift == 1.5].top50_jaccard.iloc[0] == 1)
+ck.ok("④ 每層最少 30 件的掃描結果＝threshold_4A.csv 的 30", np.allclose(ms[ms.min_per_stratum == 30].adj_diff.to_numpy(), t4[t4.min_per_stratum == 30].adj_diff.to_numpy(), atol=1e-6))
+ck.ok("⑤ 主設定（預期 ≥ 10、每年 ≥ 100、容許 1 年）＝220 條逐年穩健", all(int(e45[(e45.param == p_) & (e45.value == v_)].n_robust.iloc[0]) == 220
+                                                     for p_, v_ in [("e_parent_min", 10), ("min_year_n", 100), ("exceptions", 1)]))
+ck.ok("⑥ 判準 80%／7% 選出 mmin＝300（同 WP2）", int(e1c[(e1c.same_pct == 80) & (e1c.reversed_pct == 7)].mmin.iloc[0]) == 300)
+ck.ok("⑥ 新資訊比例 5% 落在 k4 與 k3 之間（kmax＝3）", k4 < 5 <= k3)
+ck.ok("⑦ ARI 0.8 選出的 K＝各報告採用的 K", ck_K[ck_K.ari_threshold == .8].same_as_main.all())
 ck.report()

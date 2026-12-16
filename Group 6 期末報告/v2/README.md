@@ -32,7 +32,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | `docs/decisions_v2.pdf` | 決策紀錄 v2：和 v1 的差異、三段切分、分層變數的資料證據、事先設定的門檻網格與判準 |
 | `experiments/E1_E5_v2_report.pdf` | E1–E5 v2：找規律與挑規律分開後重跑，和 v1 比較 |
 | `stage4A/stage4A_v2_report.pdf` | 4A v2：三角驗證、把所有結局一起看、logistic regression 與 MH-OR |
-| `robustness/robustness_report.pdf` | 穩健性：換門檻會不會改變結論、隨機打亂也找得到規則嗎 |
+| `robustness/robustness_report.pdf` | 穩健性：換門檻會不會改變結論、隨機打亂也找得到規則嗎；第五節是每個數字的依據（含數字依據總表） |
 | `docs/preregistration.md` | 事前登記文件：最終測試要測什麼、怎麼算、怎樣算通過（在看 2023–2025 之前寫定） |
 | `final_test/final_test_report.pdf` | 最終測試：凍結的規則與 4A 結論在 2023–2025 是否成立 |
 | `post_test/post_test_report.pdf` | 測試後探索分析（事後加做）：信賴區間判法、逐年 4A、E-value |
@@ -56,6 +56,8 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 12. **判決試讀（WP6，100 件，編碼者 A）**：資料的律師欄位與判決書 98/100 一致。僅原告有律師的「勝敗互見」20 件中 11 件實質全勝（訴訟費用 ≥ 90% 由被告負擔）、5 件大部分勝訴——形式上的一部敗訴多來自多列被告、先備位聲明、違約金酌減，可解釋 A3。雙方皆無律師的裁定駁回 10 件中 8 件是未繳裁判費。信用卡、分割共有物多為一造辯論。判決書全文只存在本機，不進 git；需要組員擔任編碼者 B 計算 kappa。以上解讀是 Claude 的初步解讀，待具法律背景的組員依 `stage4B/review_checklist.md`（R1–R7）確認。
 
 13. **測試後探索分析（事後加做，不改變判定）**：① 改用 95% 信賴區間判斷，A1–A4 的結論和登記的點估計判法相同；A3 的區間 −9.7 ～ −8.4，界線要放寬到約 ±10 才會通過。② 逐年看，A3 在 2017–2022 介於 −3.7 到 −6.1，2023–2025 逐年擴大為 −8.3、−10.2、−11.5，五種分層方式都看得到；變化來自對照組：01 的原告全勝率九年都約 48%–50%，同組成的 00 從約 54% 升到 62%。「至少部分勝訴」的 A3 每年都在 ±2 以內。原因待查（初步解讀，待組員確認）。③ E-value：被告端要 RR 約 3.4–4.8 的未控制因素才能把關聯完全解釋掉，原告端只要約 1.3–1.6。（`post_test/post_test_report.pdf`）
+
+14. **數字依據補充（2026-12-17，只用 2017–2022）**：研究中的數字分成四種依據：邏輯定義、公認慣例（直接引用出處）、資料找懸崖、判斷值＋敏感度。補做原本缺少驗證的判斷值（標準在執行前寫定）：每層 30 件在 10–100 之間結論不變（最大差 0.8 個百分點）；每年 ≥ 100 件、容許 1 年例外換值都通過；父條件預期放寬到 5 通過，收緊到 20 時前 50 名 Jaccard 0.67，未通過；E1 判準 70%／80% 都選出 300，改成 90% 會跳到 1,000；4A 分群 K 不受 ARI 門檻影響，4B 配置類型在 0.7 時變成 K＝5，所以「只有 2 群」依賴 0.8 這個判斷。換三個亂數種子從切資料重跑到 E5：門檻都仍是 300 件、最多 3 個條件，主分析 220 條有 84–85% 重現，前 50 名 Jaccard 0.82，全部通過；四種切法都選中的穩定核心有 158 條，其餘 62 條多是貼著 1.5 倍門檻的邊緣規則。（`robustness/robustness_report.pdf` 第五節）
 
 ## 資料夾
 
@@ -84,7 +86,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結（`docs/preregistration.md`）、最終測試（`final_test/final_test_report.pdf`） | 完成 |
 | 62–63 | `62_post_test_analysis.py`、`63_post_test_report.py` | 測試後探索分析（事後加做）：信賴區間判法、逐年 4A、E-value（`post_test/post_test_report.pdf`） | 完成 |
 | 80–82 | `80_4A_stratification.py`、`81_4A_outcome_models.py`、`82_4A_report.py` | 4A v2：資料驅動分層與三角驗證、完整結局、logistic／MH-OR、難案假設（`stage4A/stage4A_v2_report.pdf`） | 完成 |
-| 84–86 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py` | 穩健性：門檻敏感度、置換檢定（`robustness/robustness_report.pdf`） | 完成 |
+| 84–87 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py`、`87_seed_sensitivity.py` | 穩健性：門檻敏感度、置換檢定、數字依據補充（含換亂數種子重跑全流程）（`robustness/robustness_report.pdf`） | 完成 |
 | 90–92 | `90_4B_typology.py`、`91_judgment_pilot.py`、`92_4B_report.py` | 4B v2：配置類型分群、判決試讀 100 件（`stage4B/stage4B_v2_report.pdf`） | 完成（編碼者 B 待組員） |
 | 93–95 | `93_plain_summary.py`、`94_crop_figures.py`、`95_full_report.py` | 白話總結、完整報告 | |
 

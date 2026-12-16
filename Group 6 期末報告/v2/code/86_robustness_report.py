@@ -1,6 +1,7 @@
 """穩健性報告 PDF（WP4）。數字全部讀自 ../robustness（84、85 產生）。
 
-輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv、threshold_lift_grid.csv）、excluded_*.csv、permutation_*.csv
+輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv、threshold_lift_grid.csv、數字依據補充的 threshold_4A_minscan.csv 等）、
+      excluded_*.csv、permutation_*.csv、seed/seed_summary.csv（87 產生）
 輸出：../robustness/robustness_report.pdf、../robustness/figures/fig*.png
 執行：python3 86_robustness_report.py
 """
@@ -141,7 +142,10 @@ R.box(f"<b>結論</b>：① <b>4A 很穩</b>：每層最少件數 30／50／100 
       "只看仍符合新門檻的正式規則，每個設定都 100% 仍入選。"
       f"④ <b>置換檢定</b>：律師象限全體打亂後平均只找到 {P_.loc[('全體打亂', 'n_selected'), 'null_mean']:.1f} 條精選規則（實際 {int(P_.loc[('全體打亂', 'n_selected'), 'actual'])}），"
       f"案由內打亂平均 {P_.loc[('案由內打亂', 'n_selected'), 'null_mean']:.1f} 條；100 次中沒有一次達到實際值（p＝{P_.loc[('全體打亂', 'n_selected'), 'p_value']:.3f}，為最小可能值）。"
-      "找到的規則不是隨機也找得到的；全體打亂的平均值可視為約 10 條的誤報估計。")
+      "找到的規則不是隨機也找得到的；全體打亂的平均值可視為約 10 條的誤報估計。"
+      "<br/>⑤ <b>數字依據補充（2026-12-17，第五節）</b>：每層 30 件在 10–100 之間結論不變；每年 ≥ 100 件、容許 1 年例外換值都通過；"
+      "父條件預期放寬到 5 通過、收緊到 20 時前 50 名改變（未通過）；E1 的 80% 改成 90% 時件數門檻會跳到 1,000；"
+      "4B 分群門檻改成 0.7 時 K 從 2 變 5；換三個亂數種子重跑全流程，門檻都仍是 300／3，主分析規則重現 84–85%，全部通過。")
 
 R.H("一、做什麼")
 R.P("穩健性要回答兩個問題：<b>換一把尺，答案會不會變？</b>（門檻敏感度）以及<b>隨便亂找，也能找到這麼多嗎？</b>（置換檢定）。"
@@ -231,12 +235,137 @@ R.B(f"<b>全體打亂</b>：切斷所有關聯後，流程平均仍找到 {g1.n_
     f"{g2.n_selected_k23.mean():.0f} 條，實際卻有 {int(P_.loc[('案由內打亂', 'n_selected_k23'), 'actual'])} 條。金額、程序、專業、法院等特徵帶來的規律，不只是案由效果的翻版。",
     f"經驗 p 值的最小可能值是 1／({int(ps.n_rep.iloc[0])}＋1)＝{1 / (ps.n_rep.iloc[0] + 1):.3f}；實際值超過所有隨機結果時，p 值就是這個數。")
 
-R.H("五、由實驗定出的設定與下一步")
+
+# ==================== 數字依據補充（2026-12-17） ====================
+ms = read_csv(O / "threshold_4A_minscan.csv"); e45 = read_csv(O / "threshold_E4E5.csv"); e1c = read_csv(O / "threshold_E1_criteria.csv")
+kpr = read_csv(O / "threshold_kmax_pct_range.csv").set_index("k").max_pct_01_10; cK = read_csv(O / "threshold_cluster_K.csv")
+SEEDF = O / "seed/seed_summary.csv"; sd = read_csv(SEEDF) if SEEDF.exists() else None
+CN = {"q10−q00": "A1 僅被告有 vs 雙方皆無", "q11−q01": "A2 雙方皆有 vs 僅原告有", "q01−q00": "A3 僅原告有 vs 雙方皆無", "q11−q10": "A4 雙方皆有 vs 僅被告有"}
+CC = {"q10−q00": C2, "q11−q01": C4, "q01−q00": C1, "q11−q10": C3}
+# 圖8 每層最少件數掃描
+w8 = ms[ms.definition == "全勝"]; MN = sorted(w8.min_per_stratum.unique())
+fig, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))
+for c_ in ["q10−q00", "q11−q01", "q11−q10", "q01−q00"]:
+    d = w8[w8.contrast == c_].set_index("min_per_stratum").reindex(MN)
+    axes[0].plot(range(len(MN)), d.adj_diff * 100, "-o", ms=3.5, color=CC[c_], label=CN[c_])
+    axes[1].plot(range(len(MN)), d.coverage_pct, "-o", ms=3.5, color=CC[c_])
+for ax in axes:
+    ax.axvspan(MN.index(10) - .3, MN.index(100) + .3, color="#e7f5ff", zorder=0); ax.axvline(MN.index(30), color=GREY, ls="--", lw=1)
+    ax.set_xticks(range(len(MN))); ax.set_xticklabels([str(m) for m in MN], fontsize=7.5); ax.set_xlabel("每層兩組最少件數", fontsize=8.5); ax.grid(axis="x", visible=False)
+axes[0].axhline(0, color="#777777", lw=.8); axes[0].set_ylabel("調整後差距（百分點）", fontsize=8.5); axes[0].set_title("左：差距（全勝）", fontsize=9, loc="left")
+axes[1].set_ylabel("有律師組被涵蓋 %", fontsize=8.5); axes[1].set_title("右：涵蓋率", fontsize=9, loc="left")
+axes[0].legend(fontsize=6.8, frameon=False, loc="center left", bbox_to_anchor=(0, .40))
+fig.suptitle("圖 8　每層最少件數從 1 掃到 300（藍底＝10–100，虛線＝主設定 30）", x=.01, ha="left", fontsize=10)
+fig.tight_layout(); fig.savefig(F / "fig8_min_stratum_scan.png", dpi=200); plt.close()
+
+R.H("五、數字依據補充（2026-12-17）")
+R.P("研究裡的每個數字都要說得出依據。依據分成四種：")
+R.T([["依據種類", "意思", "本研究的例子"],
+     ["① 邏輯定義", "不需要門檻", "冗餘：件數和父條件一模一樣就刪"],
+     ["② 公認慣例", "學界通用、有出處，直接採用", "95% 信賴區間；卡方的「預期 ≥ 5」（Cochran 1954）；計算倍數加 0.5（Haldane 1956）；傾向分數切 5 組（Cochran 1968；Rosenbaum & Rubin 1984）"],
+     ["③ 資料找懸崖", "過了某個點結果就突然改變", "條件件數 ≥ 300；最多 3 個條件"],
+     ["④ 判斷值＋敏感度", "先訂合理的值，再證明在一個範圍內換值，結論不變", "Lift 1.5、Jaccard 0.9、±5、每層 30 件、父條件預期 ≥ 10、每年 ≥ 100 件、容許 1 年例外"]],
+    [28, 52, 92], fs=8.3)
+R.P("第 ② 種直接引用出處；第 ④ 種要做敏感度分析。本節補做第 ④ 種中原本缺少驗證的數字。"
+    "<b>時間說明</b>：這些數字在 v1 或 WP2 就已經定好，本節的檢查在 2026-12-17 補做；「結論不變」的標準在執行前寫定，沿用 V7。"
+    "全部只用 2017–2022，不影響最終測試。")
+
+R.h("1. 4A 每層至少 30 件：換成其他數字，結論會變嗎？")
+R.P("30 是統計課常見的經驗法則（講義沒有這個數字），v1 照慣例訂下。檢查方法：把門檻從 1 一路試到 300。")
+R.IMG("fig8_min_stratum_scan.png", 172)
+t8 = w8.pivot_table(index="min_per_stratum", columns="contrast", values="adj_diff").reindex(columns=["q10−q00", "q11−q01", "q01−q00", "q11−q10"])
+c8 = w8.pivot_table(index="min_per_stratum", columns="contrast", values="coverage_pct")
+R.T([["每層最少", "A1", "A2", "A3", "A4", "A4 涵蓋率"]] + [[str(m)] + [pp(v) for v in t8.loc[m]] + [f"{c8.loc[m, 'q11−q10']:.1f}%"] for m in t8.index],
+    [26, 26, 26, 26, 26, 30], fs=8.2)
+fl = ms[ms.min_per_stratum.between(10, 100)]
+R.P(f"<b>這代表什麼？</b>門檻在 10 到 100 之間，四組比較（兩種勝負定義）的方向全部不變，和 30 的差距最多 {fl.diff_vs_30_pp.abs().max():.1f} 個百分點：差距幾乎是一條平線，沒有懸崖。"
+    "門檻設成 1 也幾乎一樣，因為加權用的是有律師組的件數，件數很少的層權重本來就很小。"
+    f"門檻超過 150 之後數字才開始移動，原因是丟掉太多案件（300 時 A4 只涵蓋 {c8.loc[300, 'q11−q10']:.0f}%），結果只代表剩下的案件。"
+    "所以 30 落在平坦區、涵蓋率仍有 87% 以上；它不是唯一正確的值，但選 10 到 100 的任何值，結論都一樣。")
+
+R.h("2. E4、E5 的三個數字：父條件預期 ≥ 10、每年 ≥ 100 件、容許 1 年例外")
+E = e45.copy()
+R.T([["設定", "逐年穩健規則", "前 50 名 Jaccard", "220 條仍入選 %", "仍符合新設定者仍入選 %", "V7 標準"]] +
+    [[("<b>" if r.n_robust == 220 and r.top50_jaccard == 1 and r.formal_exact_or_similar_pct == 100 else "") + r.setting +
+      ("（主）</b>" if r.n_robust == 220 and r.top50_jaccard == 1 and r.formal_exact_or_similar_pct == 100 else ""),
+      int(r.n_robust), f"{r.top50_jaccard:.2f}", f"{r.formal_exact_or_similar_pct:.0f}", f"{r.formal_eligible_exact_or_similar_pct:.0f}（{int(r.formal_eligible)} 條）",
+      "通過" if (str(r.pass_top50) == "True" and str(r.pass_formal) == "True") else "未通過"] for _, r in E.iterrows()],
+    [40, 22, 24, 24, 38, 20], fs=8.2)
+ep = E[E.param == "e_parent_min"].set_index("value"); yn = E[E.param == "min_year_n"].set_index("value"); ex_ = E[E.param == "exceptions"].set_index("value")
+R.B(f"<b>父條件預期 ≥ 10</b>（一次刪掉 120 條，影響最大）：放寬成 5 時規則增加到 {int(ep.loc[5, 'n_robust'])} 條，原本 220 條全部仍入選；"
+    f"收緊成 20 時剩 {int(ep.loc[20, 'n_robust'])} 條，仍符合新設定的原規則 100% 入選，但前 50 名 Jaccard 降到 {ep.loc[20, 'top50_jaccard']:.2f}，"
+    "<b>依事先寫定的標準未通過</b>：有些排名很前面的規則，父條件預期只有 10–20 件，門檻一收緊就被刪掉。"
+    "可以引用的出處是卡方的「預期 ≥ 5」慣例（Cochran 1954），10 是它的加嚴版；放寬到 5 結論不變。",
+    f"<b>每年至少 100 件</b>：改成 50 或 200 件，原本 220 條仍入選 {yn.loc[50, 'formal_exact_or_similar_pct']:.0f}%、{yn.loc[200, 'formal_exact_or_similar_pct']:.0f}%，都通過。",
+    f"<b>容許 1 年例外</b>：不容許例外時剩 {int(ex_.loc[0, 'n_robust'])} 條（就是「每年同方向」的那些），容許 2 年時 {int(ex_.loc[2, 'n_robust'])} 條；"
+    "仍符合新設定的原規則都 100% 入選，通過。")
+R.P("<b>這代表什麼？</b>三個數字中，每年件數與例外年數換值都不影響結論；父條件預期放寬不影響，收緊到 20 會改變排名最前面的幾條規則。"
+    "所以報告最強的規則時，要註明部分規則的父條件預期在 10–20 件之間，屬於較少件數支撐的規則。")
+
+R.h("3. E1 選門檻用的判準：80%、7%、5%")
+m80 = e1c.pivot(index="same_pct", columns="reversed_pct", values="mmin")
+R.T([["同向且明顯 ≥", "方向相反 < 5%", "< 7%", "< 10%"]] + [[f"{int(i)}%"] + [f"{int(v):,}" for v in r] for i, r in m80.iterrows()], [36, 34, 34, 34], fs=8.4)
+R.P(f"<b>這代表什麼？</b>「同向且明顯」放寬到 70% 或維持 80%，不管方向相反的門檻是 5%、7% 還是 10%，選出的條件件數門檻都是 300；"
+    f"收緊到 90% 時會跳到 1,000。所以 300 對「方向相反」的門檻不敏感，但對 80% 有一定依賴：80% 是和最終測試 R1 相同的判斷值。"
+    f"條件長度的 5%：3 個條件時有新資訊的比例最高 {kpr.loc[3]:.1f}%，4 個條件時 {kpr.loc[4]:.1f}%，門檻設在 {kpr.loc[4]:.1f}% 以上、{kpr.loc[3]:.1f}% 以下的任何值，都得到「最多 3 個條件」。")
+
+R.h("4. 分群數 K 的判準：ARI ≥ 0.8")
+R.T([["分群", "ARI ≥ 0.7", "ARI ≥ 0.8（主）", "ARI ≥ 0.9"]] +
+    [[s_] + [f"K＝{int(g[g.ari_threshold == t_].K.iloc[0])}" + ("（無 K 達標，取 ARI 最高者）" if str(g[g.ari_threshold == t_].fallback_max_ari.iloc[0]) == "True" else "")
+             for t_ in [.7, .8, .9]] for s_, g in cK.groupby("source", sort=False)], [40, 44, 44, 44], fs=8.4)
+R.P("<b>這代表什麼？</b>4A 的結果分布分群在三個門檻下都是 K＝3，結論不受影響。"
+    "<b>4B 的配置類型則會變</b>：門檻 0.7 時 K＝5，因為 K＝5 的 ARI（0.72）剛好高於 0.7，而 K＝3、4 的 ARI 分別是 0.77、0.65，並不是越多群越不穩定。"
+    "4B 的結論「兩半資料一致的只有 2 群」只在 0.8 以上成立；這是描述性結果，報告時要註明它依賴 0.8 這個判斷。")
+
+R.h("5. 亂數種子：換一種切法，結果還在嗎？")
+if sd is not None:
+    nw = sd[sd.is_main.astype(str) == "False"]
+    R.P("方案 B 用種子 20261216 把 2017–2022 隨機分成「找規律／挑規律」兩半。如果換一個種子，從切資料、E1 選門檻一路重跑到 E5，結果會一樣嗎？"
+        "換種子等於重新抽一次，性質是重現檢驗，所以事先寫定的標準用 E1 與最終測試 R1 的 80%：主分析的 220 條規則中，至少 80% 要在新種子重現（完全或近似相同）；"
+        "另外要求選出的門檻仍是 300 件、最多 3 個條件，前 50 名 Jaccard ≥ 0.7。")
+    R.T([["種子", "件數門檻", "最多條件", "有研究價值", "逐年穩健", "220 條重現 %（完全相同）", "220 條重現 %（含近似）", "前 50 名 Jaccard"]] +
+        [[(f"{int(r.seed)}（主）" if str(r.is_main) == "True" else str(int(r.seed))), f"{int(r.mmin)}", f"{int(r.kmax)}", int(r.n_valuable), int(r.n_robust),
+          f"{r.formal_exact_pct:.0f}", f"{r.formal_exact_or_similar_pct:.0f}", f"{r.top50_jaccard:.2f}"] for _, r in sd.iterrows()],
+        [24, 18, 18, 20, 20, 26, 26, 22], fs=8.0)
+    ok_all = bool((nw.mmin == 300).all() and (nw.kmax == 3).all() and (nw.formal_exact_or_similar_pct >= 80).all() and (nw.top50_jaccard >= .7).all())
+    R.P(f"<b>這代表什麼？</b>三個新種子選出的門檻{'都' if ((nw.mmin == 300) & (nw.kmax == 3)).all() else '不全'}是 300 件、最多 3 個條件；"
+        f"主分析的 220 條規則有 {nw.formal_exact_or_similar_pct.min():.0f}%–{nw.formal_exact_or_similar_pct.max():.0f}% 重現（含近似），"
+        + (f"前 50 名 Jaccard 都是 {nw.top50_jaccard.min():.2f}。" if nw.top50_jaccard.min() == nw.top50_jaccard.max() else f"前 50 名 Jaccard {nw.top50_jaccard.min():.2f}–{nw.top50_jaccard.max():.2f}。")
+        + ("依事先寫定的標準<b>全部通過</b>：結果不是剛好被這一次切法選中。" if ok_all else "依事先寫定的標準<b>並非全部通過</b>，未通過的項目照實列出。")
+        + "原種子照同樣流程重跑，完全重現 229／220 條（一致性檢查）。")
+    sr = pd.read_parquet(O / "seed/seed_rules.parquet"); cnt = sr.groupby(["condition", "target"]).seed.nunique()
+    FR = read_csv(ROOT / "experiments/plan_B/E5_rule_eval.csv", dtype={"target": str}); FR = FR[FR.robust]
+    FR = FR.merge(cnt.rename("ns").reset_index(), on=["condition", "target"], how="left").fillna({"ns": 0})
+    FR["core"] = FR.ns == sr.seed.nunique(); FR["ratio"] = np.exp(FR.conservative); gc = FR.groupby("core")
+    R.P(f"主分析 220 條中，四種切法都選中的有 <b>{int(FR.core.sum())} 條</b>，可視為不受切法影響的穩定核心；"
+        f"其餘 {int((~FR.core).sum())} 條會隨切法進出。它們多半是邊緣規則：保守強度中位數 {gc.ratio.median()[False]:.2f} 倍（核心 {gc.ratio.median()[True]:.2f} 倍），"
+        f"剛好貼著 1.5 倍的門檻；條件件數中位數 {gc.n_z.median()[False]:,.0f} 件（核心 {gc.n_z.median()[True]:,.0f} 件）。"
+        "報告規則時，可以優先引用穩定核心。")
+else:
+    R.P("（換種子的結果尚未產生：請先執行 87_seed_sensitivity.py。）")
+
+R.h("6. 數字依據總表（本報告範圍）")
+R.T([["數字", "用在哪裡", "依據種類", "證據"],
+     ["條件件數 ≥ 300", "E1", "③ 找懸崖", "分兩疊檢查；n(z) 100–1,000；判準 70%／80%、5–10% 都選出 300"],
+     ["最多 3 個條件", "E1", "③ 找懸崖", "新資訊標準 1.5–4 個百分點、改用 1.5 倍、比例門檻 2.1%–17.1% 都是 3"],
+     ["Lift 1.5", "E1、E3", "④", "1.2–2.0 原規則仍符合者 100% 入選"],
+     ["Jaccard 0.9", "E4", "④", "0.8／0.9／0.95：代表規則 289／307／323 條，變化平滑"],
+     ["父條件預期 ≥ 10", "E4", "④＋② 加嚴版", "5 通過；20 前 50 名 Jaccard 未達 0.7"],
+     ["每年 ≥ 100 件", "E5", "④", "50／200 通過"],
+     ["容許 1 年例外", "E5", "④", "0／2 通過"],
+     ["亂數種子", "資料切法", "隨機", "三個新種子（見第 5 小節）"],
+     ["每層 ≥ 30 件", "4A", "④", "1–300 掃描，10–100 平坦"],
+     ["難度 80/20", "4A", "④", "75/25、85/15 模式相同"],
+     ["ARI ≥ 0.8", "4A、4B 分群", "④", "4A 穩定；4B 在 0.7 時變成 K＝5"],
+     ["95%、預期 ≥ 5、加 0.5、切 5 組", "各處", "② 慣例", "引用出處，不另做敏感度"]],
+    [34, 24, 28, 86], fs=8.2)
+
+R.H("六、由實驗定出的設定與下一步")
 R.T([["項目", "結論"],
      ["主設定", "維持（n(z) 300、Lift 1.5、增量 2 個百分點、每層 ≥ 30 件、難度 80/20）；不因敏感度結果修改"],
      ["報告方式", "最終測試與完整報告中，規則結論附註：門檻變嚴時規則數減少，約一半的正式規則含法院（地區）特徵"],
      ["4A", "結論對每層最少件數與難度門檻都穩健"],
      ["置換檢定", "規則不是隨機也找得到的（誤報估計約 10 條／229 條，多為僅被告有律師的規則）；2–3 項條件的規則不只是案由效果"]], [30, 142], fs=8.6)
-R.P("下一步：WP5 凍結決策紀錄 v2 V11、V13 的內容並產出事前登記文件（含已知資訊聲明），由使用者單獨提交後，才在 2023–2025 做唯一一次最終測試。")
+R.P("（本節為 WP4 完成時的紀錄。當時的下一步是 WP5：凍結並在 2023–2025 做唯一一次最終測試，已於 2026-12-16 完成，見 final_test/final_test_report.pdf。）")
 R.build()
 print("輸出：", O / "robustness_report.pdf")
