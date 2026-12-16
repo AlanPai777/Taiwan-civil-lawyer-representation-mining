@@ -1,6 +1,6 @@
 """穩健性報告 PDF（WP4）。數字全部讀自 ../robustness（84、85 產生）。
 
-輸入：../robustness/threshold_*.csv、excluded_*.csv、permutation_*.csv
+輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv）、excluded_*.csv、permutation_*.csv
 輸出：../robustness/robustness_report.pdf、../robustness/figures/fig*.png
 執行：python3 86_robustness_report.py
 """
@@ -71,6 +71,32 @@ for ax, (m, lab) in zip(axes, [("n_value", "「有研究價值」的規則數"),
 fig.suptitle(f"圖 4　置換檢定：把律師象限打亂 {int(ps.n_rep.iloc[0])} 次，隨機下找到的規則數（橘線＝實際）", x=.01, ha="left", fontsize=10.5)
 fig.tight_layout(); fig.savefig(F / "fig4_permutation.png", dpi=200); plt.close()
 
+# 圖6 增量門檻與條件長度（擴充網格）
+kd = read_csv(O / "threshold_kmax_detail.csv", dtype={"target": str}); kmx = kd.groupby(["increment_pp", "k"]).pct.max().unstack("k")
+fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.2), gridspec_kw={"width_ratios": [1.1, 1]})
+ax = axes[0]; cmap = plt.get_cmap("viridis")
+for i, (inc, r) in enumerate(kmx.iterrows()):
+    main = abs(inc - 2) < 1e-9
+    ax.plot(r.index, r.values, marker="o", ms=3 if not main else 5, lw=2.6 if main else 1.1, color=C2 if main else cmap(i / (len(kmx) - 1)),
+            label=f"{inc:g} 個百分點" + ("（主）" if main else ""), zorder=3 if main else 2)
+ax.axhline(5, color="#999999", ls="--", lw=1); ax.text(6.05, 5.5, "5%", fontsize=7.5, color="#666666")
+ax.set_xticks(range(2, 7)); ax.set_xlim(1.8, 6.4); ax.set_xlabel("條件數"); ax.set_ylabel("有新資訊的比例 %（兩種代理取高者）", fontsize=8)
+ax.legend(fontsize=6.3, frameon=False, ncol=2, loc="upper right"); ax.set_title("每多一個條件，新資訊的比例", fontsize=9, loc="left")
+ax = axes[1]; x = kk.increment_pp.to_numpy(); y = kk.k4_max_pct.to_numpy()
+stable = kk[kk.kmax == 3].increment_pp
+ax.axvspan(stable.min() - .2, stable.max() + .2, color="#e7f5ff", zorder=0)
+ax.text((stable.min() + stable.max()) / 2, y.max() * .92, f"這段都是\n最多 3 個條件", ha="center", fontsize=8, color=C1)
+ax.plot(x, y, marker="o", color=C1, lw=2); ax.axhline(5, color="#999999", ls="--", lw=1)
+for xi, yi, km in zip(x, y, kk.kmax):                       # 只標關鍵點，其餘數字見表
+    if xi in (0.5, 1.0, 2.0, 5.0):
+        ax.annotate(f"{yi:.1f}%，最多 {km} 個", (xi, yi), xytext=(8, 6), textcoords="offset points", ha="left", fontsize=7,
+                    color=C2 if xi == 2.0 else "#333333")
+ax.scatter([2], kk[kk.increment_pp == 2].k4_max_pct, s=110, facecolor="none", edgecolor=C2, lw=2, zorder=4)
+ax.set_xlabel("新資訊的標準（個百分點）"); ax.set_ylabel("4 個條件有新資訊的比例 %", fontsize=8); ax.set_ylim(0, y.max() * 1.25)
+ax.set_title("4 個條件那一欄怎麼隨標準變", fontsize=9, loc="left")
+fig.suptitle("圖 6　條件長度：標準在 1.5–4 個百分點之間，都得到「最多 3 個條件」（橘＝主設定 2）", x=.01, ha="left", fontsize=10.5)
+fig.tight_layout(); fig.savefig(F / "fig6_kmax_threshold.png", dpi=200); plt.close()
+
 # 圖5 沒有進入 4A 的格子
 fig, ax = plt.subplots(figsize=(7.4, 2.8))
 tot = exs.groupby("contrast").share_of_a_pct.sum().reindex(CO)
@@ -106,7 +132,7 @@ R.P("穩健性要回答兩個問題：<b>換一把尺，答案會不會變？</b
     "門檻網格與「結論不變」的定義都在看結果前寫在決策紀錄 v2 V7：")
 R.T([["項目", "網格（粗體為主設定）", "結論不變的標準"],
      ["規則", "n(z) 100／200／<b>300</b>／500／1,000；Lift 1.25／<b>1.5</b>／2.0；拿掉法院特徵", "前 50 名規則 Jaccard ≥ 0.7；正式規則（V11）≥ 90% 仍入選"],
-     ["條件長度", "相對父條件增量 1／<b>2</b>／3 個百分點", "kmax 不變（V10 判準）"],
+     ["條件長度", "相對父條件增量 1／<b>2</b>／3 個百分點（事後擴充為 0.5–5，共 8 個值）", "kmax 不變（V10 判準）"],
      ["4A", "每層最少件數 <b>30</b>／50／100", "四組比較的方向不變"],
      ["難案", "難度門檻 75/25／<b>80/20</b>／85/15", "（描述）"]], [22, 86, 64], fs=8.4)
 R.P("V7 沒有說明「仍入選」是否包括由近似規則代表的情形（換門檻後，同一群近似規則常改由另一條代表），所以「完全相同」與「含近似」兩種都報告。")
@@ -124,10 +150,20 @@ R.B(f"<b>放寬門檻</b>（n(z) 100、200；Lift 1.25）：逐年穩健規則�
 R.P("<b>依事先寫定的標準</b>，n(z) 500、1,000、Lift 2.0、拿掉法院 四個設定「結論改變」。這些都是「門檻變嚴、規則變少」的方向，"
     "不是規則的方向反轉；報告照實列出，不事後修改標準。")
 R.h("條件長度")
-R.T([["增量門檻", "kmax", "k＝2 最大比例", "k＝3", "k＝4"]] +
-    [[f"{r.increment_pp:.0f} 個百分點", int(r.kmax), f"{r.k2_max_pct:.1f}%", f"{r.k3_max_pct:.1f}%", f"{r.k4_max_pct:.1f}%"] for _, r in kk.iterrows()], [34, 20, 34, 30, 30], fs=8.6)
-R.P(f"增量門檻放寬到 1 個百分點時，4 項條件有 {kk[kk.increment_pp == 1].k4_max_pct.iloc[0]:.1f}% 達標（超過 5%），kmax 變成 4。"
-    "也就是說，若接受「只比父條件多 1 個百分點」就算有新資訊，4 項條件仍有少量值得看；主設定（2 個百分點）下的結論是 3 項就夠。")
+R.P("「有新資訊」的標準：一個條件的比例要和每個少一項的上一層都差至少某個百分點（主設定 2 個百分點）；某個條件數中有新資訊的條件 ≥ 5%，才用到這個長度（決策紀錄 V10）。"
+    "V7 原本只測 1、2、3 個百分點；WP4 完成後經討論，擴充為 0.5 到 5 個百分點共 8 個值（事後加做，表中以＊標示原網格）。")
+R.T([["新資訊的標準", "2 個條件", "3 個條件", "4 個條件", "5 個條件", "最多幾個條件"]] +
+    [[f"{r.increment_pp:g} 個百分點" + ("＊" if str(r.in_V7_grid) == "True" else "") + ("（主）" if r.increment_pp == 2 else ""),
+      f"{r.k2_max_pct:.1f}%", f"{r.k3_max_pct:.1f}%", f"<b>{r.k4_max_pct:.1f}%</b>", f"{r.k5_max_pct:.1f}%", int(r.kmax)] for _, r in kk.iterrows()],
+    [40, 24, 24, 24, 24, 30], fs=8.4)
+R.P("表中為有新資訊的條件比例（「只有原告有律師」「只有被告有律師」取較高者）。")
+R.IMG("fig6_kmax_threshold.png", 172)
+st3 = kk[kk.kmax == 3].increment_pp
+R.B(f"4 個條件那一欄，一開始掉得很快（{kk.k4_max_pct.iloc[0]:.1f}% → {kk.k4_max_pct.iloc[1]:.1f}% → {kk.k4_max_pct.iloc[2]:.1f}%），"
+    f"到 1.5–2 個百分點之後變平（{kk[kk.increment_pp == 2].k4_max_pct.iloc[0]:.1f}% → {kk[kk.increment_pp == 3].k4_max_pct.iloc[0]:.1f}%）。主設定 2 個百分點落在開始變平的位置。",
+    f"標準設在 {st3.min():g} 到 {st3.max():g} 個百分點之間，都得到「最多 3 個條件」；主設定 2 位在這段穩定範圍中間。只有放寬到 1 以下（變成 4、5）或收緊到 5（變成 2），答案才改變。",
+    "每一種標準下，新資訊的比例都是「從 3 個條件到 4 個條件」掉得最多（圖左），所以「最多 3 個條件」比 2 個百分點、5% 這兩個數字本身更穩。",
+    "限制：2 個百分點與 5% 都是研究者的判斷（v1 先判斷，v2 寫成固定規則）；擴充網格是看過原結果後才加做的探索性檢查，不能當作事前登記的證據。")
 
 R.H("三、4A 的門檻敏感度")
 R.IMG("fig2_4A_min_stratum.png", 172)

@@ -3,6 +3,7 @@
 網格（粗體為主設定）：
   規則：條件件數 n(z) 100／200／**300**／500／1,000；明顯 Lift 1.25／**1.5**／2.0（同時用於相對父條件倍數）；拿掉法院特徵
         相對父條件增量 1／**2**／3 個百分點（決定條件長度 kmax 的判準，見 V10）
+        ＊增量網格於 2026-12-16 WP4 完成後、經討論擴充為 0.5／1／1.5／2／2.5／3／4／5 個百分點（不在 V7 原網格，事後加做，照實標示）
   4A：每層最少件數 **30**／50／100；難度門檻 75/25／**80/20**／85/15
 另報告「仍符合新門檻的正式規則」中仍入選的比例（說明用，不改變 V7 的判準）。
 「結論不變」（V7）：
@@ -13,7 +14,8 @@
 另輸出主分層下沒有進入 4A 的格子（每組 < 30 件），說明 4A 結論涵蓋不到哪些案件。
 
 輸入：../experiments/conditions/B_find|B_select|main.parquet（10）、../experiments/plan_B/E5_rule_eval.csv（50）、cases_M（經 load_cases）
-輸出：../robustness/ 下 threshold_rules.csv、threshold_kmax.csv、threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
+輸出：../robustness/ 下 threshold_rules.csv、threshold_kmax.csv（各增量的 kmax）、threshold_kmax_detail.csv（各增量 × 條件長度 × 代理的新資訊比例）、
+      threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
       excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）
 執行：python3 84_threshold_sensitivity.py
 """
@@ -74,9 +76,16 @@ write_csv(tr.round(4), O / "threshold_rules.csv")
 
 # ---------- 增量門檻 → kmax ----------
 C, _, _ = (lambda c: (metrics(c, *base_of(c)), 0, 0))(fc0); C = redundancy(C)
-kk = pd.DataFrame([{"increment_pp": inc * 100, "kmax": choose_kmax(length_table(C, inc_pp=inc)),
-                    **{f"k{k}_max_pct": length_table(C, inc_pp=inc).query("k == @k").pct.max() for k in [2, 3, 4]}} for inc in [.01, .02, .03]])
-write_csv(kk.round(2), O / "threshold_kmax.csv")
+INC_V7 = [.01, .02, .03]                                        # V7 事先寫定的網格
+INC_ALL = [.005, .01, .015, .02, .025, .03, .04, .05]            # 2026-12-16 經討論擴充（事後加做）
+rows, det = [], []
+for inc in INC_ALL:
+    lt = length_table(C, inc_pp=inc)
+    det.append(lt.assign(increment_pp=inc * 100))
+    rows.append({"increment_pp": inc * 100, "in_V7_grid": inc in INC_V7, "kmax": choose_kmax(lt),
+                 **{f"k{k}_max_pct": lt.query("k == @k").pct.max() for k in range(2, 7)}})
+kk = write_csv(pd.DataFrame(rows).round(2), O / "threshold_kmax.csv")
+write_csv(pd.concat(det, ignore_index=True), O / "threshold_kmax_detail.csv")
 
 # ---------- 4A：每層最少件數 ----------
 J = outcome_flags(M[M.in_Mj]).reset_index(drop=True); J["cell"] = J[STRATA].agg("|".join, axis=1)
@@ -134,4 +143,5 @@ h80 = read_csv(ROOT / "stage4A/hard_case.csv"); h80 = h80[h80.cut.str.startswith
 hh = hc[hc.cut == "80/20"].set_index(["difficulty", "contrast"]).adj_diff
 ck.ok("難案 80/20＝WP3 結果", all(abs(hh[k] - h80[k]) < 1e-6 for k in h80.index))
 ck.ok("增量 2 個百分點時 kmax＝3（同 WP2）", int(kk[kk.increment_pp == 2].kmax.iloc[0]) == 3)
+ck.ok("擴充網格包含 V7 原網格（1、2、3 個百分點）", set(kk[kk.in_V7_grid].increment_pp) == {1.0, 2.0, 3.0})
 ck.report()
