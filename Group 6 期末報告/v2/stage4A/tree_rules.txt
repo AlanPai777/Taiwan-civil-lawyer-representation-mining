@@ -1,0 +1,70 @@
+|--- cause_group=損害賠償 <= 0.50
+|   |--- cause_group=其他 <= 0.50
+|   |   |--- cause_group=繼承 <= 0.50
+|   |   |   |--- cause_group=強制執行事件 <= 0.50
+|   |   |   |   |--- specialty=一般 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 5
+|   |   |   |   |--- specialty=一般 >  0.50
+|   |   |   |   |   |--- truncated branch of depth 24
+|   |   |   |--- cause_group=強制執行事件 >  0.50
+|   |   |   |   |--- amount_bin=10萬以下 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- amount_bin=10萬以下 >  0.50
+|   |   |   |   |   |--- class: 原告敗訴
+|   |   |--- cause_group=繼承 >  0.50
+|   |   |   |--- procedure=簡易 <= 0.50
+|   |   |   |   |--- class: 原告勝訴
+|   |   |   |--- procedure=簡易 >  0.50
+|   |   |   |   |--- amount_bin=10萬–50萬 <= 0.50
+|   |   |   |   |   |--- class: 原告敗訴
+|   |   |   |   |--- amount_bin=10萬–50萬 >  0.50
+|   |   |   |   |   |--- class: 原告敗訴
+|   |--- cause_group=其他 >  0.50
+|   |   |--- amount_bin=10萬以下 <= 0.50
+|   |   |   |--- procedure=通常 <= 0.50
+|   |   |   |   |--- court=臺北地方法院 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- court=臺北地方法院 >  0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|   |   |   |--- procedure=通常 >  0.50
+|   |   |   |   |--- amount_bin=50萬–150萬 <= 0.50
+|   |   |   |   |   |--- class: 原告敗訴
+|   |   |   |   |--- amount_bin=50萬–150萬 >  0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|   |   |--- amount_bin=10萬以下 >  0.50
+|   |   |   |--- court=臺北地方法院 <= 0.50
+|   |   |   |   |--- procedure=小額 <= 0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|   |   |   |   |--- procedure=小額 >  0.50
+|   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- court=臺北地方法院 >  0.50
+|   |   |   |   |--- procedure=簡易 <= 0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|   |   |   |   |--- procedure=簡易 >  0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|--- cause_group=損害賠償 >  0.50
+|   |--- specialty=保險 <= 0.50
+|   |   |--- procedure=小額 <= 0.50
+|   |   |   |--- specialty=一般 <= 0.50
+|   |   |   |   |--- class: 原告勝訴
+|   |   |   |--- specialty=一般 >  0.50
+|   |   |   |   |--- court=臺北地方法院 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 16
+|   |   |   |   |--- court=臺北地方法院 >  0.50
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |--- procedure=小額 >  0.50
+|   |   |   |--- court_type=地方法院 <= 0.50
+|   |   |   |   |--- court=臺中地方法院 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 15
+|   |   |   |   |--- court=臺中地方法院 >  0.50
+|   |   |   |   |   |--- class: 勝敗互見
+|   |   |   |--- court_type=地方法院 >  0.50
+|   |   |   |   |--- court=新竹地方法院 <= 0.50
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- court=新竹地方法院 >  0.50
+|   |   |   |   |   |--- class: 原告勝訴
+|   |--- specialty=保險 >  0.50
+|   |   |--- amount_bin=10萬以下 <= 0.50
+|   |   |   |--- class: 原告勝訴
+|   |   |--- amount_bin=10萬以下 >  0.50
+|   |   |   |--- class: 原告勝訴
