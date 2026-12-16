@@ -29,7 +29,8 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 
 | 檔案 | 內容 |
 |---|---|
-| `docs/decisions_v2.pdf` | 決策紀錄 v2：和 v1 的差異、三段切分、分層變數的資料證據、事先設定的門檻網格 |
+| `docs/decisions_v2.pdf` | 決策紀錄 v2：和 v1 的差異、三段切分、分層變數的資料證據、事先設定的門檻網格與判準 |
+| `experiments/E1_E5_v2_report.pdf` | E1–E5 v2：找規律與挑規律分開後重跑，和 v1 比較 |
 
 ## 資料夾
 
@@ -51,8 +52,9 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 |---|---|---|---|
 | — | `common.py` | 路徑、資料讀取、字型自動搜尋、繪圖與 PDF 版面、CSV、一致性檢查 | 完成 |
 | 01–03 | `01_build_segments.py`、`02_strata_evidence.py`、`03_decisions_v2_pdf.py` | 資料段、分層變數證據、決策紀錄 v2（`docs/decisions_v2.pdf`） | 完成 |
-| 10–11 | `10_enumerate_conditions.py`、`11_E0_E1.py` | 依資料段計數條件、E0、E1 | |
-| 30–51 | `30_E3.py`、`40_E4.py`、`50_E5.py`、`51_E1_E5_report.py` | E3–E5 重跑與報告 | |
+| — | `rules.py` | E0–E5 規則探勘邏輯（v1 程式改寫成函式，v1 與 v2 共用；以 v1 輸入重跑結果和 v1 完全相同） | 完成 |
+| 10–11 | `10_enumerate_conditions.py`、`11_E0_E1.py` | 依資料段計數條件、E0、E1 | 完成 |
+| 30–51 | `30_E3.py`、`40_E4.py`、`50_E5.py`、`51_E1_E5_report.py` | E3–E5 重跑與報告（`experiments/E1_E5_v2_report.pdf`） | 完成 |
 | 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結、最終測試 | |
 | 80–82 | `80_4A_stratification.py`、`81_4A_outcome_models.py`、`82_4A_report.py` | 4A v2 | |
 | 84–86 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py` | 穩健性 | |

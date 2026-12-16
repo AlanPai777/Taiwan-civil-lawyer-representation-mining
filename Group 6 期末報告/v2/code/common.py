@@ -92,7 +92,7 @@ def write_csv(df, path, **kw):
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     kw.setdefault("index", False)
     df.to_csv(path, encoding="utf-8-sig", **kw)
-    return path
+    return df
 
 
 # ---------- 一致性檢查（照 v1 02_check_dataset.py：全部通過才印 ALL PASS） ----------

@@ -40,7 +40,7 @@ for plan in ["seg_B", "seg_A"]:
         rows.append({"plan": plan[-1], "segment": seg, "n": len(g), "years": f"{g.end_year.min()}–{g.end_year.max()}",
                      **{str(y): int((g.end_year == y).sum()) for y in range(2017, 2026)}})
 summ = write_csv(pd.DataFrame(rows), D / "segments_summary.csv")
-print(pd.read_csv(summ, encoding="utf-8-sig").to_string(index=False))
+print(summ.to_string(index=False))
 
 ck = Checks()
 ck.ok("case_id 唯一且與 M 一一對應", S.case_id.is_unique and len(S) == len(M) == 1_073_085)
