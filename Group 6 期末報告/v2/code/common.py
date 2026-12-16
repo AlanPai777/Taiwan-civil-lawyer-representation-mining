@@ -11,7 +11,7 @@ PDF 版面沿用 v1 code/12_E0_E1_report.py 的樣式（標題、內文、藍底
 """
 from pathlib import Path
 import os, sys, tempfile
-import pandas as pd
+import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent          # Group 6 期末報告/v2
 V1 = ROOT.parent                                       # Group 6 期末報告（v1，唯讀）
@@ -32,6 +32,55 @@ def load_cases(columns=None, include_test=False):
     if not include_test:
         df = df[df.period == MAIN].reset_index(drop=True)
     return df
+
+
+def load_segments(plan="B"):
+    """回傳 case_id → 資料段（find／select／test）。plan：B（主要）或 A（敏感度）。"""
+    s = pd.read_parquet(SEGMENTS, columns=["case_id", f"seg_{plan}"])
+    return s.rename(columns={f"seg_{plan}": "segment"})
+
+
+# ---------- 4A 比較（邏輯照 v1 code/80_4A.py 的 contrast，欄名改英文） ----------
+MIN_STRATUM = 30
+STRATA = ["cause_group", "amount_bin", "procedure"]
+# (名稱, 固定的對造狀態, 有律師組, 對照組, 主結果, 穩健性結果)
+CONTRASTS = [("q01−q00", "被告無律師", "01", "00", "plaintiff_win", "plaintiff_atleast"),
+             ("q11−q10", "被告有律師", "11", "10", "plaintiff_win", "plaintiff_atleast"),
+             ("q10−q00", "原告無律師", "10", "00", "defendant_win", "defendant_atleast"),
+             ("q11−q01", "原告有律師", "11", "01", "defendant_win", "defendant_atleast")]
+OUTCOME_NAME = {"plaintiff_win": "原告全勝", "defendant_win": "被告全勝", "mixed": "勝敗互見",
+                "plaintiff_atleast": "原告至少部分勝訴", "defendant_atleast": "被告至少部分勝訴"}
+
+
+def outcome_flags(J):
+    """J 為 Mj（in_Mj）。加上 0/1 結果欄位。"""
+    J = J.copy()
+    J["plaintiff_win"] = J.result.eq("原告勝訴").astype(int); J["defendant_win"] = J.result.eq("原告敗訴").astype(int)
+    J["mixed"] = J.result.eq("勝敗互見").astype(int)
+    J["plaintiff_atleast"] = J.result.isin(["原告勝訴", "勝敗互見"]).astype(int)
+    J["defendant_atleast"] = J.result.isin(["原告敗訴", "勝敗互見"]).astype(int)
+    return J
+
+
+def contrast(d, a, c, y, strata=STRATA, mn=MIN_STRATUM):
+    """有律師組 a 與對照組 c 的結果比例差。分層時只用兩組各 ≥ mn 件的層，以有律師組件數加權（同 v1）。"""
+    da, dc = d[d.quadrant == a], d[d.quadrant == c]
+    r = {"n_a": len(da), "n_c": len(dc), "p_a": da[y].mean(), "p_c": dc[y].mean()}
+    r["raw_diff"] = r["p_a"] - r["p_c"]
+    if not strata:
+        return r
+    g = d[d.quadrant.isin([a, c])].groupby(list(strata) + ["quadrant"], observed=True)[y].agg(["sum", "count"]).unstack("quadrant")
+    if ("count", a) not in g or ("count", c) not in g:
+        return r
+    na, nc = g[("count", a)].fillna(0), g[("count", c)].fillna(0)
+    ok = (na >= mn) & (nc >= mn)
+    pa, pc = g[("sum", a)] / na, g[("sum", c)] / nc; diff = (pa - pc)[ok]; w = na[ok]
+    r["n_strata"] = int(ok.sum()); r["coverage_pct"] = w.sum() / len(da) * 100
+    r["adj_diff"] = (diff * w).sum() / w.sum()
+    r["raw_diff_in_strata"] = (g[("sum", a)][ok].sum() / w.sum()) - (g[("sum", c)][ok].sum() / nc[ok].sum())
+    r["same_sign_as_adj_pct"] = (w[np.sign(diff) == np.sign(r["adj_diff"])].sum() / w.sum()) * 100
+    r["simpson_reversal"] = bool(np.sign(r["raw_diff"]) != np.sign(r["adj_diff"]) and abs(r["adj_diff"]) >= .01)
+    return r
 
 
 def read_csv(path, **kw):
@@ -241,6 +290,18 @@ class Report:
                                ("VALIGN", (0, 0), (-1, -1), "TOP"),
                                ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2)]))
         self.S.extend([t, Spacer(1, 6)])
+
+    def DEC(self, code, title, decision, why, data_basis, robust=None):
+        """決策方塊（照 v1 03_decisions_pdf.py）：決定／理由／資料依據（／穩健性版本）。"""
+        from reportlab.lib.units import mm
+        from reportlab.platypus import Paragraph, Table, TableStyle, Spacer, KeepTogether
+        c = self.colors
+        cs = self.st("c", 9.3, leading=14.5); ks = self.st("k", 9.3, leading=14.5, textColor=c.HexColor("#1b5fae"))
+        rows = [["決定", decision], ["理由", why], ["資料依據", data_basis]] + ([["穩健性版本", robust]] if robust else [])
+        t = Table([[Paragraph(a, ks), Paragraph(self.fix(b), cs)] for a, b in rows], colWidths=[22 * mm, 150 * mm])
+        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), .5, c.HexColor("#cccccc")), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                               ("BACKGROUND", (0, 0), (0, -1), c.HexColor("#f6f9fd"))]))
+        self.S.append(KeepTogether([Paragraph(self.fix(f"{code}　{title}"), self.H2), t, Spacer(1, 6)]))
 
     def IMG(self, f, w=172):
         from reportlab.lib.units import mm

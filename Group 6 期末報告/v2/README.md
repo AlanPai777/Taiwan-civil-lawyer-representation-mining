@@ -25,6 +25,12 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 
 **凍結規則**：`docs/preregistration.md` 提交進 git 之前，v2 的任何程式都不讀 2023–2025 的資料。`code/common.py` 的 `load_cases()` 預設只回傳 2017–2022，只有 `60_final_test.py` 可以指定 `include_test=True`。
 
+## 先看這個
+
+| 檔案 | 內容 |
+|---|---|
+| `docs/decisions_v2.pdf` | 決策紀錄 v2：和 v1 的差異、三段切分、分層變數的資料證據、事先設定的門檻網格 |
+
 ## 資料夾
 
 | 資料夾 | 內容 |
@@ -44,7 +50,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | 編號 | 程式 | 內容 | 狀態 |
 |---|---|---|---|
 | — | `common.py` | 路徑、資料讀取、字型自動搜尋、繪圖與 PDF 版面、CSV、一致性檢查 | 完成 |
-| 01–03 | `01_build_segments.py`、`02_strata_evidence.py`、`03_decisions_v2_pdf.py` | 資料段、分層變數證據、決策紀錄 v2 | |
+| 01–03 | `01_build_segments.py`、`02_strata_evidence.py`、`03_decisions_v2_pdf.py` | 資料段、分層變數證據、決策紀錄 v2（`docs/decisions_v2.pdf`） | 完成 |
 | 10–11 | `10_enumerate_conditions.py`、`11_E0_E1.py` | 依資料段計數條件、E0、E1 | |
 | 30–51 | `30_E3.py`、`40_E4.py`、`50_E5.py`、`51_E1_E5_report.py` | E3–E5 重跑與報告 | |
 | 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結、最終測試 | |
