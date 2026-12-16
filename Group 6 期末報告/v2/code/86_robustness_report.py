@@ -271,7 +271,11 @@ R.P("第 ② 種直接引用出處；第 ④ 種要做敏感度分析。本節�
     "全部只用 2017–2022，不影響最終測試。")
 
 R.h("1. 4A 每層至少 30 件：換成其他數字，結論會變嗎？")
-R.P("30 是統計課常見的經驗法則（講義沒有這個數字），v1 照慣例訂下。檢查方法：把門檻從 1 一路試到 300。")
+R.P("<b>出處</b>：「n ≥ 30」是入門統計教科書常見的經驗法則（例如 SAGE Encyclopedia of Epidemiology 的「中央極限定理」條目），講義沒有這個數字，v1 照慣例訂下。"
+    "要誠實交代三件事：① 它沒有單一的原始出處，常見說法是 t 分配到 30 個自由度時已接近常態（Randahl, 2024）；"
+    "② 有統計學者主張不應機械套用（Hesterberg, 2008, It's Time To Retire the \"n ≥ 30\" Rule）；"
+    "③ 它原本談的是<b>平均數</b>，而 4A 比的是<b>比例</b>（勝訴率），比例較常用的條件是「贏、輸件數各 ≥ 10」（np ≥ 10 且 n(1−p) ≥ 10；"
+    "不同教科書寫 5、10 或 15）。所以 30 只當背景，<b>主要依據是下面的敏感度分析</b>。檢查方法：把門檻從 1 一路試到 300。")
 R.IMG("fig8_min_stratum_scan.png", 172)
 t8 = w8.pivot_table(index="min_per_stratum", columns="contrast", values="adj_diff").reindex(columns=["q10−q00", "q11−q01", "q01−q00", "q11−q10"])
 c8 = w8.pivot_table(index="min_per_stratum", columns="contrast", values="coverage_pct")
@@ -282,6 +286,21 @@ R.P(f"<b>這代表什麼？</b>門檻在 10 到 100 之間，四組比較（兩�
     "門檻設成 1 也幾乎一樣，因為加權用的是有律師組的件數，件數很少的層權重本來就很小。"
     f"門檻超過 150 之後數字才開始移動，原因是丟掉太多案件（300 時 A4 只涵蓋 {c8.loc[300, 'q11−q10']:.0f}%），結果只代表剩下的案件。"
     "所以 30 落在平坦區、涵蓋率仍有 87% 以上；它不是唯一正確的值，但選 10 到 100 的任何值，結論都一樣。")
+
+WLF = O / "threshold_4A_win_loss_10.csv"
+if WLF.exists():
+    wl = read_csv(WLF).set_index(["contrast", "definition"])
+    R.P("<b>再用比例的條件檢查一次</b>：「贏、輸件數各 ≥ 10」才是比例常用的條件。檢查兩件事："
+        "① 主設定（每組 ≥ 30 件）的合格層中，兩組都符合「贏、輸各 ≥ 10」的層占多少；② 如果改用「贏、輸各 ≥ 10」來挑層，結果會不會變。")
+    R.T([["比較", "定義", "合格層（≥ 30）", "其中贏輸也各 ≥ 10", "占權重", "主設定差距", "改用贏輸 ≥ 10", "差多少"]] +
+        [[CN[c_].split(" ")[0], d_, int(wl.loc[(c_, d_), "n_strata_30"]), f"{int(wl.loc[(c_, d_), 'n_strata_30_and_10'])}（{wl.loc[(c_, d_), 'strata_pct']:.0f}%）",
+          f"{wl.loc[(c_, d_), 'weight_pct']:.0f}%", pp(wl.loc[(c_, d_), "adj_diff_30"]), pp(wl.loc[(c_, d_), "adj_diff_win_loss_10"]), f"{wl.loc[(c_, d_), 'diff_pp']:+.1f}"]
+         for c_ in ["q10−q00", "q11−q01", "q01−q00", "q11−q10"] for d_ in ["全勝", "至少部分勝訴"]],
+        [16, 26, 22, 30, 16, 22, 24, 16], fs=7.9)
+    wa = wl.reset_index()
+    R.P(f"<b>這代表什麼？</b>主設定的合格層中，以權重計有 {wa.weight_pct.min():.0f}%–{wa.weight_pct.max():.0f}% 也符合「贏、輸各 ≥ 10」；"
+        f"改用這個條件挑層，四組比較（兩種定義）的方向{'全部不變' if wa.same_sign.astype(str).eq('True').all() else '並非全部不變'}，"
+        f"和主設定最多差 {wa.diff_pp.abs().max():.1f} 個百分點。所以不論用平均數的經驗法則（30 件）還是比例的條件（贏輸各 10 件），結論都相同。")
 
 R.h("2. E4、E5 的三個數字：父條件預期 ≥ 10、每年 ≥ 100 件、容許 1 年例外")
 E = e45.copy()
@@ -354,11 +373,18 @@ R.T([["數字", "用在哪裡", "依據種類", "證據"],
      ["每年 ≥ 100 件", "E5", "④", "50／200 通過"],
      ["容許 1 年例外", "E5", "④", "0／2 通過"],
      ["亂數種子", "資料切法", "隨機", "三個新種子（見第 5 小節）"],
-     ["每層 ≥ 30 件", "4A", "④", "1–300 掃描，10–100 平坦"],
+     ["每層 ≥ 30 件", "4A", "④（背景：教科書經驗法則）", "1–300 掃描，10–100 平坦；改用「贏、輸各 ≥ 10」結論相同"],
      ["難度 80/20", "4A", "④", "75/25、85/15 模式相同"],
      ["ARI ≥ 0.8", "4A、4B 分群", "④", "4A 穩定；4B 在 0.7 時變成 K＝5"],
      ["95%、預期 ≥ 5、加 0.5、切 5 組", "各處", "② 慣例", "引用出處，不另做敏感度"]],
     [34, 24, 28, 86], fs=8.2)
+R.P("<b>參考文獻</b>：Cochran, W. G. (1954). Some methods for strengthening the common χ² tests. <i>Biometrics</i>, 10, 417–451.　"
+    "Cochran, W. G. (1968). The effectiveness of adjustment by subclassification in removing bias in observational studies. <i>Biometrics</i>, 24, 295–313.　"
+    "Haldane, J. B. S. (1956). The estimation and significance of the logarithm of a ratio of frequencies. <i>Annals of Human Genetics</i>, 20, 309–311.　"
+    "Hesterberg, T. (2008). It's time to retire the \"n ≥ 30\" rule. Google Research（research.google/pubs/pub34906）.　"
+    "Randahl, D. (2024). arXiv:2409.06413.　"
+    "Rosenbaum, P. R., &amp; Rubin, D. B. (1984). Reducing bias in observational studies using subclassification on the propensity score. <i>JASA</i>, 79, 516–524.　"
+    "SAGE Encyclopedia of Epidemiology, “Central Limit Theorem”.")
 
 R.H("六、由實驗定出的設定與下一步")
 R.T([["項目", "結論"],

@@ -18,6 +18,7 @@
 【數字依據補充，2026-12-17】替「研究者自己選的數字」補敏感度依據（標準在執行前寫定，沿用 V7）：
   ④ 4A 每層最少件數掃描 1／5／10／20／30／50／75／100／150／200／300 → threshold_4A_minscan.csv
        標準：10–100 之間四組比較方向不變、與 30 的差距 < 1 個百分點。
+     另檢查比例的常用條件「贏、輸件數各 ≥ 10」→ threshold_4A_win_loss_10.csv（描述，不設通過標準；2026-12-17 經討論加做）
   ⑤ E4 父條件預期件數 5／**10**／20；E5 每年最少件數 50／**100**／200；E5 容許例外年數 0／**1**／2 → threshold_E4E5.csv
        標準同 V7 ②③：前 50 名 Jaccard ≥ 0.7；仍符合新門檻的正式規則 ≥ 90% 仍入選（完全或近似相同）。
   ⑥ E1 選 mmin 的判準：同向且明顯 70／**80**／90%、方向相反 5／**7**／10% → threshold_E1_criteria.csv；標準：mmin 仍為 300。
@@ -30,7 +31,7 @@
       threshold_lift_grid.csv（Lift 擴充網格，事後加做）、threshold_kmax_relative.csv（以 1.5 倍為新資訊標準，事後加做）、
       threshold_4A.csv、threshold_hard_case.csv、excluded_cells.csv、
       excluded_by_cause.csv、threshold_rule_sets.parquet（每個設定的規則清單）、
-      threshold_4A_minscan.csv、threshold_E4E5.csv、threshold_E1_criteria.csv、threshold_kmax_pct_range.csv、threshold_cluster_K.csv（數字依據補充）
+      threshold_4A_minscan.csv、threshold_4A_win_loss_10.csv、threshold_E4E5.csv、threshold_E1_criteria.csv、threshold_kmax_pct_range.csv、threshold_cluster_K.csv（數字依據補充）
 執行：python3 84_threshold_sensitivity.py
 """
 import numpy as np, pandas as pd
@@ -192,6 +193,27 @@ ms = write_csv(ms.round(6), O / "threshold_4A_minscan.csv")
 flat = ms[ms.min_per_stratum.between(10, 100)]
 minscan_pass = bool(flat.same_sign_as_30.all() and (flat.diff_vs_30_pp.abs() < 1).all())
 
+# ④b 比例的常用條件：贏、輸件數各 ≥ 10（np ≥ 10 且 n(1−p) ≥ 10）
+#     (1) 主設定（每組 ≥ 30 件）的合格層中，兩組都符合此條件的層占多少（層數與有律師組權重）；
+#     (2) 改用「兩組贏、輸各 ≥ 10」篩選層（不設件數門檻）時的調整後差距，與主設定比較。
+rows = []
+for nm, fix, a, c, y1, y2 in CONTRASTS:
+    for y, d in [(y1, "全勝"), (y2, "至少部分勝訴")]:
+        g = J[J.quadrant.isin([a, c])].groupby(["cell", "quadrant"])[y].agg(["sum", "count"]).unstack("quadrant")
+        na, nc = g[("count", a)].fillna(0), g[("count", c)].fillna(0); sa, sc = g[("sum", a)].fillna(0), g[("sum", c)].fillna(0)
+        ok30 = (na >= 30) & (nc >= 30)
+        okp = (sa >= 10) & (na - sa >= 10) & (sc >= 10) & (nc - sc >= 10)
+        both = ok30 & okp
+        pa, pc = sa / na.replace(0, np.nan), sc / nc.replace(0, np.nan)
+        est = lambda m: float(((pa - pc)[m] * na[m]).sum() / na[m].sum())
+        rows.append({"contrast": nm, "definition": d, "n_strata_30": int(ok30.sum()), "n_strata_30_and_10": int(both.sum()),
+                     "strata_pct": both.sum() / ok30.sum() * 100, "weight_pct": na[both].sum() / na[ok30].sum() * 100,
+                     "adj_diff_30": est(ok30), "adj_diff_win_loss_10": est(okp), "n_strata_win_loss_10": int(okp.sum()),
+                     "coverage_win_loss_10": na[okp].sum() / (J.quadrant == a).sum() * 100})
+wl = pd.DataFrame(rows); wl["diff_pp"] = (wl.adj_diff_win_loss_10 - wl.adj_diff_30) * 100
+wl["same_sign"] = np.sign(wl.adj_diff_win_loss_10) == np.sign(wl.adj_diff_30)
+wl = write_csv(wl.round(6), O / "threshold_4A_win_loss_10.csv")
+
 # ⑤ E4 父條件預期、E5 每年最少件數與容許例外年數
 P0, D0, _ = pipeline(fc0, sc0, NZf)
 
@@ -241,6 +263,7 @@ for src, f, col in [("4A 結果分布分群", ROOT / "stage4A/cluster_k_selectio
 ck_K = pd.DataFrame(rows); ck_K["same_as_main"] = ck_K.K == ck_K.K_main
 ck_K = write_csv(ck_K, O / "threshold_cluster_K.csv")
 
+print(wl.round(3).to_string(index=False))
 print("④ 10–100 之間方向不變且與 30 差 < 1 個百分點：", minscan_pass, "；最大差", round(flat.diff_vs_30_pp.abs().max(), 2))
 print(ms[ms.definition == "全勝"].pivot_table(index="min_per_stratum", columns="contrast", values="adj_diff").mul(100).round(1).to_string())
 print(e45.to_string(index=False)); print(e1c.to_string(index=False)); print(f"kmax 新資訊比例：k3 {k3}%、k4 {k4}%"); print(ck_K.to_string(index=False))
@@ -262,6 +285,7 @@ ck.ok("擴充網格包含 V7 原網格（1、2、3 個百分點）", set(kk[kk.i
 ck.ok("新資訊標準改用 1.5 倍時，最多仍為 3 個條件", kr_k == 3)
 ck.ok("Lift 擴充網格：1.5 的結果＝主設定（220 條、Jaccard 1）", int(lg[lg.lift == 1.5].n_robust.iloc[0]) == 220 and lg[lg.lift == 1.5].top50_jaccard.iloc[0] == 1)
 ck.ok("④ 每層最少 30 件的掃描結果＝threshold_4A.csv 的 30", np.allclose(ms[ms.min_per_stratum == 30].adj_diff.to_numpy(), t4[t4.min_per_stratum == 30].adj_diff.to_numpy(), atol=1e-6))
+ck.ok("④b 每組 ≥ 30 的合格層數＝threshold_4A.csv 的層數", all(int(wl[(wl.contrast == r.contrast) & (wl.definition == r.definition)].n_strata_30.iloc[0]) == r.n_strata for r in t4[t4.min_per_stratum == 30].itertuples()))
 ck.ok("⑤ 主設定（預期 ≥ 10、每年 ≥ 100、容許 1 年）＝220 條逐年穩健", all(int(e45[(e45.param == p_) & (e45.value == v_)].n_robust.iloc[0]) == 220
                                                      for p_, v_ in [("e_parent_min", 10), ("min_year_n", 100), ("exceptions", 1)]))
 ck.ok("⑥ 判準 80%／7% 選出 mmin＝300（同 WP2）", int(e1c[(e1c.same_pct == 80) & (e1c.reversed_pct == 7)].mmin.iloc[0]) == 300)
