@@ -329,6 +329,9 @@ R.P(f"<b>這代表什麼？</b>「同向且明顯」放寬到 70% 或維持 80%�
     f"條件長度的 5%：3 個條件時有新資訊的比例最高 {kpr.loc[3]:.1f}%，4 個條件時 {kpr.loc[4]:.1f}%，門檻設在 {kpr.loc[4]:.1f}% 以上、{kpr.loc[3]:.1f}% 以下的任何值，都得到「最多 3 個條件」。")
 
 R.h("4. 分群數 K 的判準：ARI ≥ 0.8")
+R.P("<b>出處</b>：ARI 表示兩次分群有多像（1＝完全一樣，接近 0＝和隨機分差不多）。多篇文獻引用 Steinley（2004）的參考標準：0.90 以上極佳、0.80 以上良好、0.65 以上中等。"
+    "0.8 在第一次執行前就寫在程式中，但出處是 2026-12-17 才補查的；本研究只查到引用它的論文，尚未核對原文。"
+    "這套標準原本用於模擬實驗中分群還原的好壞，這裡借用來看兩半資料分得是否一致，所以仍以下面的敏感度為主。")
 R.T([["分群", "ARI ≥ 0.7", "ARI ≥ 0.8（主）", "ARI ≥ 0.9"]] +
     [[s_] + [f"K＝{int(g[g.ari_threshold == t_].K.iloc[0])}" + ("（無 K 達標，取 ARI 最高者）" if str(g[g.ari_threshold == t_].fallback_max_ari.iloc[0]) == "True" else "")
              for t_ in [.7, .8, .9]] for s_, g in cK.groupby("source", sort=False)], [40, 44, 44, 44], fs=8.4)
@@ -379,7 +382,7 @@ R.T([["數字", "用在哪裡", "依據種類", "證據"],
      ["亂數種子", "資料切法", "隨機", "四個新種子（見第 5 小節）"],
      ["每層 ≥ 30 件", "4A", "④（背景：教科書經驗法則）", "1–300 掃描，10–100 平坦；改用「贏、輸各 ≥ 10」結論相同"],
      ["難度 80/20", "4A", "④", "75/25、85/15 模式相同"],
-     ["ARI ≥ 0.8", "4A、4B 分群", "④", "4A 穩定；4B 在 0.7 時變成 K＝5"],
+     ["ARI ≥ 0.8", "4A、4B 分群", "④（參考 Steinley 2004 的「良好」）", "4A 穩定；4B 在 0.7 時變成 K＝5"],
      ["95%、預期 ≥ 5、加 0.5、切 5 組、SMD 0.1", "各處", "② 慣例", "引用出處，不另做敏感度；SMD 改用 0.25 結論相同（決策紀錄 V5）"]],
     [34, 24, 28, 86], fs=8.2)
 R.P("<b>參考文獻</b>：Cochran, W. G. (1954). Some methods for strengthening the common χ² tests. <i>Biometrics</i>, 10, 417–451.　"
@@ -392,6 +395,7 @@ R.P("<b>參考文獻</b>：Cochran, W. G. (1954). Some methods for strengthening
     "Rubin, D. B. (2001). Using propensity scores to help design observational studies. <i>Health Services and Outcomes Research Methodology</i>, 2, 169–188.　"
     "Rosenbaum, P. R., &amp; Rubin, D. B. (1984). Reducing bias in observational studies using subclassification on the propensity score. <i>JASA</i>, 79, 516–524.　"
     "SAGE Encyclopedia of Epidemiology, “Central Limit Theorem”.　"
+    "Steinley, D. (2004). Properties of the Hubert-Arabie adjusted Rand index. <i>Psychological Methods</i>, 9, 386–396（標準轉引自後續文獻）.　"
     "Stuart, E. A. (2010). Matching methods for causal inference: a review and a look forward. <i>Statistical Science</i>, 25, 1–21.")
 
 R.H("六、由實驗定出的設定與下一步")
