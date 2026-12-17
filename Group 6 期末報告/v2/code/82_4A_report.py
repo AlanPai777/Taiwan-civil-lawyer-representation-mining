@@ -205,6 +205,26 @@ R.B("模型 A：結果 ~ 象限＋案由＋金額＋程序；模型 B 再加專�
     f"模型 C 加入象限×程序：被告有律師的關聯在小額程序最強（10 vs 00 OR {lp[(lp.contrast == 'q10−q00') & (lp.procedure == '小額')].OR.iloc[0]:.1f}，"
     f"通常程序 {lp[(lp.contrast == 'q10−q00') & (lp.procedure == '通常')].OR.iloc[0]:.1f}）；原告端在三種程序都差不多（01 vs 00 OR 約 0.67–0.69）。")
 
+R.h("模型 A 的係數：案由、金額、程序各自的係數")
+cf = read_csv(O / "logit_coefficients.csv", dtype={"level": str}, keep_default_na=False, na_values=[""])
+cA = cf[(cf.model == "A") & (cf.outcome == "plaintiff_win")].set_index(["variable", cf[(cf.model == "A") & (cf.outcome == "plaintiff_win")].level.fillna("")])
+R.P("模型 A 共估計 32 個係數：常數 1、律師狀態 3、案由 20、金額 6、程序 2。每個變數都有一類當參照組，係數為 0："
+    "律師狀態＝雙方皆無、案由＝不當得利、金額＝1000萬以上、程序＝小額。係數是勝算對數的差，取指數就是 OR。下表為預測「原告全勝」的部分係數。")
+show = [("quadrant", "01", "僅原告有律師（01 vs 00）"), ("cause_group", "分割共有物", "案由＝分割共有物"), ("cause_group", "信用卡及消費款", "案由＝信用卡及消費款"),
+        ("cause_group", "借貸", "案由＝借貸"), ("cause_group", "損害賠償", "案由＝損害賠償"), ("amount_bin", "10萬以下", "金額＝10萬以下"),
+        ("amount_bin", "50萬–150萬", "金額＝50萬–150萬"), ("procedure", "簡易", "程序＝簡易"), ("procedure", "通常", "程序＝通常")]
+R.T([["變數", "係數", "OR", "95% CI"]] + [[nm_, f"{cA.loc[(v_, l_), 'coef']:+.3f}", f"{cA.loc[(v_, l_), 'OR']:.2f}", f"{cA.loc[(v_, l_), 'OR_lo']:.2f}–{cA.loc[(v_, l_), 'OR_hi']:.2f}"]
+                                        for v_, l_, nm_ in show], [62, 28, 28, 40], fs=8.4)
+inv = lambda v: 100 / (1 + np.exp(-v)); g_ = lambda v_, l_: cA.loc[(v_, l_), "coef"]
+def ex_(ca, am, pr):
+    z = g_("const", "") + g_("cause_group", ca) + g_("amount_bin", am) + g_("procedure", pr)
+    return f"{ca}＋{am}＋{pr}：雙方皆無 {inv(z):.1f}%，僅原告有 {inv(z + g_('quadrant', '01')):.1f}%"
+amt = cA.loc["amount_bin"]
+R.B(f"<b>怎麼用</b>：把係數加總，再換成機率。{ex_('信用卡及消費款', '10萬以下', '小額')}；{ex_('損害賠償', '50萬–150萬', '通常')}。",
+    f"<b>這代表什麼？</b>案由的係數最大，是最主要的干擾來源。金額的係數都接近 0（{amt.coef.min():+.2f} 到 {amt.coef.max():+.2f}），"
+    "因為金額和程序高度重疊（V＝0.91），程序已涵蓋大部分資訊。",
+    "案由、金額、程序的係數用來扣掉案件類型的差異，不是研究結論，也不宜單獨解讀。模型 A、B 與四種結果的完整係數見 logit_coefficients.csv。")
+
 R.H("六、難案假設")
 hm = hard[hard.cut.str.contains("主")].set_index(["difficulty", "contrast"])
 R.P("思路架構假設二：律師的差別在「較不明朗」的案件比較大。難度以方案 B 找規律段的 00 案件原告全勝率定義（案由×金額格子；≥ 80% 或 ≤ 20% 為一面倒），在挑規律段比較，"

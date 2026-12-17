@@ -7,7 +7,8 @@
 ③ MH-OR、標準化 RR（v1 主分層、合格層），和 Phase 5 的結果核對。
 
 輸入：../../data/cases_M.parquet（經 common.load_cases）；核對用 ../../stage4A_extended/results/effect_size_comparison.csv
-輸出：../stage4A/multiclass.csv、logit_or.csv、logit_by_procedure.csv、mh_rr.csv
+輸出：../stage4A/multiclass.csv、logit_or.csv、logit_by_procedure.csv、mh_rr.csv、
+      logit_coefficients.csv（模型 A、B 的全部係數，含參照組；2026-12-17 補存）
 執行：python3 81_4A_outcome_models.py
 """
 import numpy as np, pandas as pd
@@ -57,11 +58,25 @@ def design(d, cols, inter=False):
 
 PAIRS = {"q01−q00": ("01", None), "q11−q10": ("11", "10"), "q10−q00": ("10", None), "q11−q01": ("11", "01")}
 MODELS = {"A": STRATA, "B": FEAT + ["end_year"]}
-or_rows, proc_rows = [], []
+or_rows, proc_rows, coef_rows = [], [], []
+
+
+def coef_table(res, cols, y, mname):
+    """模型的全部係數；參照組（雙方皆無、各特徵排序後的第一類）係數為 0，標 is_reference。"""
+    out = [{"outcome": y, "model": mname, "variable": "const", "level": "", "is_reference": False, "coef": res.params["const"], "se": res.bse["const"]}]
+    for v in ["quadrant"] + cols:
+        for lv in sorted(J[v].astype(str).unique()):
+            k = f"{v}={lv}"; ref = k not in res.params.index
+            out.append({"outcome": y, "model": mname, "variable": v, "level": lv, "is_reference": ref,
+                        "coef": 0.0 if ref else res.params[k], "se": np.nan if ref else res.bse[k]})
+    return out
+
+
 for y in ["plaintiff_win", "plaintiff_atleast", "defendant_win", "defendant_atleast"]:
     use = [nm for nm, *_, y1, y2 in CONTRASTS if y in (y1, y2)]
     for mname, cols in MODELS.items():
         X = design(J, cols); res = sm.GLM(J[y].astype(float), X, family=sm.families.Binomial()).fit()
+        coef_rows += coef_table(res, cols, y, mname)
         for nm in use:
             a, c = PAIRS[nm]; r = np.zeros(X.shape[1]); r[X.columns.get_loc(f"quadrant={a}")] = 1
             if c: r[X.columns.get_loc(f"quadrant={c}")] = -1
@@ -84,6 +99,8 @@ for y in ["plaintiff_win", "plaintiff_atleast", "defendant_win", "defendant_atle
                                   "n_a": int(((J.quadrant == a) & (J.procedure == p)).sum()), "n_c": int(((J.quadrant == (c or "00")) & (J.procedure == p)).sum())})
 lo = write_csv(pd.DataFrame(or_rows).round(5), O / "logit_or.csv")
 lp = write_csv(pd.DataFrame(proc_rows).round(5), O / "logit_by_procedure.csv")
+cf = pd.DataFrame(coef_rows); cf["OR"] = np.exp(cf.coef); cf["OR_lo"] = np.exp(cf.coef - 1.96 * cf.se); cf["OR_hi"] = np.exp(cf.coef + 1.96 * cf.se)
+cf = write_csv(cf.round(5), O / "logit_coefficients.csv")
 
 # ---------- ③ MH-OR、標準化 RR（v1 主分層、合格層） ----------
 rows = []
@@ -115,4 +132,10 @@ ck.ok("MH-OR、標準化 RR＝Phase 5（8 格，相對誤差 < 1e-4）", all(
 ck.ok("多類別：各組比例加總＝100%", np.allclose(mc.groupby(["contrast", "group"]).pct.sum(), 100))
 x = mc[mc.outcome.isin(["原告勝訴", "勝敗互見", "原告敗訴"])]
 ck.ok("logistic：每個模型都收斂且 n＝Mj 主分析期", lo.n.eq(len(J)).all())
+est = cf[~cf.is_reference].groupby(["outcome", "model"]).size()
+npar = lo.groupby(["outcome", "model"]).n_params.first()
+ck.ok("係數表：每個模型估計的係數個數＝模型參數個數（A 32、B 66）", (est == npar).all() and set(est.xs("A", level="model")) == {32} and set(est.xs("B", level="model")) == {66})
+qa = cf[(cf.variable == "quadrant") & (cf.level == "01")].set_index(["outcome", "model"]).coef
+l01 = lo[lo.contrast == "q01−q00"].set_index(["outcome", "model"]).log_or
+ck.ok("係數表：僅原告有律師的係數＝logit_or 的 01 vs 00", np.allclose(qa.reindex(l01.index), l01, atol=1e-5))
 ck.report()
