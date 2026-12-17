@@ -110,7 +110,7 @@ from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator
 for ax in axes:
     tk = [t for t in [.5, 1, 2, 4, 8, 16] if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]]
     ax.xaxis.set_major_locator(FixedLocator(tk)); ax.xaxis.set_major_formatter(FixedFormatter([f"{t:g}" for t in tk])); ax.xaxis.set_minor_locator(NullLocator())
-fig.suptitle("圖 5　logistic regression 與 MH-OR 方向一致；被告律師在小額程序的關聯最強", x=.01, ha="left", fontsize=10.5)
+fig.suptitle("圖 5　看全勝時，logistic regression 與 MH-OR 方向一致；被告律師在小額程序的關聯最強", x=.01, ha="left", fontsize=10.5)
 fig.tight_layout(); fig.savefig(F / "fig5_or.png", dpi=200); plt.close()
 
 # ===== PDF =====
@@ -198,7 +198,10 @@ for nm, y, d in [("q01−q00", "plaintiff_win", "全勝"), ("q01−q00", "plaint
     rows.append([nm, d, f"{a_.OR:.2f}（{a_.OR_lo:.2f}–{a_.OR_hi:.2f}）", f"{b_.OR:.2f}", f"{M_.loc[(nm, d), 'MH_OR']:.2f}", f"{M_.loc[(nm, d), 'std_RR']:.2f}"])
 R.T(rows, [22, 28, 44, 22, 22, 26], fs=8.2)
 R.B("模型 A：結果 ~ 象限＋案由＋金額＋程序；模型 B 再加專業、法院類型、法院、年度。MH-OR 與標準化 RR 用 v1 主分層的合格層，數字和 Phase 5 完全一致（81_4A_outcome_models.py 一致性檢查）。",
-    "四組比較的方向在三種方法中都相同。勝算比（OR）和風險差（百分點）尺度不同，不能直接比大小；例如 10 vs 00 的 OR 約 4，對應約 25 個百分點的差距。",
+    "看「全勝」時，四組比較的方向在三種方法中都相同。看「至少部分勝訴」時，01 vs 00 例外："
+    f"分層相減 {pp(tri[(tri.contrast == 'q01−q00') & (tri.definition == '至少部分勝訴') & (tri.strategy == 'S1')].adj_diff.iloc[0])} 個百分點、"
+    f"MH-OR {M_.loc[('q01−q00', '至少部分勝訴'), 'MH_OR']:.2f}，logistic 卻是 {L.loc[('q01−q00', 'plaintiff_atleast', 'A')].OR:.2f} 和 {L.loc[('q01−q00', 'plaintiff_atleast', 'B')].OR:.2f}。"
+    "這些數字都接近沒差別，所以方向會隨方法改變。勝算比（OR）和風險差（百分點）尺度不同，不能直接比大小；例如 10 vs 00 的 OR 約 4，對應約 25 個百分點的差距。",
     f"模型 C 加入象限×程序：被告有律師的關聯在小額程序最強（10 vs 00 OR {lp[(lp.contrast == 'q10−q00') & (lp.procedure == '小額')].OR.iloc[0]:.1f}，"
     f"通常程序 {lp[(lp.contrast == 'q10−q00') & (lp.procedure == '通常')].OR.iloc[0]:.1f}）；原告端在三種程序都差不多（01 vs 00 OR 約 0.67–0.69）。")
 
