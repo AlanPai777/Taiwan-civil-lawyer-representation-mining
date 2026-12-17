@@ -13,8 +13,11 @@
      （換種子等於重新抽一次「找規律／挑規律」，性質是重現檢驗，所以用 E1 與最終測試 R1 的 80%，不用 V7 換門檻時的 90%）；
   ③ 前 50 名規則（依保守強度）與主分析的 Jaccard ≥ 0.7（同 V7）。
 
+核心規則（執行第 5 次切法前寫定，2026-12-17）：主分析 220 條中，5 種切法（原種子與 1、2、3、4）**都**找到的規則（同條件、同代理）。
+  種子 1–3 於 2026-12-17 先跑，種子 4 經討論後加跑；不論結果如何都採用，不再加切或更換種子。種子 1–4 都在最終測試之後才跑，但只用 2017–2022，沒有使用測試成績。
+
 輸入：cases_M（經 common.load_cases，只讀 2017–2022）、../experiments/plan_B/E5_rule_eval.csv、../experiments/conditions/main.parquet
-輸出：../robustness/seed/seed_summary.csv、seed_rules.parquet（各種子的逐年穩健規則）
+輸出：../robustness/seed/seed_summary.csv、seed_rules.parquet（各種子的逐年穩健規則）、core_rules.csv（主分析 220 條、入選次數、是否核心）
 執行：python3 87_seed_sensitivity.py
 """
 import time
@@ -24,7 +27,7 @@ from rules import FEAT, enumerate_conditions, metrics, base_of, redundancy, stab
 
 O = ROOT / "robustness" / "seed"; O.mkdir(parents=True, exist_ok=True)
 SEED_MAIN, SEED_HALF = 20261216, 20261217
-SEEDS = [SEED_MAIN, 1, 2, 3]
+SEEDS = [SEED_MAIN, 1, 2, 3, 4]
 M = load_cases(["case_id", "end_year", "quadrant"] + [c for _, c in FEAT])
 for _, c in FEAT: M[c] = M[c].astype("category")
 segB = load_segments("B"); M = M.merge(segB, on="case_id", how="left")
@@ -90,7 +93,11 @@ pd.concat(keep, ignore_index=True).to_parquet(O / "seed_rules.parquet", index=Fa
 # 各種子都入選的規則（穩定核心）
 cnt = pd.concat(keep).groupby(["condition", "target"]).seed.nunique()
 core = int((cnt == len(SEEDS)).sum())
-print(S.to_string(index=False)); print(f"四個種子都入選的逐年穩健規則：{core} 條")
+cr = FORMAL.merge(cnt.rename("n_seeds").reset_index(), on=["condition", "target"], how="left")
+cr["core"] = cr.n_seeds == len(SEEDS)
+write_csv(cr[["rule_id", "condition", "target", "類型", "best_parent", "n_z", "o", "sel_n_z", "sel_o", "lift", "lift_vs_parent", "sel_lift_vs_parent", "n_seeds", "core"]]
+          .sort_values(["core", "target", "lift_vs_parent"], ascending=[False, True, False]), O / "core_rules.csv")
+print(S.to_string(index=False)); print(f"{len(SEEDS)} 種切法都入選的逐年穩健規則：{core} 條；入選次數分布：{cnt.value_counts().sort_index(ascending=False).to_dict()}")
 
 ck = Checks()
 ck.ok("只用 2017–2022", (M.period == MAIN).all())
@@ -99,4 +106,5 @@ r0 = S[S.is_main].iloc[0]
 ck.ok("原種子重跑：mmin 300、kmax 3、精選 229、逐年穩健 220、主分析規則 100% 完全相同",
       r0.mmin == 300 and r0.kmax == 3 and r0.n_selected == 229 and r0.n_robust == 220 and r0.formal_exact_pct == 100)
 ck.ok("每個種子都有結果", len(S) == len(SEEDS))
+ck.ok("核心規則都在主分析 220 條內，且條數一致", len(cr) == 220 and int(cr.core.sum()) == core)
 ck.report()
