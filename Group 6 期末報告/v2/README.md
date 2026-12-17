@@ -59,6 +59,8 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 
 14. **數字依據補充（2026-12-17，只用 2017–2022）**：研究中的數字分成四種依據：邏輯定義、公認慣例（直接引用出處）、資料找懸崖、判斷值＋敏感度。補做原本缺少驗證的判斷值（標準在執行前寫定）：每層 30 件在 10–100 之間結論不變（最大差 0.8 個百分點）；30 是教科書經驗法則、沒有單一出處且原本針對平均數，改用比例常用的「贏、輸件數各 ≥ 10」挑層，結論也相同（最多差 0.7 個百分點）；每年 ≥ 100 件、容許 1 年例外換值都通過；父條件預期放寬到 5 通過，收緊到 20 時前 50 名 Jaccard 0.67，未通過；E1 判準 70%／80% 都選出 300，改成 90% 會跳到 1,000；4A 分群 K 不受 ARI 門檻影響，4B 配置類型在 0.7 時變成 K＝5，所以「只有 2 群」依賴 0.8 這個判斷。換四個亂數種子從切資料重跑到 E5：門檻都仍是 300 件、最多 3 個條件，主分析 220 條有 84–85% 重現，前 50 名 Jaccard 0.82–0.85，全部通過；五種切法都選中的核心規則有 152 條（`robustness/seed/core_rules.csv`），其餘 68 條多是貼著 1.5 倍門檻的邊緣規則。新種子在最終測試之後才跑，只用 2017–2022。兩段各 ≥ 300 件等於總數至少約 600 件，因此有 919 種條件沒有分析。（`robustness/robustness_report.pdf` 第五節）
 
+15. **規律不是單一特徵造成（2026-12-18 事後加做，只用 2017–2022）**：置換檢定原本只固定案由，改為六個特徵各固定一次，另加案由×金額×程序同時固定，各打亂 100 次。沒有一次達到實際的 229 條；能重現的實際規則平均為案由 64、程序 62、金額 56、法院類型 40、專業 19、法院 7 條，三個同時固定為 126 條（55%）。其餘規則要靠專業、法院、法院類型才出現。（`robustness/robustness_report.pdf` 第四節）
+
 ## 資料夾
 
 | 資料夾 | 內容 |
@@ -86,7 +88,7 @@ v1（上一層 `Group 6 期末報告/`）完成後，再補三件事：
 | 55–61 | `55_freeze_rules.py`、`60_final_test.py`、`61_final_test_report.py` | 凍結（`docs/preregistration.md`）、最終測試（`final_test/final_test_report.pdf`） | 完成 |
 | 62–63 | `62_post_test_analysis.py`、`63_post_test_report.py` | 測試後探索分析（事後加做）：信賴區間判法、逐年 4A、E-value（`post_test/post_test_report.pdf`） | 完成 |
 | 80–82 | `80_4A_stratification.py`、`81_4A_outcome_models.py`、`82_4A_report.py` | 4A v2：資料驅動分層與三角驗證、完整結局、logistic／MH-OR、難案假設（`stage4A/stage4A_v2_report.pdf`） | 完成 |
-| 84–87 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py`、`87_seed_sensitivity.py` | 穩健性：門檻敏感度、置換檢定、數字依據補充（含換亂數種子重跑全流程）（`robustness/robustness_report.pdf`） | 完成 |
+| 84–88 | `84_threshold_sensitivity.py`、`85_permutation_test.py`、`86_robustness_report.py`、`87_seed_sensitivity.py`、`88_permutation_fixed_feature.py`（86 最後執行） | 穩健性：門檻敏感度、置換檢定（含輪流固定六個特徵）、數字依據補充（含換亂數種子重跑全流程）（`robustness/robustness_report.pdf`） | 完成 |
 | 90–92 | `90_4B_typology.py`、`91_judgment_pilot.py`、`92_4B_report.py` | 4B v2：配置類型分群、判決試讀 100 件（`stage4B/stage4B_v2_report.pdf`） | 完成（編碼者 B 待組員） |
 | 93–95 | `93_plain_summary.py`、`94_crop_figures.py`、`95_full_report.py` | 白話總結、完整報告 | |
 

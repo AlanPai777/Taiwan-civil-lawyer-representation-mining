@@ -1,7 +1,7 @@
 """穩健性報告 PDF（WP4）。數字全部讀自 ../robustness（84、85 產生）。
 
 輸入：../robustness/threshold_*.csv（含 threshold_kmax_detail.csv、threshold_lift_grid.csv、數字依據補充的 threshold_4A_minscan.csv 等）、
-      excluded_*.csv、permutation_*.csv、seed/seed_summary.csv（87 產生）
+      excluded_*.csv、permutation_*.csv（含 88 的 permutation_fixed_summary.csv）、seed/seed_summary.csv（87 產生）
 輸出：../robustness/robustness_report.pdf、../robustness/figures/fig*.png
 執行：python3 86_robustness_report.py
 """
@@ -135,6 +135,7 @@ R = Report("穩健性：門檻敏感度與置換檢定", "WP4　｜　2026-12-16
            fig_dir=F, footer="穩健性報告")
 T = tr.set_index("setting"); P_ = ps.set_index(["null", "metric"])
 fail = T[~(T.pass_top50 & T.pass_formal_similar)].index.tolist()
+fx0 = read_csv(O / "permutation_fixed_summary.csv"); fx0 = fx0[fx0.fixed != "案由×金額×程序"]
 s4 = t4.groupby(["contrast", "definition"]).same_sign_as_main.all().all()
 R.box(f"<b>結論</b>：① <b>4A 很穩</b>：每層最少件數 30／50／100 下，四組比較的方向全部不變；難案的模式在三種難度門檻下也相同。"
       f"② <b>規則對放寬門檻很穩</b>：n(z) 降到 100、200 或 Lift 降到 1.25 時，正式規則 100% 仍入選。"
@@ -143,6 +144,7 @@ R.box(f"<b>結論</b>：① <b>4A 很穩</b>：每層最少件數 30／50／100 
       f"④ <b>置換檢定</b>：律師象限全體打亂後平均只找到 {P_.loc[('全體打亂', 'n_selected'), 'null_mean']:.1f} 條精選規則（實際 {int(P_.loc[('全體打亂', 'n_selected'), 'actual'])}），"
       f"案由內打亂平均 {P_.loc[('案由內打亂', 'n_selected'), 'null_mean']:.1f} 條；100 次中沒有一次達到實際值（p＝{P_.loc[('全體打亂', 'n_selected'), 'p_value']:.3f}，為最小可能值）。"
       "找到的規則不是隨機也找得到的；全體打亂的平均值可視為約 10 條的誤報估計。"
+      f"輪流固定六個特徵再打亂（事後加做），單一特徵平均最多只能重現 {fx0.real_kept_mean.max():.0f} 條實際規則，規律不是單一特徵造成的。"
       "<br/>⑤ <b>數字依據補充（2026-12-17，第五節）</b>：每層 30 件在 10–100 之間結論不變；每年 ≥ 100 件、容許 1 年例外換值都通過；"
       "父條件預期放寬到 5 通過、收緊到 20 時前 50 名改變（未通過）；E1 的 80% 改成 90% 時件數門檻會跳到 1,000；"
       "4B 分群門檻改成 0.7 時 K 從 2 變 5；換四個亂數種子重跑全流程，門檻都仍是 300／3，主分析規則重現 84–85%，全部通過。")
@@ -227,13 +229,41 @@ for (null, m), r in P_.iterrows():
     if m in NM: rows.append([null, NM[m], int(r.actual), f"{r.null_mean:.1f}", f"{r.null_p95:.0f}", int(r.null_max), f"{r.p_value:.3f}"])
 R.T(rows, [24, 36, 18, 22, 28, 20, 22], fs=8.4)
 g1, g2 = nl[nl["null"] == "全體打亂"], nl[nl["null"] == "案由內打亂"]
+sel_ = read_csv(ROOT / "experiments/plan_B/E4_selected_rules.csv"); n1c = int(((sel_.k == 1) & sel_.condition.str.startswith("案由=")).sum())
 R.B(f"<b>全體打亂</b>：切斷所有關聯後，流程平均仍找到 {g1.n_selected.mean():.1f} 條精選規則（最多 {int(g1.n_selected.max())} 條），約為實際 229 條的 "
     f"{g1.n_selected.mean() / 229 * 100:.1f}%；其中 {g1.n_value_10.mean() / max(g1.n_value.mean(), 1e-9) * 100:.0f}% 是「僅被告有律師（10）」的規則。"
     "10 只占全部案件約 3%，件數少的條件容易因隨機而偏離。這個數字可以看成流程的<b>誤報估計</b>：229 條中大約有 10 條可能是偶然。",
     f"<b>案由內打亂</b>：保留「案由 ⇔ 律師」的關聯，只切斷其他特徵。1 項條件的精選規則平均 {g2.n_selected_k1.mean():.0f} 條（實際 {int(P_.loc[('案由內打亂', 'n_selected_k1'), 'actual'])}），"
-    "表示只含案由的規則多半就是案由效果本身（符合設計）；2–3 項條件的規則平均只有 "
+    f"其中案由規則 {n1c} 條的件數在打亂後不變，減少的都是金額、程序、專業、法院等其他單一特徵的規則；2–3 項條件的規則平均只有 "
     f"{g2.n_selected_k23.mean():.0f} 條，實際卻有 {int(P_.loc[('案由內打亂', 'n_selected_k23'), 'actual'])} 條。金額、程序、專業、法院等特徵帶來的規律，不只是案由效果的翻版。",
     f"經驗 p 值的最小可能值是 1／({int(ps.n_rep.iloc[0])}＋1)＝{1 / (ps.n_rep.iloc[0] + 1):.3f}；實際值超過所有隨機結果時，p 值就是這個數。")
+
+# 輪流固定不同特徵（88，2026-12-18 事後加做）
+fx = read_csv(O / "permutation_fixed_summary.csv").set_index("fixed"); fo = fx.sort_values("real_kept_mean").index.tolist(); act = int(fx.actual.iloc[0])
+fig, ax = plt.subplots(figsize=(7.4, 3.1)); y_ = np.arange(len(fo))
+ax.barh(y_ + .2, fx.loc[fo, "null_mean"], .38, color="#c9d3dd", label="打亂後找到的規則數（平均）")
+ax.barh(y_ - .2, fx.loc[fo, "real_kept_mean"], .38, color=C1, label="其中屬於實際規則的（平均）")
+for i, k in enumerate(fo):
+    ax.text(fx.loc[k, "null_mean"] + 2, i + .2, f"{fx.loc[k, 'null_mean']:.0f}", va="center", fontsize=8); ax.text(fx.loc[k, "real_kept_mean"] + 2, i - .2, f"{fx.loc[k, 'real_kept_mean']:.0f}", va="center", fontsize=8)
+ax.axvline(act, color=C2, lw=1.8); ax.text(act - 3, -.45, f"實際 {act}", color=C2, fontsize=8.5, ha="right", va="center")
+ax.set_yticks(y_); ax.set_yticklabels(["固定" + k for k in fo], fontsize=8.5); ax.set_xlim(0, act + 18); ax.set_xlabel("精選規則數", fontsize=8.5); ax.grid(axis="y", visible=False)
+ax.legend(fontsize=7.5, frameon=False, loc="lower right", bbox_to_anchor=(.93, .08)); ax.set_title("圖 9　固定一個特徵、打亂其他關聯後，還找得到多少規則（各 100 次）", loc="left", fontsize=10)
+fig.tight_layout(); fig.savefig(F / "fig9_permutation_fixed.png", dpi=200); plt.close()
+R.h("會不會只是某一個特徵的效果？輪流固定不同特徵")
+R.P("上面只固定了案由。但案由不是和「有沒有律師」關聯最強的特徵，所以六個特徵各固定一次，再加上案由×金額×程序（4A 主分層）同時固定，各打亂 100 次。"
+    "像是每種金額一個袋子，律師卡片只在自己的袋子裡重新分配：固定的特徵和律師的關聯還在，其他關聯被切斷。")
+R.IMG("fig9_permutation_fixed.png", 165)
+R.T([["固定的特徵", "和律師的關聯（Cramér's V）", "打亂後平均", "最多", "其中屬於實際 229 條", "經驗 p 值"]] +
+    [[k, "—" if pd.isna(r.cramers_v_lawyer) else f"{r.cramers_v_lawyer:.2f}", f"{r.null_mean:.0f}", int(r.null_max), f"{r.real_kept_mean:.0f}（{r.real_kept_mean / act * 100:.0f}%）", f"{r.p_value:.3f}"]
+     for k, r in fx.iterrows()], [36, 36, 26, 18, 38, 20], fs=8.4)
+sg = fx.drop(index="案由×金額×程序"); tr3 = fx.loc["案由×金額×程序"]
+allp = bool((fx.null_max < act).all())
+R.P(f"<b>這代表什麼？</b>執行前寫定的標準是「100 次中沒有一次達到實際的 {act} 條」，七種設定{'全部符合' if allp else '並非全部符合'}。"
+    f"單獨固定任何一個特徵，平均最多只重現 {sg.real_kept_mean.max():.0f} 條實際規則（{sg.real_kept_mean.idxmax()}，{sg.real_kept_mean.max() / act * 100:.0f}%），"
+    f"所以規律不是單一特徵造成的。案由、金額、程序同時固定時重現 {tr3.real_kept_mean:.0f} 條（{tr3.real_kept_mean / act * 100:.0f}%），仍有將近一半要靠專業、法院、法院類型才出現。")
+R.B(f"關聯強不等於能產生最多規則：法院類型的 Cramér's V 最高（{fx.loc['法院類型', 'cramers_v_lawyer']:.2f}），但它只有兩類，分得太粗，只重現 {fx.loc['法院類型', 'real_kept_mean']:.0f} 條。",
+    "打亂後找到的規則不全是實際的規則，所以條數和重現數要分開看；條數相近不代表是同一批規則。",
+    "這項檢查是 2026-12-18 經討論後加做的，只用 2017–2022；六個特徵與主分層都做過後不再增加設定。")
 
 
 # ==================== 數字依據補充（2026-12-17） ====================
