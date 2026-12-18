@@ -99,6 +99,9 @@ ck.ok("規則：每條凍結規則都有結果", len(tr) == len(FB) + len(FA) + 
 v2rows = tr[tr.set == "v2 B（並列）"]
 if not DRY:
     v2t = read_csv(V2 / "final_test/test_rules.csv", dtype={"target": str}); v2t = v2t[v2t.set == "B（主要）"]
+    # v2 存檔時四捨五入到小數第 5 位，所以比對前先用同樣的方式四捨五入（2026-12-18 修正：原本直接比未四捨五入的值，誤判為不同）
+    x = v2rows.sort_values("rule_id").reset_index(drop=True); y = v2t.sort_values("rule_id").reset_index(drop=True)
     ck.ok("v2 凍結規則在同一份測試資料的結果＝v2 最終測試（重現性）",
-          np.allclose(v2rows.sort_values("rule_id").test_lift_vs_parent.to_numpy(), v2t.sort_values("rule_id").test_lift_vs_parent.to_numpy()))
+          (x.rule_id == y.rule_id).all() and np.array_equal(x.test_lift_vs_parent.round(5).to_numpy(), y.test_lift_vs_parent.to_numpy())
+          and all((x[c] == y[c]).all() for c in ["test_n_z", "test_o", "enough", "same_direction", "still_strong"]))
 ck.report()

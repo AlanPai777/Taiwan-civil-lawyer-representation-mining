@@ -74,7 +74,7 @@ v3 補上這一步。這是驗證步驟的方法修正，不是為了改變結�
 |---|---|
 | `final_test/frozen_rules_v3_B.csv` | `541d778826b46746be815586002ec902b59727f07a909d6f49bf6a874ce75c3f` |
 | `final_test/frozen_rules_v3_A.csv` | `5c70d61ed5663a18553309953478709af553ef79eb616223d9d7fcdfe13194fb` |
-| `code/60_final_test.py` | `75116788db2a20925df37cc38ab333f13d9e489ed23fa1040a9627d3b06a8d54` |
+| `code/60_final_test.py` | `7a62d25f594d336c8977e0e5b37872d4f6e1e0d249145beb8a2f9ecb4dc79600` |
 | `code/common.py` | `763f75ea1aad62444cbebc7a540ca244fabef403d19d94744346c71af06b5b77` |
 | `code/rules.py` | `312f176ed1491c56f5be58014d81c6e392a59d209d7b3277f77f55dc5a051e5e` |
 
