@@ -1,0 +1,222 @@
+"""報告數字對帳：從結果檔重新算出報告草稿中的數字，排成和報告相同的寫法，檢查是否出現在草稿裡。
+
+每一項檢查是「草稿檔 + 一段應該出現的文字」。文字由結果檔算出，不手抄。
+找不到時印出 FAIL 和應該出現的文字，方便對照草稿修正。
+
+輸入：../report/draft/*.md、../../data/cases_M.parquet、../../data/reconciliation.csv、v3 的 experiments、final_test、stage4A、stage4B、robustness 結果檔、
+      ../../../plan_do_not_git/Related_Works/司法統計_地方法院民事第一審終結情形_按年別_09-08.odt（官方統計，只在本機）
+輸出：螢幕（PASS／FAIL 清單）
+執行：python3 96_check_report_numbers.py
+"""
+import re, zipfile
+import numpy as np, pandas as pd
+from common import ROOT, V1, Checks, read_csv
+
+D = ROOT / "report/draft"
+TXT = {p.name[:2]: p.read_text(encoding="utf-8") for p in D.glob("0*.md") if p.name != "00_outline.md"}
+norm = lambda s: re.sub(r"\s+", "", s)
+ck = Checks()
+
+
+def has(ch, snippet, desc=None):
+    ok = norm(snippet) in norm(TXT[ch])
+    ck.ok(f"[第 {ch} 檔] {desc or snippet}" + ("" if ok else f"　→ 應出現：{snippet}"), ok)
+
+
+n = lambda v: f"{int(round(v)):,}"
+p1 = lambda v: f"{v:.1f}%"
+pp = lambda v: f"{v * 100:+.1f}".replace("-", "−")
+f2 = lambda v: f"{v:.2f}"
+rd = lambda f, **k: read_csv(ROOT / f, **k)
+
+# ---------- 第四章：表 4.1 研究母體 ----------
+rc = read_csv(V1 / "data/reconciliation.csv")
+for _, r in rc.iterrows():
+    if r.排除件數 > 0:
+        has("04", f"{n(r.排除件數)} | {n(r.剩餘件數)}", f"表 4.1 {r.步驟}")
+for lab, v in [("M₀", 1133021), ("M", 1073085), ("Mj", 935285)]:
+    has("04", f"**{n(v)}**", f"表 4.1 {lab} 合計")
+
+# ---------- 第四章：表 4.2 終結情形（2017） ----------
+M = pd.read_parquet(V1 / "data/cases_M.parquet", columns=["end_year", "period", "quadrant", "procedure", "termination_mode", "in_Mj", "result", "cause_group"])
+m17 = M[M.end_year == 2017].termination_mode.value_counts()
+for lab, key in [("判決", "實體判決"), ("裁定駁回", "裁定駁回"), ("移送管轄", "移送管轄"), ("撤回", "撤回")]:
+    has("04", f"| {lab} | ", f"表 4.2 列名 {lab}")
+    has("04", f"| {n(m17[key])} |", f"表 4.2 本研究 {lab} {n(m17[key])}")
+has("04", f"{n(m17['和解或調解'])}（和解與調解合計）", "表 4.2 和解與調解合計")
+has("04", f"| {n((M.end_year == 2017).sum())} |", "表 4.2 本研究合計")
+odt = V1.parent / "plan_do_not_git/Related_Works/司法統計_地方法院民事第一審終結情形_按年別_09-08.odt"
+if odt.exists():
+    xml = zipfile.ZipFile(odt).read("content.xml").decode("utf-8")
+    t = re.sub(r"<text:s[^>]*/>", " ", xml); t = re.sub(r"</text:p>|</table:table-cell>", "|", t); t = re.sub(r"\|+", "|", re.sub(r"<[^>]+>", "", t))
+    row = t[t.index("民國106年 2017"):].split("|")[1:16]          # 官方檔以空格分千位，例如 151 879
+    off = {"合計": row[0], "撤回": row[1], "判決": row[2], "和解": row[6], "裁定駁回": row[9], "移送管轄": row[10], "調解成立": row[11]}
+    for k, v in off.items():
+        has("04", f"{n(int(v.replace(' ', '')))}", f"表 4.2 官方統計 {k} {v}")
+
+# ---------- 第四章：表 4.3、4.4 代理情形 ----------
+Mm = M[M.period == "主分析期"] if "主分析期" in set(M.period) else M[M.end_year <= 2022]
+has("04", f"分母是 {n(len(Mm))} 件")
+for q in ["00", "01", "10", "11"]:
+    c = (Mm.quadrant == q).sum()
+    has("04", f"{n(c)} | {p1(c / len(Mm) * 100)}", f"表 4.3 代理情形 {q}")
+ct = pd.crosstab(Mm.procedure, Mm.quadrant, normalize="index") * 100
+for pr in ["小額", "簡易", "通常"]:
+    has("04", f"| {pr} | {n((Mm.procedure == pr).sum())} | " + " | ".join(p1(ct.loc[pr, q]) for q in ["00", "01", "10", "11"]) + " |", f"表 4.4 {pr}")
+
+# ---------- 第一章：辛普森悖論的例子 ----------
+J = Mm[Mm.in_Mj & Mm.quadrant.isin(["00", "01"])]
+w = J.groupby("quadrant").result.apply(lambda s: (s == "原告勝訴").mean() * 100)
+has("01", f"原告全部勝訴的比例是 {p1(w['00'])}")
+has("01", f"原告有律師時卻只有 {p1(w['01'])}")
+pc = pd.crosstab(J.quadrant, J.procedure, normalize="index") * 100
+has("01", f"有 {p1(pc.loc['01', '通常'])} 是金額較大的通常程序")
+has("01", f"只有 {p1(pc.loc['00', '通常'])} 是通常程序")
+has("01", f"{p1((Mm.quadrant == '00').mean() * 100)} 的案件原告和被告都沒有律師")
+has("01", f"雙方都沒有律師的比例更高達 {p1(ct.loc['小額', '00'])}")
+
+# ---------- 4A：表 6.6、6.7 ----------
+tri = rd("stage4A/triangulation.csv").set_index(["contrast", "definition", "strategy"])
+t4 = rd("final_test/test_4A.csv").set_index(["contrast", "definition", "strategy"])
+for c, lab in [("q01−q00", "01 vs 00"), ("q11−q10", "11 vs 10"), ("q10−q00", "10 vs 00"), ("q11−q01", "11 vs 01")]:
+    g = lambda s, d="全勝": tri.loc[(c, d, s)]
+    s1 = g("S1"); rest = [g(s).adj_diff for s in ["S2", "S3", "S4", "S5"]]
+    has("06", f"{lab} |", f"表 6.6 列 {lab}")
+    has("06", f"{pp(g('S0').adj_diff)} |", f"表 6.6 {lab} S0")
+    has("06", f"{pp(s1.adj_diff)}**（{pp(s1.ci_lo)} 到 {pp(s1.ci_hi)}）" if c in ("q10−q00", "q11−q01") else f"{pp(s1.adj_diff)}（{pp(s1.ci_lo)} 到 {pp(s1.ci_hi)}）", f"表 6.6 {lab} S1 與信賴區間")
+    has("06", f"{pp(min(rest))} 到 {pp(max(rest))}", f"表 6.6 {lab} S2–S5 範圍")
+    has("06", f"| {pp(t4.loc[(c, '全勝', 'S1')].adj_diff)} |", f"表 6.6 {lab} 2023–2025")
+for c, d, v in [("q10−q00", "至少部分勝訴", None), ("q11−q01", "至少部分勝訴", None)]:
+    has("06", f"{pp(tri.loc[(c, d, 'S1')].adj_diff)}", f"6.4.2 {c} 至少部分勝訴")
+has("06", f"變成 {pp(tri.loc[('q01−q00', '至少部分勝訴', 'S1')].adj_diff)}", "6.4.2 01 vs 00 至少部分勝訴")
+hc = rd("stage4A/hard_case.csv"); hc = hc[hc.cut.str.startswith("80/20")].set_index(["difficulty", "contrast"])
+for c, lab in [("q01−q00", "01 vs 00（原告端）"), ("q10−q00", "10 vs 00（被告端）")]:
+    has("06", f"| {lab} | {pp(hc.loc[('一面倒', c)].adj_diff)} | {pp(hc.loc[('較不明朗', c)].adj_diff)} |", f"表 6.7 {lab}")
+th = rd("final_test/test_hard_case.csv").set_index(["difficulty", "contrast"])
+has("06", f"一面倒的案件差距是 {pp(th.loc[('一面倒', 'q01−q00')].adj_diff)}，較不明朗的案件是 {pp(th.loc[('較不明朗', 'q01−q00')].adj_diff)}")
+
+# ---------- 規則探勘：表 6.2–6.5 ----------
+E3 = pd.read_parquet(ROOT / "experiments/plan_B/E3_rules.parquet"); fam = E3[E3.sel_in_family]
+E4 = rd("experiments/plan_B/E4_selected_rules.csv", dtype={"target": str}); E5 = rd("experiments/plan_B/E5_rule_eval.csv", dtype={"target": str}); R = E5[E5.robust]
+for v, d in [(len(E3), "候選規則"), (len(fam), "進入檢定"), (int((fam.sel_replicated == "同方向").sum()), "同方向"),
+             (int((E3.value_class == "有研究價值").sum()), "通過檢定"), (len(E4), "E4"), (len(R), "E5")]:
+    has("06", f"{n(v)}", f"表 6.2 {d} {v}")
+ok_ = fam[(fam.sel_replicated == "同方向")]; fail = ok_[~ok_.sel_holm_pass]
+st_ = np.exp(np.abs(np.log(fail.sel_lift_vs_parent)))
+has("06", f"中位數是 {np.median(st_):.2f} 倍", "6.2.1 未通過規則的倍數中位數")
+has("06", f"中位數只有 {fail.sel_o.median():.0f} 件", "6.2.1 未通過規則的件數中位數")
+for q, k in [("01", 72), ("10", 50)]:
+    has("06", f"有關的有 {int((R.target == q).sum())} 條", f"6.2.2 {q} 條數")
+has("06", f"一項條件有 {int((R.k == 1).sum())} 條，兩項有 {int((R.k == 2).sum())} 條，三項有 {int((R.k == 3).sum())} 條")
+TR = rd("final_test/test_rules.csv", dtype={"target": str}); TR = TR[TR.set == "v3 B（主要）"].set_index("rule_id")
+for q, tbl in [("01", "表 6.3"), ("10", "表 6.4")]:
+    for ty in ["強化型・集中", "強化型・缺乏"]:
+        top = R[(R.target == q) & (R.類型 == ty)].nlargest(5, "conservative")
+        for r in top.itertuples():
+            cond = r.condition.replace(" & ", " ∧ ").replace("=", "＝").replace("萬–", " 萬到 ").replace("150萬到500萬", "150 萬到 500 萬")
+            row = f"{n(r.n_z)} | {f2(r.lift)} | {f2(r.lift_vs_parent)} | {f2(r.sel_lift_vs_parent)} | {f2(TR.loc[r.rule_id].test_lift_vs_parent)} |"
+            has("06", row, f"{tbl} {q} {ty} {r.condition}")
+TS = rd("final_test/test_rules_summary.csv"); TS = TS[TS.group == "全部"].set_index("set")
+for s_, lab in [("v3 B（主要）", "隨機分半（主要）"), ("v3 A（敏感度）", "依年份切分（敏感度）")]:
+    r = TS.loc[s_]
+    has("06", f"| {lab} | {int(r.n_frozen)} | {int(r.n_enough)} |", f"表 6.5 {lab} 條數")
+    has("06", f"{r.same_direction_pct:.1f}%", f"表 6.5 {lab} 同方向"); has("06", f"{r.still_strong_pct:.1f}%", f"表 6.5 {lab} 仍明顯"); has("06", f"| {r.median_ratio_strength:.2f} |", f"表 6.5 {lab} 中位數")
+bad = TR[TR.enough & ~TR.same_direction.astype(bool)]
+for r in bad.itertuples():
+    has("06", f"{r.frozen_lift_vs_parent:.2f} 倍", f"6.3 反轉規則 {r.condition} 原倍數"); has("06", f"{r.test_lift_vs_parent:.2f} 倍", f"6.3 反轉規則 {r.condition} 新倍數")
+
+# ---------- 配置類型：表 6.8 ----------
+pr = rd("stage4B/typology_profiles.csv"); ks = rd("stage4B/typology_k_selection.csv")
+for r in pr.itertuples():
+    has("06", f"| {int(r.n_cells)} | {n(r.n_cases)} | {p1(r.p00)} | {p1(r.p01)} | {p1(r.p10)} | {p1(r.p11)} |", f"表 6.8 第 {r.cluster} 群")
+has("06", f"{ks[ks.chosen].ARI_B_halves.iloc[0]:.3f}", "6.5 ARI")
+has("06", f"把 {int(pr.n_cells.sum())} 個件數至少 300 件", "6.5 格子數")
+
+# ---------- 問題探討：表 6.9–6.12 ----------
+CS = rd("robustness/compare_stages.csv").set_index("version")
+has("06", f"| 置換檢定：打亂後平均仍找到的規則 | {CS.loc['v2', 'perm_null_mean_selected']:.1f} | {CS.loc['v3', 'perm_null_mean_selected']:.2f} |", "表 6.9 置換檢定")
+has("06", f"| 最終測試：同方向的比例 | {CS.loc['v2', 'test_same_direction_pct']:.1f}% | {CS.loc['v3', 'test_same_direction_pct']:.1f}% |", "表 6.9 同方向")
+has("06", f"| 最終測試：仍然明顯的比例 | {CS.loc['v2', 'test_still_strong_pct']:.1f}% | {CS.loc['v3', 'test_still_strong_pct']:.1f}% |", "表 6.9 仍明顯")
+has("06", f"| 規則名單（逐年穩健） | {int(CS.loc['v2', 'e5_robust'])} | {int(CS.loc['v3', 'e5_robust'])} |", "表 6.9 規則名單")
+TT = rd("robustness/threshold_rules.csv").set_index("setting")
+for s_, lab in [("n(z) 100", "最少件數 100"), ("n(z) 200", "最少件數 200"), ("n(z) 500", "最少件數 500"), ("n(z) 1,000", "最少件數 1,000"),
+                ("Lift 1.25", "明顯門檻 1.25 倍"), ("Lift 2.0", "明顯門檻 2.0 倍"), ("拿掉法院特徵", "拿掉法院特徵")]:
+    r = TT.loc[s_]; pct = r.formal_exact_or_similar_pct
+    has("06", f"| {lab} | {int(r.n_robust)} | {r.top50_jaccard:.2f} | {pct:.1f}% |" if pct % 1 else f"| {lab} | {int(r.n_robust)} | {r.top50_jaccard:.2f} | {pct:.0f}% |", f"表 6.10 {lab}")
+SD = rd("robustness/seed/seed_summary.csv")
+for r in SD.itertuples():
+    has("06", f"| {int(r.mmin)} | {int(r.kmax)} | {int(r.n_robust)} | " + (f"{r.formal_exact_or_similar_pct:.1f}%" if r.formal_exact_or_similar_pct % 1 else f"{r.formal_exact_or_similar_pct:.0f}%") + f" | {r.top50_jaccard:.2f} |", f"表 6.11 種子 {r.seed}")
+core = rd("robustness/seed/core_rules.csv")
+has("06", f"五種切法都找到的規則有 {int(core.core.sum())} 條")
+FX = rd("robustness/permutation_fixed_summary.csv").set_index("fixed")
+for k, lab in [("案由", "案由"), ("金額", "金額"), ("程序", "程序"), ("專業", "專業類別"), ("法院類型", "法院類型"), ("法院", "法院"), ("案由×金額×程序", "案由 × 金額 × 程序")]:
+    r = FX.loc[k]; has("06", f"| {lab} | {r.null_mean:.1f} | {int(r.null_max)} | {r.real_kept_mean:.1f} |", f"表 6.12 {lab}")
+PS = rd("robustness/permutation_summary.csv").set_index(["null", "metric"])
+has("06", f"平均只找到 {PS.loc[('全體打亂', 'n_selected'), 'null_mean']:.2f} 條規則，最多 {int(PS.loc[('全體打亂', 'n_selected'), 'null_max'])} 條")
+has("06", f"平均找到 {PS.loc[('案由內打亂', 'n_selected'), 'null_mean']:.1f} 條，最多 {int(PS.loc[('案由內打亂', 'n_selected'), 'null_max'])} 條")
+
+# ---------- 判決試讀：6.6.5 ----------
+A = read_csv(ROOT / "stage4B/judgment_coding_A.csv", dtype=str).fillna("")
+has("06", f"有 {int((A.律師欄位與判決一致 == '一致').sum())} 件和判決書一致")
+mx = A[A.pattern.isin(["P7", "P10"])].勝敗互見實質.value_counts()
+has("06", f"結果有 {mx.get('實質全勝', 0)} 件實質全勝、{mx.get('大部分勝訴', 0)} 件大部分勝訴、{mx.get('約半', 0)} 件約一半、{mx.get('大部分敗訴', 0)} 件大部分敗訴、{mx.get('無法判斷', 0)} 件無法判斷")
+p9 = A[A.pattern == "P9"].裁定駁回原因.value_counts()
+has("06", f"{p9.get('未繳裁判費', 0)} 件是沒有繳納裁判費", "6.6.5 未繳裁判費")
+for p, lab in [("P1", "分割共有物，只有原告有律師"), ("P4", "信用卡 50 到 150 萬，只有原告有律師"), ("P5", "信用卡 50 到 150 萬，雙方都沒有律師"),
+               ("P7", "借貸，只有原告有律師，勝敗互見"), ("P8", "借貸，只有被告有律師，原告敗訴"), ("P10", "只有原告有律師，勝敗互見（2023 到 2025 年）")]:
+    has("06", f"| {lab} | {int((A[A.pattern == p].一造辯論 == '是').sum())} 件 |", f"表 6.13 {lab} 一造辯論")
+mc = rd("stage4A/multiclass.csv"); mc = mc[mc.contrast == "q01−q00"].pivot_table(index="outcome", columns="group", values="pct")
+has("06", "約有兩成在判決前就被裁定駁回", "6.6.5 對照組裁定駁回約兩成（" + f"{mc.loc['裁定駁回', '對照組（加權到有律師組的組成）']:.1f}%）")
+has("06", f"只有約 {mc.loc['裁定駁回', '有律師組（合格層）']:.0f}%", "6.6.5 有律師組裁定駁回")
+
+# ---------- 附錄 B、D ----------
+has("09", f"{len(R)} 條", "附錄 B 規則數")
+has("09", f"| 逐年穩健的規則名單 | 208 條 | {int(CS.loc['v2', 'e5_robust'])} 條 | {int(CS.loc['v3', 'e5_robust'])} 條 |", "表 D.1 規則名單")
+has("09", f"| 五種切法都找到的核心規則 | 不適用 | {int(CS.loc['v2', 'core_5_seeds'])} 條 | {int(CS.loc['v3', 'core_5_seeds'])} 條 |", "表 D.1 核心規則")
+v1r = read_csv(V1 / "results/規則評估表.csv"); has("09", f"| 合併相似規則後的規則 | {len(v1r)} 條 |", "表 D.1 v1 合併相似規則後的規則")
+ck.ok("表 D.1 v1 逐年穩健 208 條＝v1 規則評估表", int(v1r.逐年穩定.isin(["每年同方向", "僅一年例外"]).sum()) == 208)
+DR = rd("robustness/compare_dropped_reason.csv"); DR = DR[DR.table == "挑規律段件數"]
+for r in DR.itertuples():
+    lab = r.select_n_z.replace("–", " 到 ").replace("1000", "1,000").replace("2999", "2,999").replace("≥3000", "3,000 以上")
+    has("09", f"| {lab} | {int(r.v2_rules)} | {int(r.kept_in_v3)} | {int(r.dropped)} |", f"表 D.2 {lab}")
+dd = read_csv(ROOT / "experiments/E4_dedup_sensitivity.csv"); dd = dd[(dd.plan == "B") & dd.e_parent_min.isna()].set_index("jaccard").n_rep
+has("09", f"{int(dd[0.8])}、{int(dd[0.9])}、{int(dd[0.95])} 條", "表 A.1 Jaccard 敏感度")
+
+# ---------- 摘要與第七章：和正文一致 ----------
+for ch in ["00", "07"]:
+    has(ch, f"{CS.loc['v3', 'test_same_direction_pct']:.1f}%", "最終測試同方向")
+    has(ch, f"{CS.loc['v3', 'perm_null_mean_selected']:.2f} 條規則", "置換檢定")
+    has(ch, f"{len(R)} 條", "規則名單條數")
+has("07", f"核心規則有 {int(core.core.sum())} 條")
+has("07", f"{CS.loc['v3', 'test_still_strong_pct']:.1f}% 仍然明顯")
+
+# ---------- 跨章節重複引用的數字 ----------
+s1d = [tri.loc[(c, "全勝", "S1")].adj_diff * 100 for c in ["q10−q00", "q11−q01"]]
+lo_, hi_ = int(round(min(s1d))), int(round(max(s1d)))
+s25 = [tri.loc[(c, "全勝", s)].adj_diff * 100 for c in ["q10−q00", "q11−q01"] for s in ["S1", "S2", "S3", "S4", "S5"]]
+for ch in ["00", "01", "07"]:
+    has(ch, f"約 {lo_} 到 {hi_} 個百分點", f"被告端差距範圍（S1 實際 {min(s1d):.1f}–{max(s1d):.1f}）")
+for ch in ["01", "06", "07"]:
+    has(ch, f"{int(np.floor(min(s25)))} 到 {int(np.ceil(max(s25)))} 個百分點", f"被告端五種分層範圍（實際 {min(s25):.1f}–{max(s25):.1f}）")
+s0 = -tri.loc[("q01−q00", "全勝", "S0")].adj_diff * 100; s1 = -tri.loc[("q01−q00", "全勝", "S1")].adj_diff * 100
+for ch in ["00", "01", "06", "07"]:
+    has(ch, f"{s0:.1f}", f"原告端不分層 {s0:.1f}"); has(ch, f"{s1:.1f}", f"原告端分層後 {s1:.1f}")
+share1 = pr.loc[pr.p00.idxmax(), "n_cases"] / pr.n_cases.sum() * 100
+has("06", "約六成四", f"第一群占全部格子案件 {share1:.1f}%"); has("07", "約六成四", f"第一群占全部格子案件 {share1:.1f}%")
+EV = rd("post_test/evalue.csv"); EV = EV[EV.definition == "全勝"]
+dfd, pla = EV[EV.code.isin(["A1", "A2"])].E_value, EV[EV.code.isin(["A3", "A4"])].E_value
+ck.ok(f"第七章 E 值「約 3.4 到 4.8」（實際 {dfd.min():.2f}–{dfd.max():.2f}）", 3.4 <= dfd.min() < 3.5 and 4.75 <= dfd.max() < 4.85 and "約 3.4 到 4.8" in TXT["07"])
+ck.ok(f"第七章 E 值「約 1.3 到 1.6」（實際 {pla.min():.2f}–{pla.max():.2f}）", 1.25 <= pla.min() < 1.35 and 1.55 <= pla.max() < 1.65 and "約 1.3 到 1.6" in TXT["07"])
+EF = rd("robustness/threshold_E4E5.csv")
+ck.ok(f"6.6.2「前 50 名重疊都在 0.8 以上」（實際最小 {EF.top50_jaccard.min():.4f}）", EF.top50_jaccard.min() >= .8 and "前 50 名重疊都在 0.8 以上" in TXT["06"])
+has("06", f"主要規則有 {int(np.floor(EF.formal_eligible_exact_or_similar_pct.min()))}% 以上仍被找到", "6.6.2 E4、E5 門檻的主要規則")
+nw = SD[~SD.is_main.astype(str).eq("True")]
+ck.ok(f"6.6.3「前 50 名的重疊都在 0.8 以上」（實際最小 {nw.top50_jaccard.min():.4f}）", nw.top50_jaccard.min() >= .8 and "前 50 名的重疊都在 0.8 以上" in TXT["06"])
+has("06", f"占主要規則名單的 {core.core.mean() * 100:.0f}%", "6.6.3 核心規則比例")
+# ---------- 第四章：前處理的數字 ----------
+PRE = V1.parent / "data_preprocessing/deliverables"
+rcc = read_csv(PRE / "summaries/reconciliation_case_counts.csv", header=None, names=["k", "v"])
+has("04", f"把 {n(int(rcc[rcc.k == '解析出的紀錄數'].v.iloc[0]))} 筆紀錄合併成", "4.1 原始紀錄數")
+arc = read_csv(PRE / "inventory/A1_raw_archive_list.csv"); has("04", f"共 {int((arc.kind == 'case_data').sum())} 個壓縮檔", "4.1 案件資料壓縮檔數")
+has("04", "真正互相矛盾的重複案件只有 11 件", "4.1 內容矛盾的重複（前處理 README）")
+ck.report()

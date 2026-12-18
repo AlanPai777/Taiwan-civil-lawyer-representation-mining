@@ -1,8 +1,8 @@
 # 參考文獻
 
 <!-- 格式：APA 第 7 版。中文文獻在前，依作者姓氏筆畫排序。英文文獻在後，依作者姓氏字母排序。
-     沒有讀過原文、只從其他文獻讀到的，正文寫「轉引自」，這裡只列實際讀過的來源（Lin 2010、Megiddo & Srikant 1998、Holm 1979、Benjamini & Hochberg 1995、Steinley 2004 都屬於這一類）。
-     書目已用 Crossref、arXiv 或出版社頁面核對，紀錄在 plan_do_not_git/WP7_引用核對結果.md。標記【待讀原文】者尚未讀過原文。 -->
+     沒有讀過原文、只從其他文獻讀到的，正文寫「轉引自」，這裡只列實際讀過的來源（Lin 2010、Megiddo & Srikant 1998、Holm 1979、Benjamini & Hochberg 1995、Steinley 2004、VanderWeele & Ding 2017 都屬於這一類）。
+     書目已用 Crossref、arXiv 或出版社頁面核對，紀錄在 plan_do_not_git/WP7_引用核對結果.md。 -->
 
 ## 中文文獻
 
@@ -21,6 +21,8 @@
 Atzmueller, M. (2015). Subgroup discovery. *WIREs Data Mining and Knowledge Discovery, 5*(1), 35–49. https://doi.org/10.1002/widm.1144
 
 Austin, P. C. (2009). Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples. *Statistics in Medicine, 28*(25), 3083–3107. https://doi.org/10.1002/sim.3697
+
+Chung, W. T., & Chung, K. C. (2023). The use of the E-value for sensitivity analysis. *Journal of Clinical Epidemiology, 163*, 92–94. https://doi.org/10.1016/j.jclinepi.2023.09.014
 
 Cochran, W. G. (1954). Some methods for strengthening the common χ² tests. *Biometrics, 10*(4), 417–451. https://doi.org/10.2307/3001616
 
@@ -53,7 +55,6 @@ Siegl, T., Coşkun, K., Hiller, B. C., Mirzaei, A., Lemmerich, F., & Becker, M. 
 
 Stuart, E. A. (2010). Matching methods for causal inference: A review and a look forward. *Statistical Science, 25*(1), 1–21. https://doi.org/10.1214/09-STS313
 
-VanderWeele, T. J., & Ding, P. (2017). Sensitivity analysis in observational research: Introducing the E-value. *Annals of Internal Medicine, 167*(4), 268–274. https://doi.org/10.7326/M16-2607 【待讀原文】
 
 Wallace, M. L., McTeague, L., Graves, J. L., Kissel, N., Tortora, C., Wheeler, B., & Iyengar, S. (2022). *Quantifying distances between clusters with elliptical or non-elliptical shapes* (arXiv:2206.11465). arXiv.
 
