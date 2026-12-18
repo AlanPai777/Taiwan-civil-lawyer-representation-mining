@@ -1,4 +1,4 @@
-"""v3：複製 v2 91，程式邏輯不變，輸出寫到 v3/stage4B。這支程式不讀規則名單，預期結果和 v2 完全相同，最後逐欄比對 v2 的 CSV。
+"""v3：複製 v2 91，程式邏輯不變，輸出寫到 v3/stage4B。編碼指引的標題改為 v3，內容不變。這支程式不讀規則名單，預期結果和 v2 完全相同，最後逐欄比對 v2 的 CSV。
 
 以下為 v2 原說明。4B v2 ②：判決試讀的抽樣清單、編碼指引與編碼者一致性（Cohen's kappa）。
 
@@ -55,7 +55,7 @@ S["early_pilot"] = S.groupby("pattern").cumcount() < 2
 for f in list(CODE_FIELDS) + NUM_FIELDS + TEXT_FIELDS: S[f] = ""
 write_csv(S, O / "judgment_sample.csv")
 
-guide = ["# 判決試讀編碼指引（v2 WP6）", "",
+guide = ["# 判決試讀編碼指引（v3）", "",
          "> 由 `code/91_judgment_pilot.py` 產生。編碼只記**類型**，不記任何姓名、地址、身分證號。判決書全文不放進 repo。", "",
          "## 流程", "",
          "1. 早期試讀：`early_pilot` 為 True 的 20 件（每種樣態 2 件），檢查欄位是否好用，必要時修改本指引（修改要記錄）。",
