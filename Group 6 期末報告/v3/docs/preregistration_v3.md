@@ -70,7 +70,7 @@ v3 補上這一步。這是驗證步驟的方法修正，不是為了改變結�
 
 ## 8. 規則名單
 
-規則名單：`final_test/frozen_rules_v3_B.csv`（方案 B，主要）122 條（87 個條件；01 72 條、10 50 條），`final_test/frozen_rules_v3_A.csv`（方案 A，敏感度）104 條。
+規則名單：`final_test/frozen_rules_v3_B.csv`（方案 B，主要）122 條（87 個條件；01 72 條、10 50 條），`final_test/frozen_rules_v3_A.csv`（方案 A，敏感度）104 條。4A 在 2017–2022 的結果與難度標籤：`final_test/frozen_4A.csv`、`final_test/frozen_difficulty.csv`（和 v2 相同）。
 
 ## 9. 程序
 
