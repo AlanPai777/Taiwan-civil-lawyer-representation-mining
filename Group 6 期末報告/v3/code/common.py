@@ -1,4 +1,4 @@
-"""v3 共用模組（複製 v2 common.py，只改路徑：輸出寫到 v3，資料切分讀 v2 的 segments.parquet，唯讀）。
+"""v3 共用模組（複製 v2 common.py，只改路徑：輸出寫到 v3，資料切分由 v3 的 01 重建）。
 
 以下為 v2 原說明。v2 共用模組：路徑、資料讀取（守住 2023–2025 不可提前讀）、字型自動搜尋、繪圖設定、PDF 版面、CSV 讀寫、一致性檢查。
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent          # Group 6 期末報告/v3
 V1 = ROOT.parent                                       # Group 6 期末報告（v1，唯讀）
 V2 = V1 / "v2"                                         # v2（唯讀：資料切分與對照用結果）
 CASES_M = V1 / "data" / "cases_M.parquet"
-SEGMENTS = V2 / "data" / "segments.parquet"            # v3 沿用 v2 的切分（seed 20261216），不重建
+SEGMENTS = ROOT / "data" / "segments.parquet"          # v3 由 01_build_segments.py 重建（seed 20261216），並檢查和 v2 完全相同
 MAIN, EXT = "2017–2022", "2023–2025"                  # cases_M.period 的值（en dash）
 QUADS = ["00", "01", "10", "11"]                       # 第一碼被告、第二碼原告
 QNAME = {"00": "雙方皆無", "01": "僅原告有", "10": "僅被告有", "11": "雙方皆有"}
@@ -381,3 +381,22 @@ if __name__ == "__main__":
     ck.ok("測試 PDF 已產出", (out / "test_report.pdf").stat().st_size > 0)
     print("輸出：", out)
     ck.report()
+
+
+# ---------- v3：和 v2 的輸出逐欄比對（4A、4B 等不讀規則名單的程式，預期完全相同） ----------
+def same_as_v2(folder, ck, atol=1e-9, skip=(), only=None):
+    """比對 v3/<folder> 與 v2/<folder> 中同名的 CSV：欄名、列數、文字欄完全相同，數字欄差距 ≤ atol。回傳比對的檔名清單。"""
+    a_dir, b_dir = ROOT / folder, V2 / folder
+    names = sorted(p.name for p in a_dir.glob("*.csv") if (b_dir / p.name).exists() and p.name not in skip and (only is None or p.name in only))
+    for nm in names:
+        a = pd.read_csv(a_dir / nm, encoding="utf-8-sig"); b = pd.read_csv(b_dir / nm, encoding="utf-8-sig")
+        same = list(a.columns) == list(b.columns) and len(a) == len(b)
+        if same:
+            for c in a.columns:
+                if pd.api.types.is_numeric_dtype(a[c]) and pd.api.types.is_numeric_dtype(b[c]):
+                    x, y = a[c].to_numpy(float), b[c].to_numpy(float)
+                    same &= bool(np.all((np.isnan(x) & np.isnan(y)) | (np.abs(x - y) <= atol)))
+                else:
+                    same &= a[c].astype(str).equals(b[c].astype(str))
+        ck.ok(f"{folder}/{nm} ＝ v2", same)
+    return names

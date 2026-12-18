@@ -264,7 +264,7 @@ def dedup(V, thr, NZ):
         for j in range(i + 1, len(V)):
             if rep[j] != -1 or V.target[j] != V.target[i] or (V.lift_vs_parent[j] > 1) != (V.lift_vs_parent[i] > 1): continue
             if jaccard(V.condition[i], V.condition[j], V.n_z[i], V.n_z[j], NZ) >= thr: rep[j] = i
-    V["cluster_rep"] = [V.rule_id[r] for r in rep]; V["is_rep"] = [r == i for i, r in enumerate(rep)]
+    V["cluster_rep"] = [V.rule_id[r] for r in rep]; V["is_rep"] = np.array([r == i for i, r in enumerate(rep)], dtype=bool)   # v3：沒有規則時也要是布林欄
     return V
 
 

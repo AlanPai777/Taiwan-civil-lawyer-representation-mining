@@ -86,3 +86,14 @@ def test_failed_test_gets_own_class():
     D = classify_E3(P, N, b, b, mmin=300, test=True, N2=N, nq2=nq, alpha=0.0)
     assert (D.value_class != "有研究價值").all()
     assert (D.value_class == "明顯且有新資訊（挑規律段未通過檢定）").any()
+
+
+def test_select_E4_empty_input_keeps_columns():
+    """沒有任何規則通過時（置換檢定常見），select_E4 回傳有欄位的空表，不會當掉。"""
+    import rules
+    D = pd.DataFrame({"z_id": ["z1"], "condition": ["案由=借貸"], "target": ["01"], "k": [1], "n_z": [500], "o": [100], "e": [50.0],
+                      "lift_vs_parent": [2.0], "sel_lift_vs_parent": [2.0], "sel_enough": [True], "value_class": ["其他"],
+                      "value_type": ["強化"], "e_parent": [50.0]})
+    R, V, s = rules.select_E4(D, {"案由=借貸": 500})
+    assert len(R) == 0 and "target" in R.columns and "類型" in R.columns
+    assert s.n_rep.iloc[-1] == 0
