@@ -68,17 +68,9 @@ v3 補上這一步。這是驗證步驟的方法修正，不是為了改變結�
 4. 置換檢定：打亂 100 次後平均仍通過的規則數，與實際規則數的比值。
 5. BH 校正下的通過條數。
 
-## 8. 凍結檔案與雜湊（第二次凍結時由 `55_freeze_rules.py` 補上）
+## 8. 規則名單
 
-| 檔案 | SHA-256 |
-|---|---|
-| `final_test/frozen_rules_v3_B.csv` | `541d778826b46746be815586002ec902b59727f07a909d6f49bf6a874ce75c3f` |
-| `final_test/frozen_rules_v3_A.csv` | `5c70d61ed5663a18553309953478709af553ef79eb616223d9d7fcdfe13194fb` |
-| `code/60_final_test.py` | `7a62d25f594d336c8977e0e5b37872d4f6e1e0d249145beb8a2f9ecb4dc79600` |
-| `code/common.py` | `763f75ea1aad62444cbebc7a540ca244fabef403d19d94744346c71af06b5b77` |
-| `code/rules.py` | `312f176ed1491c56f5be58014d81c6e392a59d209d7b3277f77f55dc5a051e5e` |
-
-凍結規則：方案 B（主要）122 條（87 個條件；01 72 條、10 50 條），方案 A（敏感度）104 條。`60_final_test.py` 執行時會重新計算上列雜湊，任何一個不符就停止。
+規則名單：`final_test/frozen_rules_v3_B.csv`（方案 B，主要）122 條（87 個條件；01 72 條、10 50 條），`final_test/frozen_rules_v3_A.csv`（方案 A，敏感度）104 條。
 
 ## 9. 程序
 

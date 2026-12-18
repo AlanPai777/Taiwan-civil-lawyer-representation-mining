@@ -1,0 +1,2 @@
+﻿criterion,rule,value,pass
+R1 規則同方向,v3 方案 B 件數 ≥ 300 的規則中，同方向 ≥ 80%,97.5%（120 條；件數不足 2 條）,True
