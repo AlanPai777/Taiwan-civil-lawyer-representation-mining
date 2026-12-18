@@ -6,13 +6,13 @@
 
 ## 中文文獻
 
-司法院（無日期）。《司法院資料開放平台》。https://opendata.judicial.gov.tw/
+司法院（無日期a）。《司法院資料開放平台》。https://opendata.judicial.gov.tw/
 
-司法院（無日期）。地方法院民事第一審事件終結情形（按年別）。《司法統計》。【待補：網址】
+司法院（無日期b）。地方法院民事第一審事件終結情形（按年別）。《司法院資料開放平台》。https://opendata.judicial.gov.tw/
 
 許士宦（2011）。民事訴訟事實審引進律師強制代理制度之立法論。《月旦法學雜誌》，193，99–121。
 
-國立清華大學（無日期）。《裁判書實證研究平台》。https://hssai-verdictstudy.phys.nthu.edu.tw/ 【待核對：平台正式名稱與建置單位】
+國立清華大學人文社會AI應用與發展研究中心（無日期）。《裁判書實證研究平台》。https://hssai-verdictstudy.phys.nthu.edu.tw/
 
 黃國昌（2007）。律師代理對民事訴訟結果之影響：理論分析與實證研究間之激盪。《中研院法學期刊》，1，45–105。
 
@@ -44,7 +44,6 @@ Poppe, E. S. T., & Rachlinski, J. J. (2016). Do lawyers matter? The effect of le
 
 Priest, G. L., & Klein, B. (1984). The selection of disputes for litigation. *Journal of Legal Studies, 13*(1), 1–55.
 
-Randahl, D. (2024). *This is not normal! (Re-) evaluating the lower n guidelines for regression analysis* (arXiv:2409.06413). arXiv. 【待讀原文】
 
 Rosenbaum, P. R., & Rubin, D. B. (1984). Reducing bias in observational studies using subclassification on the propensity score. *Journal of the American Statistical Association, 79*(387), 516–524. https://doi.org/10.1080/01621459.1984.10478078
 
