@@ -219,6 +219,13 @@ rcc = read_csv(PRE / "summaries/reconciliation_case_counts.csv", header=None, na
 has("04", f"把 {n(int(rcc[rcc.k == '解析出的紀錄數'].v.iloc[0]))} 筆紀錄合併成", "4.1 原始紀錄數")
 arc = read_csv(PRE / "inventory/A1_raw_archive_list.csv"); has("04", f"共 {int((arc.kind == 'case_data').sum())} 個壓縮檔", "4.1 案件資料壓縮檔數")
 has("04", "真正互相矛盾的重複案件只有 11 件", "4.1 內容矛盾的重複（前處理 README）")
+# ---------- 6.2 金額小、催收性質案件的比例範圍；組合數量的說法 ----------
+FR = rd("final_test/frozen_rules_v3_B.csv")
+small = FR[FR.condition.isin(["案由=信用卡及消費款", "案由=公用事業費用", "案由=借貸", "金額=10萬以下"])]
+has("06", f"比例都只有全部案件的 {small.lift.min() * 100:.1f}% 到 {small.lift.max() * 100:.1f}%", f"6.2 小額催收案件的比例範圍（{len(small)} 條單項規則）")
+cond = pd.read_parquet(ROOT / "experiments/conditions/B_find.parquet", columns=["k", "n_z"])
+ck.ok(f"「上萬種組合」：項數 ≤ 3 的條件有 {(cond.k <= 3).sum():,} 種", (cond.k <= 3).sum() >= 10000 and all("上萬種" in TXT[c] for c in ["00", "01", "02", "03"]))
+ck.ok(f"第五章「數千種」：實際檢查的條件（項數 ≤ 3、件數 ≥ 300）有 {((cond.k <= 3) & (cond.n_z >= 300)).sum():,} 種", 1000 <= ((cond.k <= 3) & (cond.n_z >= 300)).sum() < 10000 and "從數千種案件特徵的組合中" in TXT["05"])
 # ---------- 引用：編號制 [1]、[2, 3]、[12, p. 2185] ----------
 body = {k: re.sub(r"<!--.*?-->", "", v, flags=re.S) for k, v in TXT.items()}
 listed = [int(x) for x in re.findall(r"^\[(\d+)\] ", body["08"], re.M)]
