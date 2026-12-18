@@ -20,7 +20,7 @@ Poppe 與 Rachlinski（2016）回顧了美國九個民事領域的實證研究�
 
 ### 2.1.2 隨機實驗（Randomized Experiment）
 
-Greiner 與 Pattanayak（2012）認為，要排除選擇效應，最可信的方法是隨機實驗。他們和哈佛法律扶助社合作，在申請人數超過扶助人力時，用抽籤決定要提供哪些申請人免費代理。研究對象是麻州的失業給付上訴，共 207 件。抽到「提供代理」的一組勝訴率是 0.76，沒抽到的一組是 0.72，差距 0.05，在統計上不顯著（95% 信賴區間從 −0.06 到 0.09）。提供代理的一組反而平均多花了大約兩週才結案。
+Greiner 與 Pattanayak（2012）認為，要排除選擇效應，最可信的方法是隨機實驗。他們和哈佛法律扶助社合作，在申請人數超過扶助人力時，用抽籤決定要提供哪些申請人免費代理。研究對象是麻州的失業給付上訴，共 207 件。抽到「提供代理」的一組勝訴率是 0.76，沒抽到的一組是 0.72，差距 0.05，在統計上不顯著。95% 信賴區間是從 −0.06 到 0.09，也就是如果重做研究，差距大概會落在這個範圍內，而這個範圍包含 0。提供代理的一組反而平均多花了大約兩週才結案。
 
 相對地，一份針對同一制度、同一地區的觀察研究，估計律師讓勝率提高 19 到 24 個百分點。作者認為兩者差這麼多，正是因為觀察研究沒有排除選擇效應。他們也指出，只看打到判決的案件會有根本的問題：如果律師會影響案件會不會和解或撤回，只看判決案件就是看錯了資料，任何統計模型都無法修正（Greiner & Pattanayak, 2012, p. 2185）。
 
@@ -80,7 +80,7 @@ Atzmueller（2015）整理了子群探勘中幾個常見的做法，本研究也
 
 Webb（2007）提出兩種解決方法。第一種是依照搜尋過的規則總數直接做嚴格的校正。第二種是拆分驗證：把資料分成兩部分，用第一部分（探索資料，exploratory data）找出候選規則，再用第二部分（保留資料，holdout data）對每條候選規則做統計檢定，並校正一次檢查很多條規則造成的誤差。在他的隨機資料實驗中，兩種方法都找到 0 條規則。拆分驗證的好處是，第二部分只需要檢定第一部分留下的少數候選，校正時不會因為搜尋空間太大而變得過度嚴格。
 
-這個做法也被用在近年的子群探勘研究中。Siegl 等人（2025）在尋找分類模型表現特別好或特別差的子群時，同樣把資料分成搜尋資料和驗證資料，在驗證資料上計算每個子群的 p 值，再做多重比較校正，只保留通過的子群。
+這個做法也被用在近年的子群探勘研究中。Siegl 等人（2025）在尋找分類模型表現特別好或特別差的子群時，同樣把資料分成搜尋資料和驗證資料，在驗證資料上計算每個子群的 p 值（如果其實沒有關聯，看到這麼極端結果的機率），再做多重比較校正，只保留通過的子群。
 
 ### 2.4.3 Fisher 精確檢定與 Holm 校正
 
@@ -108,19 +108,5 @@ Hämäläinen 與 Webb（2019）的教學綜述整理了如何檢定一條規則
 
 本研究針對這三點，使用 2017 到 2025 年三種程序的全部民事第一審案件，先用子群探勘找出哪些案件比較常請律師，並用拆分驗證、統計檢定和置換檢定確認這些規律不是碰巧，再在對造律師狀態相同的條件下，比較有律師和沒有律師的案件結果。本研究的定位是大規模的描述性研究，所有結果都只代表關聯，不代表律師造成了結果的差異。
 
----
-
-## 本章參考文獻
-
-- Atzmueller, M. (2015). Subgroup discovery. *WIREs Data Mining and Knowledge Discovery, 5*(1), 35–49. https://doi.org/10.1002/widm.1144
-- Greiner, D. J., & Pattanayak, C. W. (2012). Randomized evaluation in legal assistance: What difference does representation (offer and actual use) make? *Yale Law Journal, 121*(8), 2118–2214.
-- Hämäläinen, W., & Webb, G. I. (2019). A tutorial on statistically sound pattern discovery. *Data Mining and Knowledge Discovery, 33*(2), 325–377. https://doi.org/10.1007/s10618-018-0590-x
-- Liu, J. Z., Peng, W., Wang, S., & Xu, D. (2025). *The law and economics of lawyers: Evidence from the revolving door in China's judicial system* (NBER Working Paper No. 33708). National Bureau of Economic Research.
-- Poppe, E. S. T., & Rachlinski, J. J. (2016). Do lawyers matter? The effect of legal representation in civil disputes. *Pepperdine Law Review, 43*(4), 881–942.
-- Priest, G. L., & Klein, B. (1984). The selection of disputes for litigation. *Journal of Legal Studies, 13*(1), 1–55.
-- Siegl, T., Coşkun, K., Hiller, B. C., Mirzaei, A., Lemmerich, F., & Becker, M. (2025). *SubROC: AUC-based discovery of exceptional subgroup performance for binary classifiers* (arXiv:2505.11283). arXiv.
-- Webb, G. I. (2007). Discovering significant patterns. *Machine Learning, 68*(1), 1–33. https://doi.org/10.1007/s10994-007-5006-x
-- 許士宦（2011）。民事訴訟事實審引進律師強制代理制度之立法論。《月旦法學雜誌》，193，99–121。
-- 黃國昌（2007）。律師代理對民事訴訟結果之影響：理論分析與實證研究間之激盪。《中研院法學期刊》，1，45–105。
 
 <!-- 待核對：Priest & Klein 的 24.7%、42.1% 在期刊頁 22（表 1，PDF 第 34 頁）。39.6% 在頁 38（表 7）。黃國昌 107,773 件見頁 60–61（01 筆記）。SubROC 只讀了 3.3 節，引用內容限於拆分驗證與多重比較校正。 -->
