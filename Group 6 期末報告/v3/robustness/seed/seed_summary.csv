@@ -1,0 +1,6 @@
+﻿seed,is_main,mmin,kmax,n_conditions,n_valuable,n_selected,n_robust,formal_exact_pct,formal_exact_or_similar_pct,new_matched_in_formal_pct,top50_jaccard,pass_mmin_kmax,pass_formal_80,pass_top50
+20261216,True,300,3,2524,152,123,122,100.0,100.0,100.0,1.0,True,True,True
+1,False,300,3,2508,146,119,119,89.3443,91.8033,94.1176,0.8519,True,True,True
+2,False,300,3,2521,147,122,121,88.5246,90.1639,90.9091,0.8868,True,True,True
+3,False,300,3,2518,151,124,124,88.5246,90.1639,88.7097,0.8182,True,True,True
+4,False,300,3,2529,145,119,119,88.5246,89.3443,91.5966,0.8868,True,True,True

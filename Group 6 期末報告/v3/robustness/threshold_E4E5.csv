@@ -1,0 +1,10 @@
+﻿setting,param,value,n_selected,n_robust,top50_jaccard,formal_exact_or_similar_pct,formal_eligible,formal_eligible_exact_or_similar_pct,pass_top50,pass_formal
+父條件預期 ≥ 5,e_parent_min,5,123,122,1.0,100.0,122,100.0,True,True
+父條件預期 ≥ 10,e_parent_min,10,123,122,1.0,100.0,122,100.0,True,True
+父條件預期 ≥ 20,e_parent_min,20,118,117,0.8182,95.9016,117,100.0,True,True
+每年最少 50 件,min_year_n,50,123,122,1.0,100.0,122,100.0,True,True
+每年最少 100 件,min_year_n,100,123,122,1.0,100.0,122,100.0,True,True
+每年最少 200 件,min_year_n,200,123,116,1.0,95.082,122,95.082,True,True
+容許 0 年例外,exceptions,0,123,118,1.0,96.7213,118,100.0,True,True
+容許 1 年例外,exceptions,1,123,122,1.0,100.0,122,100.0,True,True
+容許 2 年例外,exceptions,2,123,122,1.0,100.0,122,100.0,True,True
