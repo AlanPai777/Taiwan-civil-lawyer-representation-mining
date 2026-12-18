@@ -5,7 +5,7 @@
 
 輸入：../report/draft/*.md、../../data/cases_M.parquet、../../data/reconciliation.csv、v3 的 experiments、final_test、stage4A、stage4B、robustness 結果檔、
       ../../../plan_do_not_git/Related_Works/司法統計_地方法院民事第一審終結情形_按年別_09-08.odt（官方統計，只在本機）
-輸出：螢幕（PASS／FAIL 清單）
+輸出：螢幕（PASS／FAIL 清單）。最後一段另檢查引用編號和參考文獻表是否一致。
 執行：python3 96_check_report_numbers.py
 """
 import re, zipfile
@@ -219,4 +219,17 @@ rcc = read_csv(PRE / "summaries/reconciliation_case_counts.csv", header=None, na
 has("04", f"把 {n(int(rcc[rcc.k == '解析出的紀錄數'].v.iloc[0]))} 筆紀錄合併成", "4.1 原始紀錄數")
 arc = read_csv(PRE / "inventory/A1_raw_archive_list.csv"); has("04", f"共 {int((arc.kind == 'case_data').sum())} 個壓縮檔", "4.1 案件資料壓縮檔數")
 has("04", "真正互相矛盾的重複案件只有 11 件", "4.1 內容矛盾的重複（前處理 README）")
+# ---------- 引用：編號制 [1]、[2, 3]、[12, p. 2185] ----------
+body = {k: re.sub(r"<!--.*?-->", "", v, flags=re.S) for k, v in TXT.items()}
+listed = [int(x) for x in re.findall(r"^\[(\d+)\] ", body["08"], re.M)]
+cited = set()
+for k, v in body.items():
+    if k == "08": continue
+    for grp in re.findall(r"\[(\d+(?:, ?\d+)*)(?:, (?:p\. |註 )[^\]]+)?\]", v): cited |= {int(x) for x in grp.split(",")}
+ck.ok(f"參考文獻編號從 1 連續到 {len(listed)}", listed == list(range(1, len(listed) + 1)))
+ck.ok(f"正文引用的編號都在參考文獻中（{sorted(cited - set(listed)) or '無缺漏'}）", cited <= set(listed))
+ck.ok(f"參考文獻每一筆都被正文引用（{sorted(set(listed) - cited) or '無多餘'}）", set(listed) <= cited)
+old = [(k, m.group(0)) for k, v in body.items() if k != "08" for m in re.finditer(r"[（(](?:[A-Z][^（）()，,]*|[\u4e00-\u9fff]{2,4})[，,] ?(?:19|20)\d\d[ab]?[）)]|[A-Za-z\u4e00-\u9fff]（(?:19|20)\d\d[ab]?）", v)
+       if "轉引自" not in v[m.start():m.end() + 12]]
+ck.ok(f"正文沒有殘留作者年份的引用（{old[:3] or '無'}）", not old)
 ck.report()
