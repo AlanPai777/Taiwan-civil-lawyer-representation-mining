@@ -4,7 +4,7 @@
 顏色：01 藍、10 橘（同 common.QCOLOR）。參考線和標準用灰色虛線。
 
 輸入：../../data/cases_M.parquet，../experiments、../final_test、../stage4A、../stage4B、../robustness 的結果檔
-輸出：../report/figures/data_*.png（17 張）
+輸出：../report/figures/data_*.png（18 張）
 執行：python3 97_report_data_figures.py
 """
 import numpy as np, pandas as pd
@@ -225,6 +225,23 @@ for i, r in zip(y, PF.itertuples()): ax.text(r.null_mean + 1.2, i, f"{r.null_mea
 ax.axvline(act, color=C2, lw=2); ax.text(act + 1.5, 5.6, f"實際資料\n{act} 條", va="center", color=INK); ax.set_yticks(y); ax.set_yticklabels([s.replace("×", " × ").replace("  ", " ") if s != "專業" else "專業類別" for s in PF.fixed]); ax.invert_yaxis()
 ax.set_xlim(0, 145); ax.set_xlabel("打亂後平均找到的規則數"); ax.set_ylabel("固定的特徵"); ax.legend(loc="lower center", bbox_to_anchor=(.45, 1), ncol=2); ax.grid(axis="y", visible=False); save(fig, "permutation_fixed", "大部分的規則和案由、金額、程序有關")
 
+# ---------- 第五章：S3 和 S4 的分類結果 ----------
+CP = rd("stage4A/cluster_profiles.csv"); PSR = rd("stage4A/ps_summary.csv").set_index("contrast").loc["q01−q00"]
+fig, ax = plt.subplots(1, 2, figsize=(7.8, 3.3), gridspec_kw={"width_ratios": [1.35, 1]})
+CP["其他結局"] = CP["pct_移送管轄"] + CP["pct_撤回、和解、其他"]; left = np.zeros(len(CP))
+for col, lab, c in [("pct_原告勝訴", "原告勝訴", C1), ("pct_勝敗互見", "勝敗互見", C4), ("pct_原告敗訴", "原告敗訴", C2), ("pct_裁定駁回", "裁定駁回", "#9aa5b1"), ("其他結局", "其他", "#dfe3e8")]:
+    ax[0].barh(range(len(CP)), CP[col], left=left, color=c, height=.6, edgecolor="white", lw=1.2, label=lab)
+    for i, v in enumerate(CP[col]):
+        if v >= 7: ax[0].text(left[i] + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=7.5, color="black")
+    left += CP[col].to_numpy()
+ax[0].set_yticks(range(len(CP))); ax[0].set_yticklabels([f"第{a}群" for a in "一二三"]); ax[0].invert_yaxis(); ax[0].set_xlim(0, 100); ax[0].grid(axis="y", visible=False)
+ax[0].set_xlabel("雙方都沒有律師時，各種結局的比例（%）"); ax[0].set_title("S3：結局相似的放在一起"); ax[0].legend(loc="upper center", bbox_to_anchor=(.5, -.2), ncol=5, fontsize=7.5, columnspacing=1, handlelength=1)
+p5 = [PSR[f"q{k}_n_a"] / (PSR[f"q{k}_n_a"] + PSR[f"q{k}_n_c"]) * 100 for k in range(1, 6)]
+ax[1].bar(range(5), p5, color=C1, width=.62); ax[1].set_xticks(range(5)); ax[1].set_xticklabels(["第 1 組\n（最低）", "第 2 組", "第 3 組", "第 4 組", "第 5 組\n（最高）"], fontsize=7.5)
+for i, v in enumerate(p5): ax[1].text(i, v + .8, f"{v:.1f}%", ha="center", fontsize=8, color=INK)
+ax[1].set_ylim(0, 46); ax[1].set_ylabel("只有原告有律師的比例（%）"); ax[1].set_xlabel("依請律師的機率分成五組"); ax[1].set_title("S4：請律師機率相近的放在一起"); ax[1].grid(axis="x", visible=False)
+save(fig, "strata_methods", "S3 依結局分類，S4 依請律師的機率分類")
+
 # ---------- 附錄 A：明顯的門檻 ----------
 G = rd("robustness/threshold_lift_grid.csv"); fig, ax = plt.subplots(1, 2, figsize=(7.6, 2.9))
 ax[0].plot(G.lift, G.n_robust, color=C1, marker="o", lw=2, ms=6)
@@ -245,4 +262,4 @@ for a in ax: a.axvspan(xs.index(10), xs.index(100), color="#eef5fd", zorder=0); 
 chosen(ax[0], xs.index(30), "採用 30 件", y=.5); chosen(ax[1], xs.index(30), "採用 30 件", y=.3)
 ax[0].axhline(0, color=GREY, lw=1); ax[0].set_ylabel("調整後差距（百分點）"); ax[1].set_ylabel("有律師組被涵蓋的比例（%）"); ax[1].set_ylim(0, 104)
 h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(.5, -.07)); save(fig, "stratum_size", "每層 10 到 100 件之間，差距的變化不到 0.8 個百分點")
-ck.ok("17 張圖都已輸出", len(list(O.glob("data_*.png"))) == 17); ck.report()
+ck.ok("18 張圖都已輸出", len(list(O.glob("data_*.png"))) == 18); ck.report()

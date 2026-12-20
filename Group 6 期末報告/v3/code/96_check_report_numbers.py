@@ -166,7 +166,7 @@ for p, lab in [("P1", "分割共有物，只有原告有律師"), ("P4", "信用
                ("P7", "借貸，只有原告有律師，勝敗互見"), ("P8", "借貸，只有被告有律師，原告敗訴"), ("P10", "只有原告有律師，勝敗互見（2023 到 2025 年）")]:
     has("06", f"| {lab} | {int((A[A.pattern == p].一造辯論 == '是').sum())} 件 |", f"表 6.13 {lab} 一造辯論")
 mc = rd("stage4A/multiclass.csv"); mc = mc[mc.contrast == "q01−q00"].pivot_table(index="outcome", columns="group", values="pct")
-has("06", "約有兩成在判決前就被裁定駁回", "6.6.5 對照組裁定駁回約兩成（" + f"{mc.loc['裁定駁回', '對照組（加權到有律師組的組成）']:.1f}%）")
+has("06", "約有兩成被裁定駁回", "6.6.5 對照組裁定駁回約兩成（" + f"{mc.loc['裁定駁回', '對照組（加權到有律師組的組成）']:.1f}%）")
 has("06", f"只有約 {mc.loc['裁定駁回', '有律師組（合格層）']:.0f}%", "6.6.5 有律師組裁定駁回")
 
 # ---------- 附錄 B、D ----------
@@ -240,16 +240,25 @@ e4 = rd("robustness/threshold_E4E5.csv"); ck.ok("合併與逐年檢查換值都�
 fb = rd("robustness/threshold_E1_fine_bins.csv", dtype={"target": str}); fb = fb[fb.target == "10"].set_index("n_from").same_strong_pct
 has("05", f"在 250 到 299 件是 {fb[250]:.1f}%，到 300 到 399 件上升到 {fb[300]:.1f}%，第一次超過標準。400 到 499 件又略降到 {fb[400]:.1f}%，之後各級都在 80% 以上", "5.2.2 細分件數")
 ck.ok(f"5.2.2 細分 {len(fb)} 級，300 件前都不到 80%，500 件後都達 80%", len(fb) == 14 and (fb.loc[:299] < 80).all() and (fb.loc[500:] >= 80).all())
-# ---------- 5.9 門檻的其他選擇（表 5.2） ----------
+# ---------- 5.9 門檻的其他選擇（表 5.7） ----------
 tr = rd("robustness/threshold_rules.csv").set_index("setting"); fk = "formal_exact_or_similar_pct"; tl = rd("robustness/threshold_lift_grid.csv")
-has("05", f"100 到 500 件時，仍找回 {tr.loc[['n(z) 100', 'n(z) 200', 'n(z) 500'], fk].min():.1f}% 以上的主要規則，1,000 件時為 {tr.loc['n(z) 1,000', fk]:.1f}%", "表 5.2 最少件數")
-has("05", f"放寬時仍找回 {tl[tl.lift < 1.5][fk].min():.1f}% 以上", "表 5.2 明顯門檻放寬"); ck.ok("表 5.2 提高門檻時符合者全部找回", (tl[tl.lift > 1.5].formal_eligible_exact_or_similar_pct == 100).all() and (tl.lift != 1.5).sum() == 7)
+has("05", f"100 到 500 件時，仍找回 {tr.loc[['n(z) 100', 'n(z) 200', 'n(z) 500'], fk].min():.1f}% 以上的主要規則，1,000 件時為 {tr.loc['n(z) 1,000', fk]:.1f}%", "表 5.7 最少件數")
+has("05", f"放寬時仍找回 {tl[tl.lift < 1.5][fk].min():.1f}% 以上", "表 5.7 明顯門檻放寬"); ck.ok("表 5.7 提高門檻時符合者全部找回", (tl[tl.lift > 1.5].formal_eligible_exact_or_similar_pct == 100).all() and (tl.lift != 1.5).sum() == 7)
 for prm, lab in [("e_parent_min", "父條件預期件數 | 10 件 | 5、20 件"), ("min_year_n", "每年最少件數 | 100 件 | 50、200 件"), ("exceptions", "容許例外的年數 | 1 年 | 0、2 年")]:
-    has("05", f"| {lab} | 仍找回 {e4[e4.param == prm][fk].min():.1f}% 以上 |", f"表 5.2 {lab[:8]}")
-kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.2 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
-ck.ok("表 5.2 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
+    has("05", f"| {lab} | 仍找回 {e4[e4.param == prm][fk].min():.1f}% 以上 |", f"表 5.7 {lab[:8]}")
+kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.7 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
+ck.ok("表 5.7 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
 allv = list(tr.drop("主設定")[fk][["n(z) 100", "n(z) 200", "n(z) 500", "n(z) 1,000", "拿掉法院特徵"]]) + list(tl[tl.lift != 1.5][fk]) + list(e4[~e4.setting.isin(["父條件預期 ≥ 10", "每年最少 100 件", "容許 1 年例外"])][fk])
 ck.ok(f"圖 6.8：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
+# ---------- 5.7.3 五種分層方式 ----------
+tv = rd("stage4A/triangulation.csv"); tv = tv[(tv.contrast == "q01−q00") & (tv.definition == "全勝")].set_index("strategy")
+for k, nm in [("S1", "研究者選定"), ("S2", "資料挑出的特徵"), ("S3", "結局的比例"), ("S4", "模型預測的機率"), ("S5", "模型找出的條件")]: has("05", f"| {nm} | {int(tv.n_strata[k])} |", f"表 5.6 {k} 類數")
+cpf = rd("stage4A/cluster_profiles.csv").set_index("cluster"); psm = rd("stage4A/ps_summary.csv").set_index("contrast").loc["q01−q00"]; sh = lambda k: psm[f"q{k}_n_a"] / (psm[f"q{k}_n_a"] + psm[f"q{k}_n_c"]) * 100
+has("05", f"第一群的原告在 {cpf.loc[1, 'pct_原告勝訴']:.1f}% 的案件中勝訴，第三群則以勝敗互見最多，占 {cpf.loc[3, 'pct_勝敗互見']:.1f}%", "5.7.3 S3")
+has("05", f"機率最低的一組只有 {sh(1):.1f}% 的案件是原告有律師，最高的一組有 {sh(5):.1f}%", "5.7.3 S4")
+ccl = rd("stage4A/cluster_cells.csv").set_index("cell").cluster; ck.ok("5.7.3 借貸和分割共有物的例子在同一群", ccl["借貸|10萬–50萬|簡易"] == ccl["分割共有物|150萬–500萬|通常"] == 1)
+gr = rd("experiments/strata/strata_greedy.csv"); ck.ok("5.7.3 三組比較依序選出案由、程序、專業", sum(list(g.sort_values("step").added_name[1:4]) == ["案由", "程序", "專業"] for _, g in gr.groupby("contrast")) == 3)
+has("06", f"01 vs 00 的 S3 是 −{-tv.adj_diff['S3'] * 100:.1f}，和其他四種方式的 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].min() * 100:.1f} 到 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].max() * 100:.1f}", "6.4.1 S3 的差別")
 # ---------- 6.2.2 各案由 ----------
 cq = pd.crosstab(M[M.end_year <= 2022].cause_group, M[M.end_year <= 2022].quadrant, normalize="index") * 100
 has("06", f"信用卡及消費款是 {cq['00'].max():.1f}%，公司事件只有 {cq['00'].min():.1f}%", "6.2.2 案由的差別"); has("06", f"則以保險事件的 {cq['10'].max():.1f}% 最高", "6.2.2 只有被告有律師最高")
@@ -263,6 +272,11 @@ for c in sorted(TXT):
     ck.ok(f"[第 {c} 檔] {len(cap)} 張圖：檔案都在、編號連續、正文都有提到", [int(x[1]) for x in cap] == list(range(1, len(cap) + 1)) and all((ROOT / "report/figures" / x[2]).exists() for x in cap)
           and all(re.search(rf"圖 {x[0]}\.{x[1]}(?!\d)", prose) for x in cap))
 ck.ok(f"草稿中的圖片語法都有被檢查到（{nfig} 張）", nfig == sum(len(re.findall(r"^!\[", t, re.M)) for t in TXT.values()))
+for c in sorted(TXT):
+    tb = re.findall(r"^\*\*表 ([\dA-G]+)\.(\d+)：", TXT[c], re.M)
+    if not tb or c == "09": continue
+    prose = re.sub(r"^\*\*表 .*$", "", TXT[c], flags=re.M)
+    ck.ok(f"[第 {c} 檔] {len(tb)} 張表：編號連續、正文都有提到", [int(x[1]) for x in tb] == list(range(1, len(tb) + 1)) and all(re.search(rf"表 {x[0]}\.{x[1]}(?!\d)", prose) for x in tb))
 # ---------- 引用：編號制 [1]、[2, 3]、[12, p. 2185] ----------
 body = {k: re.sub(r"<!--.*?-->", "", v, flags=re.S) for k, v in TXT.items()}
 listed = [int(x) for x in re.findall(r"^\[(\d+)\] ", body["08"], re.M)]
