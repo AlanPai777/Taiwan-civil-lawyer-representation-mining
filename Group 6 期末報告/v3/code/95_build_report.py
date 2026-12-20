@@ -4,13 +4,14 @@
   - Word 樣板：由 pandoc 預設樣板修改，表格為三線表（上下粗線、標題列下細線、沒有直線），
     中文標楷體、英文與數字 Times New Roman、內文 12 級、行距 1.5 倍。
   - 公式編號：pandoc_tag.lua 把 \\tag{x} 改成公式後的「(x)」。
+  - 表格欄寬：依每一欄的文字長度自動分配（fit_tables），只改轉檔用的暫存稿，不改草稿。
   - 標題取自 00_abstract.md 的第一行。
 
 輸入：../report/draft/00_abstract.md、01–09 各章、../report/figures/*.png
 輸出：../report/report_v3.docx、../report/reference_v3.docx（樣板，組員改樣式時用）
 執行：python3 95_build_report.py
 """
-import re, shutil, subprocess, tempfile, zipfile
+import re, shutil, subprocess, tempfile, unicodedata, zipfile
 from pathlib import Path
 from common import ROOT, Checks
 
@@ -45,7 +46,40 @@ files["word/styles.xml"] = st.encode("utf-8")
 with zipfile.ZipFile(REF, "w", zipfile.ZIP_DEFLATED) as w:
     for n_, b in files.items(): w.writestr(n_, b)
 
-# ---------- 2. 合併原稿 ----------
+# ---------- 2. 表格欄寬 ----------
+LINE, PAD = 86, 3      # 一行約可放 86 個半形字（內文寬 6 吋、表內 10 級字），每欄左右留白約 3 個半形字
+
+
+def width(t):
+    """顯示寬度：中文和全形算 2，英文和數字算 1。粗體符號和數學式的指令不計。"""
+    t = re.sub(r"\\[A-Za-z]+|[$*{}_^`\\]", "", t).strip()
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in t)
+
+
+def col_widths(rows):
+    """短的欄位（通常是數字）給足寬度、不換行，剩下的寬度由長的欄位依長度的平方根分配。"""
+    nat = [max(width(r[j]) for r in rows) for j in range(len(rows[0]))]; free = LINE - PAD * len(nat); out = {}; left = set(range(len(nat)))
+    while left:
+        small = [j for j in left if nat[j] <= free / len(left)]
+        if not small: break
+        for j in small: out[j] = nat[j]; free -= nat[j]; left.remove(j)
+    tot = sum(nat[j] ** .5 for j in left)
+    for j in left: out[j] = free * nat[j] ** .5 / tot
+    return [max(3, round(out[j] + PAD)) for j in range(len(nat))]
+
+
+def fit_tables(md):
+    """pandoc 用分隔線「-」的數量比例決定欄寬，所以依內容改寫分隔線。"""
+    def fix(m):
+        L = m.group(0).rstrip("\n").split("\n"); cells = [[c.strip() for c in re.split(r"(?<!\\)\|", x.strip().strip("|"))] for x in L]
+        if len(L) < 2 or not all(re.fullmatch(r":?-+:?", c) for c in cells[1]): return m.group(0)
+        n_ = len(cells[1]); body = [(r_ + [""] * n_)[:n_] for i, r_ in enumerate(cells) if i != 1]
+        L[1] = "|" + "|".join((":" if c[0] == ":" else "") + "-" * w_ + (":" if c[-1] == ":" else "") for c, w_ in zip(cells[1], col_widths(body))) + "|"
+        return "\n".join(L) + "\n"
+    return re.sub(r"(?:^\|.*\n)+", fix, md, flags=re.M)
+
+
+# ---------- 3. 合併原稿 ----------
 parts = []
 for f in ORDER:
     t = (D / f"{f}.md").read_text(encoding="utf-8")
@@ -55,22 +89,25 @@ for f in ORDER:
         t = t.replace("## 摘要", "# 摘要 {.unnumbered}")
     parts.append(t.strip())
 md = tmp / "report.md"
-md.write_text(f"---\ntitle: \"{title}\"\nauthor: \"Group 6\"\nlang: zh-TW\n---\n\n" + "\n\n".join(parts) + "\n", encoding="utf-8")
+md.write_text(f"---\ntitle: \"{title}\"\nauthor: \"Group 6\"\nlang: zh-TW\n---\n\n" + fit_tables("\n\n".join(parts) + "\n"), encoding="utf-8")
 shutil.copy(md, OUT / "report_v3_combined.md")
 
-# ---------- 3. pandoc ----------
+# ---------- 4. pandoc ----------
 subprocess.run(["pandoc", "--quiet", str(md), "-o", str(DOCX), "--reference-doc", str(REF), "--lua-filter", str(LUA),
                 "--resource-path", str(D), "-f", "markdown+tex_math_dollars+pipe_tables"], check=True)
 print("輸出：", DOCX)
 
-# ---------- 4. 檢查 ----------
+# ---------- 5. 檢查 ----------
 x = zipfile.ZipFile(DOCX).read("word/document.xml").decode("utf-8")
 plain = "\n".join(re.sub(r"<[^>]+>", "", p_) for p_ in re.findall(r"<w:p[ >].*?</w:p>", x, re.S))
 ck = Checks()
 ck.ok("標題在文件中", title in plain)
 ck.ok("每一章都在文件中", all(h in plain for h in ["第一章 緒論", "第二章 相關文獻探討", "第三章 問題定義", "第四章 資料", "第五章 研究方法", "第六章 實驗結果與討論", "第七章 結論", "參考文獻", "附錄"]))
 ck.ok("公式編號 (3.1)–(3.5)、(5.1)–(5.6) 都保留", all(f"({c})" in plain for c in ["3.1", "3.2", "3.3", "3.4", "3.5", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6"]))
-ck.ok("兩張圖都嵌入", sum(n_.startswith("word/media/") for n_ in zipfile.ZipFile(DOCX).namelist()) >= 2)
+NF = sum(len(re.findall(r"^!\[", p_, re.M)) for p_ in parts)
+ck.ok(f"{NF} 張圖都嵌入", sum(n_.startswith("word/media/") for n_ in zipfile.ZipFile(DOCX).namelist()) == NF)
+NT = sum(len(re.findall(r"^\|[ :|-]+\|$", p_, re.M)) for p_ in parts)
+ck.ok(f"{NT} 張表格都轉成 Word 表格", x.count("<w:tbl>") == NT)
 ck.ok("沒有分號", ";" not in plain.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">") and "；" not in plain)
 ck.ok("沒有殘留的【待補】", "【待" not in plain)
 ck.report()

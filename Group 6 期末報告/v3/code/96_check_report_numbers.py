@@ -226,6 +226,43 @@ has("06", f"比例都只有全部案件的 {small.lift.min() * 100:.1f}% 到 {sm
 cond = pd.read_parquet(ROOT / "experiments/conditions/B_find.parquet", columns=["k", "n_z"])
 ck.ok(f"「上萬種組合」：項數 ≤ 3 的條件有 {(cond.k <= 3).sum():,} 種", (cond.k <= 3).sum() >= 10000 and all("上萬種" in TXT[c] for c in ["00", "01", "02", "03"]))
 ck.ok(f"第五章「數千種」：實際檢查的條件（項數 ≤ 3、件數 ≥ 300）有 {((cond.k <= 3) & (cond.n_z >= 300)).sum():,} 種", 1000 <= ((cond.k <= 3) & (cond.n_z >= 300)).sum() < 10000 and "從數千種案件特徵的組合中" in TXT["05"])
+# ---------- 第五章：門檻的理由 ----------
+st = rd("experiments/E0_E1/E1_stability.csv", dtype={"target": str}); st = st[(st.plan == "B") & (st.target == "10")].set_index("n_bin")
+has("05", f"只有 {st.same_strong_pct['100–299']:.1f}% 的條件仍然同方向而且明顯，方向相反的也有 {st.reversed_pct['100–299']:.1f}%", "5.2.2 100 到 299 件")
+has("05", f"10 的兩個比例變成 {st.same_strong_pct['300–999']:.1f}% 和 {st.reversed_pct['300–999']:.1f}%", "5.2.2 300 到 999 件")
+ln = rd("experiments/E0_E1/E1_length.csv", dtype={"target": str}); ln = ln[ln.plan == "B"].set_index(["k", "target"]).pct
+has("05", f"三項條件中還有 {ln[3, '01']:.1f}%（01）和 {ln[3, '10']:.1f}%（10）提供新資訊，四項條件只剩 {ln[4, '01']:.1f}% 和 {ln[4, '10']:.1f}%", "5.2.3 三項與四項")
+e1 = rd("robustness/threshold_E1_criteria.csv"); ck.ok("5.2.2 70% 與 80% 都選 300 件，90% 選 1,000 件", set(e1[e1.same_pct <= 80].mmin) == {300} and set(e1[e1.same_pct == 90].mmin) == {1000})
+km = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("5.2.3 1.5 到 4 個百分點都是 3 項，1 個百分點是 4 項", set(km.loc[1.5:4]) == {3} and km[1.0] == 4)
+ms = rd("robustness/threshold_4A_minscan.csv"); ms = ms[(ms.definition == "全勝") & ms.min_per_stratum.between(10, 100)]
+ck.ok(f"每層 10 到 100 件，差距變化不到 0.8 個百分點（最大 {ms.diff_vs_30_pp.abs().max():.2f}）", len(ms) > 0 and ms.diff_vs_30_pp.abs().max() < .8 and "變化都不到 0.8 個百分點" in TXT["05"] and "差距變化不到 0.8 個百分點" in TXT["05"])
+e4 = rd("robustness/threshold_E4E5.csv"); ck.ok("合併與逐年檢查換值都達到標準", e4.pass_top50.all() and e4.pass_formal.all())
+fb = rd("robustness/threshold_E1_fine_bins.csv", dtype={"target": str}); fb = fb[fb.target == "10"].set_index("n_from").same_strong_pct
+has("05", f"在 250 到 299 件是 {fb[250]:.1f}%，到 300 到 399 件上升到 {fb[300]:.1f}%，第一次超過標準。400 到 499 件又略降到 {fb[400]:.1f}%，之後各級都在 80% 以上", "5.2.2 細分件數")
+ck.ok(f"5.2.2 細分 {len(fb)} 級，300 件前都不到 80%，500 件後都達 80%", len(fb) == 14 and (fb.loc[:299] < 80).all() and (fb.loc[500:] >= 80).all())
+# ---------- 5.9 門檻的其他選擇（表 5.2） ----------
+tr = rd("robustness/threshold_rules.csv").set_index("setting"); fk = "formal_exact_or_similar_pct"; tl = rd("robustness/threshold_lift_grid.csv")
+has("05", f"100 到 500 件時，仍找回 {tr.loc[['n(z) 100', 'n(z) 200', 'n(z) 500'], fk].min():.1f}% 以上的主要規則，1,000 件時為 {tr.loc['n(z) 1,000', fk]:.1f}%", "表 5.2 最少件數")
+has("05", f"放寬時仍找回 {tl[tl.lift < 1.5][fk].min():.1f}% 以上", "表 5.2 明顯門檻放寬"); ck.ok("表 5.2 提高門檻時符合者全部找回", (tl[tl.lift > 1.5].formal_eligible_exact_or_similar_pct == 100).all() and (tl.lift != 1.5).sum() == 7)
+for prm, lab in [("e_parent_min", "父條件預期件數 | 10 件 | 5、20 件"), ("min_year_n", "每年最少件數 | 100 件 | 50、200 件"), ("exceptions", "容許例外的年數 | 1 年 | 0、2 年")]:
+    has("05", f"| {lab} | 仍找回 {e4[e4.param == prm][fk].min():.1f}% 以上 |", f"表 5.2 {lab[:8]}")
+kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.2 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
+ck.ok("表 5.2 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
+allv = list(tr.drop("主設定")[fk][["n(z) 100", "n(z) 200", "n(z) 500", "n(z) 1,000", "拿掉法院特徵"]]) + list(tl[tl.lift != 1.5][fk]) + list(e4[~e4.setting.isin(["父條件預期 ≥ 10", "每年最少 100 件", "容許 1 年例外"])][fk])
+ck.ok(f"圖 6.8：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
+# ---------- 6.2.2 各案由 ----------
+cq = pd.crosstab(M[M.end_year <= 2022].cause_group, M[M.end_year <= 2022].quadrant, normalize="index") * 100
+has("06", f"信用卡及消費款是 {cq['00'].max():.1f}%，公司事件只有 {cq['00'].min():.1f}%", "6.2.2 案由的差別"); has("06", f"則以保險事件的 {cq['10'].max():.1f}% 最高", "6.2.2 只有被告有律師最高")
+ck.ok("6.2.2 案由名稱與三成的說法", (cq["00"].idxmax(), cq["00"].idxmin(), cq["10"].idxmax()) == ("信用卡及消費款", "公司事件", "保險事件") and set(cq.index[cq["01"] > 30]) == {"分割共有物", "抵押權", "委任"})
+# ---------- 圖：檔案存在、編號連續、正文有提到 ----------
+nfig = 0
+for c in sorted(TXT):
+    cap = re.findall(r"^!\[圖 ([\dA-G]+)\.(\d+)：[^\]]*\]\(\.\./figures/([^)]+)\)", TXT[c], re.M); nfig += len(cap)
+    if not cap: continue
+    prose = re.sub(r"^!\[.*$", "", TXT[c], flags=re.M)
+    ck.ok(f"[第 {c} 檔] {len(cap)} 張圖：檔案都在、編號連續、正文都有提到", [int(x[1]) for x in cap] == list(range(1, len(cap) + 1)) and all((ROOT / "report/figures" / x[2]).exists() for x in cap)
+          and all(re.search(rf"圖 {x[0]}\.{x[1]}(?!\d)", prose) for x in cap))
+ck.ok(f"草稿中的圖片語法都有被檢查到（{nfig} 張）", nfig == sum(len(re.findall(r"^!\[", t, re.M)) for t in TXT.values()))
 # ---------- 引用：編號制 [1]、[2, 3]、[12, p. 2185] ----------
 body = {k: re.sub(r"<!--.*?-->", "", v, flags=re.S) for k, v in TXT.items()}
 listed = [int(x) for x in re.findall(r"^\[(\d+)\] ", body["08"], re.M)]

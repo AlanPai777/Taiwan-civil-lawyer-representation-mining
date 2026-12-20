@@ -1,9 +1,9 @@
-"""完整報告用的示意圖：圖 4.1 資料切分、圖 5.1 研究方法總覽。數字讀自 ../data/segments_summary.csv 與結果檔。
+"""完整報告用的示意圖：圖 4.2 資料切分、圖 5.1 研究方法總覽。數字讀自 ../data/segments_summary.csv 與結果檔。
 
 顏色：找規律段藍（C1）、挑規律段橘（C2）、最終測試段綠（C3），兩張圖一致。
 
 輸入：../data/segments_summary.csv、../experiments/plan_B/E5_rule_eval.csv
-輸出：../report/figures/fig4_1_split.png、fig5_1_pipeline.png
+輸出：../report/figures/fig4_2_split.png、fig5_1_pipeline.png
 執行：python3 94_report_figures.py
 """
 import pandas as pd
@@ -16,7 +16,7 @@ S = read_csv(ROOT / "data/segments_summary.csv"); S = S[S.plan == "B"].set_index
 YRS = [str(y) for y in range(2017, 2026)]
 n = lambda v: f"{int(v):,}"
 
-# ---------- 圖 4.1 資料切分 ----------
+# ---------- 圖 4.2 資料切分 ----------
 fig, ax = plt.subplots(figsize=(7.6, 3.0))
 for i, y in enumerate(YRS):
     f, s, t = S.loc["find", y], S.loc["select", y], S.loc["test", y]
@@ -38,7 +38,7 @@ for c, lab in [(C1, f"找規律段（{n(S.loc['find', 'n'])} 件）：找出候�
                (C3, f"最終測試段（{n(S.loc['test', 'n'])} 件）：規則名單確定後才使用")]:
     ax.bar(0, 0, color=c, label=lab)
 ax.legend(fontsize=7.5, frameon=False, loc="upper center", bbox_to_anchor=(.5, -.12), ncol=1)
-fig.tight_layout(); fig.savefig(O / "fig4_1_split.png", dpi=220, bbox_inches="tight"); plt.close()
+fig.tight_layout(); fig.savefig(O / "fig4_2_split.png", dpi=220, bbox_inches="tight"); plt.close()
 
 # ---------- 圖 5.1 研究方法總覽 ----------
 R = read_csv(ROOT / "experiments/plan_B/E5_rule_eval.csv", dtype={"target": str}); NR = int(R.robust.sum())
@@ -77,4 +77,4 @@ for c, lab, x in [(C1, "找規律段", 6), (C2, "挑規律段", 26), ("#7a5cc4",
     ax.add_patch(FancyBboxPatch((x, 91.2), 2.2, 2.2, boxstyle="square,pad=0", fc=c, alpha=.5, ec=c))
     ax.text(x + 3.2, 92.3, lab, va="center", fontsize=7.5)
 fig.tight_layout(); fig.savefig(O / "fig5_1_pipeline.png", dpi=220, bbox_inches="tight"); plt.close()
-print("輸出：", O / "fig4_1_split.png", O / "fig5_1_pipeline.png")
+print("輸出：", O / "fig4_2_split.png", O / "fig5_1_pipeline.png")
