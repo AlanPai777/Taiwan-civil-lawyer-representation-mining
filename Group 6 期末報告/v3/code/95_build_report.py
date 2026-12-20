@@ -47,7 +47,7 @@ with zipfile.ZipFile(REF, "w", zipfile.ZIP_DEFLATED) as w:
     for n_, b in files.items(): w.writestr(n_, b)
 
 # ---------- 2. 表格欄寬 ----------
-LINE, PAD = 86, 3      # 一行約可放 86 個半形字（內文寬 6 吋、表內 10 級字），每欄左右留白約 3 個半形字
+LINE, PAD = 86, 2.4      # 一行約可放 86 個半形字（內文寬 6 吋、表內 10 級字），每欄左右留白約 2.4 個半形字
 
 
 def width(t):
@@ -57,15 +57,19 @@ def width(t):
 
 
 def col_widths(rows):
-    """短的欄位（通常是數字）給足寬度、不換行，剩下的寬度由長的欄位依長度的平方根分配。"""
-    nat = [max(width(r[j]) for r in rows) for j in range(len(rows[0]))]; free = LINE - PAD * len(nat); out = {}; left = set(range(len(nat)))
+    """短的欄位（通常是數字）給足寬度、不換行，剩下的寬度由長的欄位依長度的平方根分配。
+    整張表放不下時，較長的標題可以折成兩行，把寬度讓給內容。"""
+    nat = [max(width(r[j]) for r in rows) for j in range(len(rows[0]))]
+    if sum(nat) + PAD * len(nat) > LINE:
+        nat = [max([width(r[j]) for r in rows[1:]] + [min(width(rows[0][j]), max(6, width(rows[0][j]) / 2 + 1))]) for j in range(len(nat))]
+    free = LINE - PAD * len(nat); out = {}; left = set(range(len(nat)))
     while left:
         small = [j for j in left if nat[j] <= free / len(left)]
         if not small: break
         for j in small: out[j] = nat[j]; free -= nat[j]; left.remove(j)
     tot = sum(nat[j] ** .5 for j in left)
     for j in left: out[j] = free * nat[j] ** .5 / tot
-    return [max(3, round(out[j] + PAD)) for j in range(len(nat))]
+    return [max(3, round((out[j] + PAD) * 5)) for j in range(len(nat))]   # 乘 5 只是讓比例更精確
 
 
 def fit_tables(md):
@@ -95,6 +99,22 @@ shutil.copy(md, OUT / "report_v3_combined.md")
 # ---------- 4. pandoc ----------
 subprocess.run(["pandoc", "--quiet", str(md), "-o", str(DOCX), "--reference-doc", str(REF), "--lua-filter", str(LUA),
                 "--resource-path", str(D), "-f", "markdown+tex_math_dollars+pipe_tables"], check=True)
+
+# 表格不拆開：同一列不跨頁，表名和表格留在同一頁
+zin = zipfile.ZipFile(DOCX); parts_ = {i.filename: zin.read(i.filename) for i in zin.infolist()}; zin.close()
+doc = parts_["word/document.xml"].decode("utf-8")
+doc = re.sub(r"<w:tr>(\s*)<w:trPr>", r"<w:tr>\1<w:trPr><w:cantSplit />", doc); doc = re.sub(r"<w:tr>(?!\s*<w:trPr>)", "<w:tr><w:trPr><w:cantSplit /></w:trPr>", doc)
+
+
+def keep(m):
+    t = re.sub(r"<[^>]+>", "", m.group(0)).strip()
+    if not re.match(r"表 [\dA-G]+\.\d+：", t): return m.group(0)
+    return re.sub(r"(<w:pStyle [^>]*/>)", r"\1<w:keepNext />", m.group(0), count=1)
+
+
+doc = re.sub(r"<w:p>.*?</w:p>", keep, doc, flags=re.S); parts_["word/document.xml"] = doc.encode("utf-8")
+with zipfile.ZipFile(DOCX, "w", zipfile.ZIP_DEFLATED) as w:
+    for n_, b in parts_.items(): w.writestr(n_, b)
 print("輸出：", DOCX)
 
 # ---------- 5. 檢查 ----------
@@ -108,6 +128,7 @@ NF = sum(len(re.findall(r"^!\[", p_, re.M)) for p_ in parts)
 ck.ok(f"{NF} 張圖都嵌入", sum(n_.startswith("word/media/") for n_ in zipfile.ZipFile(DOCX).namelist()) == NF)
 NT = sum(len(re.findall(r"^\|[ :|-]+\|$", p_, re.M)) for p_ in parts)
 ck.ok(f"{NT} 張表格都轉成 Word 表格", x.count("<w:tbl>") == NT)
+ck.ok("每張表的表名都和表格留在同一頁", x.count("<w:keepNext />") == len(re.findall(r"^\*\*表 [\dA-G]+\.\d+：", "\n".join(parts), re.M)))
 ck.ok("沒有分號", ";" not in plain.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">") and "；" not in plain)
 ck.ok("沒有殘留的【待補】", "【待" not in plain)
 ck.report()
