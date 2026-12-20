@@ -3,8 +3,8 @@
 圖上方有一句話結論，採用的值用黑底白字標出。圖號和圖說寫在草稿的圖片語法裡，編號改變時不用重畫。
 顏色：01 藍、10 橘（同 common.QCOLOR）。參考線和標準用灰色虛線。
 
-輸入：../../data/cases_M.parquet，../experiments、../final_test、../stage4A、../stage4B、../robustness 的結果檔
-輸出：../report/figures/data_*.png（18 張）
+輸入：../../data/cases_M.parquet，../experiments、../final_test、../stage4A、../stage4B、../robustness、../post_test 的結果檔
+輸出：../report/figures/data_*.png（20 張）
 執行：python3 97_report_data_figures.py
 """
 import numpy as np, pandas as pd
@@ -165,6 +165,13 @@ for w in "xy": ratio_axis(ax, w, [.05, .1, .2, .5, 1, 2, 5])
 ax.set_xlim(lim); ax.set_ylim(lim); ax.set_xlabel("2017 到 2022 年的相對父條件倍數（找規律段，對數刻度）"); ax.set_ylabel("2023 到 2025 年的相對父條件倍數（對數刻度）"); ax.legend(loc="upper left", fontsize=7.5); save(fig, "final_test", f"{len(T)} 條規則中，{int(T.same_direction.sum())} 條在新年份方向相同")
 ck.ok("最終測試：120 條中 117 條同方向", len(T) == 120 and T.same_direction.sum() == 117)
 
+# ---------- 第六章：打亂新資料 ----------
+NU = rd("post_test/rules_test_null.csv").same_direction_pct; ac = T.same_direction.mean() * 100; fig, ax = plt.subplots(figsize=(6.6, 2.8))
+ax.hist(NU, bins=np.arange(25 - 1.25, 100 + 2.5, 2.5), color="#9aa5b1", edgecolor="white", lw=.6); top = ax.get_ylim()[1] * 1.12; ax.set_ylim(0, top)
+ax.text(NU.mean(), top * .97, f"打亂 {len(NU):,} 次，平均 {NU.mean():.1f}%，最高 {NU.max():.1f}%", ha="center", va="top", fontsize=8.5, color=INK); ax.axvline(ac, color=C2, lw=2); ax.text(ac - 1, top * .55, f"實際資料\n{ac:.1f}%", ha="right", va="center", color=INK)
+ax.set_xlim(25, 101); ax.set_xlabel("在 2023 到 2025 年同方向的規則比例（%）"); ax.set_ylabel(f"次數（共 {len(NU):,} 次）"); ax.grid(axis="x", visible=False); save(fig, "test_null", "規則在新年份同方向的比例，遠高於碰巧的結果")
+ck.ok("打亂的最大值小於實際值", NU.max() < ac)
+
 # ---------- 第六章：四組比較 × 分層方式 ----------
 T4 = rd("final_test/test_4A.csv"); T4 = T4[(T4.definition == "全勝") & (T4.strategy == "S1")].set_index("contrast"); SS = [f"S{i}" for i in range(6)]
 SN = ["S0 不分層", "S1 主要分層", "S2 換特徵", "S3 結局分群", "S4 傾向分數", "S5 決策樹"]
@@ -178,6 +185,20 @@ for a, c in zip(ax, CON):
     r = T4.loc[c]; a.errorbar(r.adj_diff * 100, 6.4, xerr=[[(r.adj_diff - r.ci_lo) * 100], [(r.ci_hi - r.adj_diff) * 100]], fmt="D", ms=6, color=C3, capsize=2, lw=1.2); a.text(r.adj_diff * 100, 6.12, sign(r.adj_diff * 100), ha="center", fontsize=7.5, color=INK, bbox=dict(fc="white", ec="none", pad=.4))
     a.axhline(5.65, color="#c9ced6", lw=.8); a.set_title(CON[c].replace("\n", ""), fontsize=8.5); a.grid(axis="y", visible=False)
 ax[0].set_yticks(list(range(6)) + [6.4], SN + ["S1（2023 到 2025 年）"], fontsize=8); ax[2].tick_params(axis="y", labelsize=8); ax[0].set_ylim(6.9, -.8); ax[0].set_xlim(-36, 48); fig.supxlabel("有律師和沒有律師的差距（百分點）", fontsize=8.5); save(fig, "outcome_gap", "被告端的差距大而且穩定，原告端的差距小而且不穩定")
+
+# ---------- 第六章：逐年差距 ----------
+YG = rd("post_test/yearly_4A.csv"); YG = YG[YG.definition == "全勝"]; SPAN = 13
+fig, ax = plt.subplots(2, 2, figsize=(7.2, 5.4), sharex=True)
+for a, c in zip(ax.ravel(), CON):
+    g = YG[YG.contrast == c].sort_values("year"); v = g.adj_diff.to_numpy() * 100; yr = g.year.to_numpy(); old = yr <= 2022; lo, hi = v[old].min(), v[old].max()
+    a.axhspan(lo, hi, color="#e3e6ea", zorder=0); a.plot(yr, v, color="#9aa5b1", lw=1.5, zorder=2)
+    a.errorbar(yr, v, yerr=[v - g.ci_lo * 100, g.ci_hi * 100 - v], fmt="none", color="#9aa5b1", lw=1, capsize=2, zorder=2)
+    a.scatter(yr[old], v[old], color=C1, s=34, zorder=3, label="2017 到 2022 年"); a.scatter(yr[~old], v[~old], color=C3, marker="D", s=38, zorder=3, label="2023 到 2025 年")
+    for x, y, e in zip(yr, v, g.ci_hi * 100): a.text(x, e + .35, sign(y), ha="center", va="bottom", fontsize=7.5, color=INK)
+    mid = (v.min() + v.max()) / 2; a.set_ylim(mid - SPAN / 2, mid + SPAN / 2 + .8); a.set_title(CON[c].replace("\n", ""), fontsize=8.5); a.axvline(2022.5, color=GREY, ls="--", lw=.8); a.grid(axis="x", visible=False); a.set_xticks(yr)
+    if a.get_ylim()[0] < 0 < a.get_ylim()[1]: a.axhline(0, color=GREY, lw=1)
+for a in ax[:, 0]: a.set_ylabel("差距（百分點）")
+h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=2, bbox_to_anchor=(.5, -.04)); save(fig, "yearly_gap", "被告端的差距沒有縮小，原告端的 01 vs 00 逐年擴大")
 
 # ---------- 第六章：難案假設 ----------
 H = rd("stage4A/hard_case.csv"); H = H[H.cut.str.startswith("80/20")].assign(p=0); H2 = rd("final_test/test_hard_case.csv").assign(p=1); HH = pd.concat([H, H2])
@@ -262,4 +283,4 @@ for a in ax: a.axvspan(xs.index(10), xs.index(100), color="#eef5fd", zorder=0); 
 chosen(ax[0], xs.index(30), "採用 30 件", y=.5); chosen(ax[1], xs.index(30), "採用 30 件", y=.3)
 ax[0].axhline(0, color=GREY, lw=1); ax[0].set_ylabel("調整後差距（百分點）"); ax[1].set_ylabel("有律師組被涵蓋的比例（%）"); ax[1].set_ylim(0, 104)
 h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(.5, -.07)); save(fig, "stratum_size", "每層 10 到 100 件之間，差距的變化不到 0.8 個百分點")
-ck.ok("18 張圖都已輸出", len(list(O.glob("data_*.png"))) == 18); ck.report()
+ck.ok("20 張圖都已輸出", len(list(O.glob("data_*.png"))) == 20); ck.report()

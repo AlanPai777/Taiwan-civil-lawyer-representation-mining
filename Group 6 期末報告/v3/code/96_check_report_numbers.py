@@ -249,7 +249,7 @@ for prm, lab in [("e_parent_min", "父條件預期件數 | 10 件 | 5、20 件")
 kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.7 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
 ck.ok("表 5.7 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
 allv = list(tr.drop("主設定")[fk][["n(z) 100", "n(z) 200", "n(z) 500", "n(z) 1,000", "拿掉法院特徵"]]) + list(tl[tl.lift != 1.5][fk]) + list(e4[~e4.setting.isin(["父條件預期 ≥ 10", "每年最少 100 件", "容許 1 年例外"])][fk])
-ck.ok(f"圖 6.8：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
+ck.ok(f"圖 6.10：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
 # ---------- 5.7.3 五種分層方式 ----------
 tv = rd("stage4A/triangulation.csv"); tv = tv[(tv.contrast == "q01−q00") & (tv.definition == "全勝")].set_index("strategy")
 for k, nm in [("S1", "研究者選定"), ("S2", "資料挑出的特徵"), ("S3", "結局的比例"), ("S4", "模型預測的機率"), ("S5", "模型找出的條件")]: has("05", f"| {nm} | {int(tv.n_strata[k])} |", f"表 5.6 {k} 類數")
@@ -263,6 +263,14 @@ has("06", f"01 vs 00 的 S3 是 −{-tv.adj_diff['S3'] * 100:.1f}，和其他四
 cq = pd.crosstab(M[M.end_year <= 2022].cause_group, M[M.end_year <= 2022].quadrant, normalize="index") * 100
 has("06", f"信用卡及消費款是 {cq['00'].max():.1f}%，公司事件只有 {cq['00'].min():.1f}%", "6.2.2 案由的差別"); has("06", f"則以保險事件的 {cq['10'].max():.1f}% 最高", "6.2.2 只有被告有律師最高")
 ck.ok("6.2.2 案由名稱與三成的說法", (cq["00"].idxmax(), cq["00"].idxmin(), cq["10"].idxmax()) == ("信用卡及消費款", "公司事件", "保險事件") and set(cq.index[cq["01"] > 30]) == {"分割共有物", "抵押權", "委任"})
+# ---------- 最終測試的打亂與檢定、5%、配置類型的換值 ----------
+nu = rd("post_test/rules_test_null.csv").same_direction_pct; fi = rd("post_test/rules_test_fisher.csv"); bad = fi[~fi.holm_pass]
+has("06", f"打亂 {len(nu):,} 次。打亂之後，平均有 {nu.mean():.1f}% 的規則碰巧同方向，和丟硬幣差不多。最高的一次也只有 {nu.max():.1f}%", "6.3 打亂"); has("06", f"{len(fi)} 條中有 {int(fi.holm_pass.sum())} 條通過。沒有通過的 {len(bad)} 條中，{int((~bad.same_direction).sum())} 條就是方向相反的規則，另外 {int(bad.same_direction.sum())} 條方向相同", "6.3 檢定")
+my = fi[(fi.condition == "案由=抵押權") & (fi.target == 10)].iloc[0]; has("06", f"「案由＝抵押權 ⇒ 10」從 {my.frozen_lift_vs_parent:.2f} 倍降到 {my.test_lift_vs_parent:.2f} 倍", "6.3 抵押權"); ck.ok("6.3 抵押權沒有通過檢定，反向的 3 條都沒有通過", not my.holm_pass and not fi[~fi.same_direction].holm_pass.any())
+k3, k4 = max(ln[3, "01"], ln[3, "10"]), max(ln[4, "01"], ln[4, "10"]); has("05", f"三項條件的比例是 {k3:.1f}%，四項是 {k4:.1f}%", "5.2.3 5% 換值"); ck.ok("5.2.3 標準 3% 到 17% 都選 3 項，2% 選 4 項", k4 < 3 and k3 >= 17 and k4 >= 2 and ln[5].max() < 2)
+ty = rd("robustness/threshold_typology_cells.csv").set_index("min_cell_n"); ck.ok("6.5 第一群占 63% 到 65%、99% 以上案件同群、50 與 1,000 件選出三群", ty.cluster1_share_pct.between(63, 65).all() and ty.same_cluster_cases_pct.min() > 99 and set(ty.index[ty.K_by_rule == 3]) == {50, 1000} and set(ty.K_by_rule) == {2, 3})
+wd = rd("stage4B/typology_metrics.csv").set_index("metric").value["ARI（K-means vs Ward）"]; has("06", f"和原本結果的一致程度是 {wd:.3f}", "6.5 Ward")
+ck.ok("第六章 6.3 不再使用 80% 判準", "80% 標準" not in TXT["06"] and "比例要 ≥ 80%" not in TXT["05"])
 # ---------- 圖：檔案存在、編號連續、正文有提到 ----------
 nfig = 0
 for c in sorted(TXT):

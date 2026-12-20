@@ -117,15 +117,21 @@ z = TC.loc["借貸|10萬以下|小額"]; has("06", f"{z.n:,} 件中有 {z.p00 * 
 ck.ok("[06] 重疊 0.7 等於至少 42 條相同", 42 / (100 - 42) >= .7 > 41 / (100 - 41)); has("06", f"「案由＝票據 ⇒ 01」的 {R.lift_vs_parent[('案由=票據', '01')]:.2f} 倍", "6.6.2 票據")
 ap = (D / "09_appendix.md").read_text(encoding="utf-8").split("\n"); core = lambda c_, q: [l for l in ap if f"| {c_} | {q} |" in l][0].rstrip(" |").endswith("✓")
 ck.ok("[06] 核心規則的例子", core("案由＝分割共有物", "01") and core("專業＝醫療", "10") and core("專業＝保險 ∧ 法院＝臺北地方法院", "10") and not core("案由＝租賃 ∧ 法院類型＝地方法院", "01"))
-# ---------- 5.7.5、6.4.1：10 與 5 個百分點的事後檢查（逐年只用 2017–2022） ----------
-JY = outcome_flags(Jz.copy()); JY["cell"] = JY[KY].astype(str).agg("|".join, axis=1); gap = lambda d, a_, c_, y_: strat_est(d, a_, c_, y_, "cell")["adj_diff"] * 100
-ALL = {nm_: gap(JY, a_, c_, y_) for nm_, _, a_, c_, y_, _ in CONTRASTS}; YR = {nm_: [gap(d, a_, c_, y_) for _, d in JY.groupby("end_year")] for nm_, _, a_, c_, y_, _ in CONTRASTS}
-dev = max(abs(v - ALL[k]) for k in YR for v in YR[k]); has("05", f"各年的差距和六年合計相比，最多只差 {dev:.1f} 個百分點", "5.7.5 逐年起伏"); ck.ok("[附錄 A] 逐年起伏的數字相同", f"各年的差距和六年合計最多差 {dev:.1f} 個百分點" in "\n".join(ap))
-v4 = read_csv(ROOT / "stage4A/triangulation.csv"); v4 = v4[(v4.strategy == "S1") & (v4.definition == "全勝")].set_index("contrast").adj_diff * 100; ck.ok("六年合計＝S1 主要結果", all(abs(ALL[k] - v4[k]) < .01 for k in ALL))
-TF = read_csv(ROOT / "final_test/test_4A.csv"); TF = TF[(TF.strategy == "S1") & (TF.definition == "全勝")].set_index("contrast").adj_diff * 100; p_ = "q01−q00"
-has("06", f"每一年的差距都在 {sg(min(YR[p_]))} 到 {sg(max(YR[p_]))} 之間，新資料的 {sg(TF[p_])} 超出了過去每一年的範圍", "6.4.1 逐年範圍"); ck.ok("[06] 新資料的差距低於過去每一年", TF[p_] < min(YR[p_]))
-ck.ok("[06] 被告端門檻 5、10、15、20 都通過", all(TF[k] >= h_ and v4[k] > 0 for k in ["q10−q00", "q11−q01"] for h_ in [5, 10, 15, 20]) and "門檻改成 5、15 或 20 個百分點都仍然通過" in T["06"])
-ck.ok("[06] 原告端 01 vs 00 門檻 3、5、8 都不通過", all(abs(TF[p_]) > h_ for h_ in [3, 5, 8]) and "門檻改成 3 或 8 個百分點都仍然不通過" in T["06"])
+# ---------- 6.4.1：逐年差距（2017–2022 的範圍與新年份），由案件資料重算，並和 post_test 的結果檔比對 ----------
+JY = outcome_flags(M[M.in_Mj.astype(bool)].copy()); JY["cell"] = JY[KY].astype(str).agg("|".join, axis=1)
+YR = {nm_: {y: strat_est(d, a_, c_, y_, "cell")["adj_diff"] * 100 for y, d in JY.groupby("end_year")} for nm_, _, a_, c_, y_, _ in CONTRASTS}
+yg = read_csv(ROOT / "post_test/yearly_4A.csv"); yg = yg[yg.definition == "全勝"]; ck.ok("[06] 重算的逐年差距＝post_test/yearly_4A.csv", len(yg) == 36 and all(abs(YR[r.contrast][r.year] - r.adj_diff * 100) < .01 for r in yg.itertuples()))
+rg = {k: (min(v[y] for y in range(2017, 2023)), max(v[y] for y in range(2017, 2023))) for k, v in YR.items()}; nw = {k: [v[y] for y in (2023, 2024, 2025)] for k, v in YR.items()}
+for k, pre in [("q11−q01", "過去六年在"), ("q10−q00", "過去在"), ("q01−q00", "過去在")]: has("06", f"{pre} {sg(rg[k][0])} 到 {sg(rg[k][1])} 之間，新的三年是 {sg(nw[k][0])}、{sg(nw[k][1])} 和 {sg(nw[k][2])}", f"6.4.1 逐年 {k}")
+ck.ok("[06] 11 vs 01、11 vs 10 的新年份都在範圍內", all(round(rg[k][0], 1) <= round(v, 1) <= round(rg[k][1], 1) for k in ["q11−q01", "q11−q10"] for v in nw[k]))
+ck.ok("[06] 10 vs 00 後兩年大於過去每一年，第一年在範圍內", all(v > rg["q10−q00"][1] for v in nw["q10−q00"][1:]) and nw["q10−q00"][0] <= rg["q10−q00"][1])
+Y1 = {nm_: [strat_est(d, a_, c_, y_, "cell", 1)["adj_diff"] * 100 for _, d in JY.groupby("end_year")] for nm_, _, a_, c_, y_, _ in CONTRASTS}; z_ = Y1["q01−q00"][6:]
+has("06", f"01 vs 00 在新的三年是 {sg(z_[0])}、{sg(z_[1])} 和 {sg(z_[2])}，一樣逐年擴大", "6.4.1 不限制件數"); ck.ok("[06] 不限制件數時，被告端的新年份都不小於過去的最小值，01 vs 00 每年超出範圍", all(min(Y1[k][6:]) >= min(Y1[k][:6]) for k in ["q10−q00", "q11−q01"]) and max(z_) < min(Y1["q01−q00"][:6]))
+ck.ok("[06] 01 vs 00 每年超出範圍而且逐年擴大", rg["q01−q00"][0] > nw["q01−q00"][0] > nw["q01−q00"][1] > nw["q01−q00"][2])
+TF = read_csv(ROOT / "final_test/test_4A.csv"); TF = TF[(TF.strategy == "S1") & (TF.definition == "全勝")].set_index("contrast"); ck.ok("[06] 01 vs 00 合計擴大一倍以上、10 vs 00 合計小於過去每一年", TF.adj_diff["q01−q00"] / TF.frozen_adj_diff["q01−q00"] > 2 and TF.frozen_adj_diff["q10−q00"] * 100 < rg["q10−q00"][0])
+has_ap = lambda s_, d_: ck.ok(f"[附錄] {d_}：{s_[:60]}", s_ in "\n".join(ap)); TFp = TF.adj_diff * 100; has_ap(f"被告端的兩組比較是 {sg(TFp['q10−q00'])} 和 {sg(TFp['q11−q01'])}，都通過。原告端的 11 vs 10 是 {sg(TFp['q11−q10'])}，通過。原告端的 01 vs 00 是 {sg(TFp['q01−q00'])}，沒有通過", "附錄 E 判定")
+vd = read_csv(ROOT / "final_test/verdict.csv"); ck.ok("[附錄] 判定和 verdict.csv 相同", vd["pass"].tolist() == [True, True, True, False, True])
+ck.ok("正文（第一到七章）不再使用 10 與 5 個百分點的判準", not any(w_ in (D / f_).read_text(encoding="utf-8") for f_ in ["01_introduction.md", "05_method.md", "06_results.md", "07_conclusion.md"] for w_ in ["事先設定的 10 個", "事先設定的 5 個", "至少 10 個百分點", "5 個百分點以內", "超出事先設定"]))
 if __name__ == "__main__":
     import sys
     if "--fill" in sys.argv:      # 只在草稿還有 @@ 佔位符時使用
