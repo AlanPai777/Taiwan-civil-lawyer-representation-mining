@@ -4,7 +4,7 @@
 顏色：01 藍、10 橘（同 common.QCOLOR）。參考線和標準用灰色虛線。
 
 輸入：../../data/cases_M.parquet，../experiments、../final_test、../stage4A、../stage4B、../robustness、../post_test 的結果檔
-輸出：../report/figures/data_*.png（20 張）
+輸出：../report/figures/data_*.png（26 張）
 執行：python3 97_report_data_figures.py
 """
 import numpy as np, pandas as pd
@@ -27,6 +27,13 @@ def save(fig, name, head):
 def chosen(ax, x, text, y=.97, ha="left", dx=4):
     """標出報告採用的值。"""
     ax.annotate(text, (x, y), xycoords=("data", "axes fraction"), xytext=(dx, 0), textcoords="offset points", ha=ha, va="top", fontsize=8, color="white", bbox=dict(boxstyle="round,pad=.25", fc=INK, ec="none"), zorder=6)
+
+
+def graph(ax, tag=None, title=None):
+    """折線圖的共同樣式：四邊外框、刻度向內、淡格線，多格圖標上 (a)、(b)。"""
+    for sp in ax.spines.values(): sp.set_visible(True); sp.set_color("#555555"); sp.set_linewidth(.8)
+    ax.tick_params(direction="in", top=True, right=True, length=3, color="#555555"); ax.grid(True, color="#e3e3e3", lw=.6)
+    if tag or title: ax.set_title(" ".join(x for x in [tag, title] if x), fontsize=9)
 
 
 def sign(v, d=1): return f"{v:+.{d}f}".replace("-", "−")
@@ -81,7 +88,7 @@ fig, ax = plt.subplots(1, 2, figsize=(7.6, 3.0))
 for a, col, std, yl in [(ax[0], "same_strong_pct", 80, "仍然同方向而且明顯的比例（%）"), (ax[1], "reversed_pct", 7, "方向相反的比例（%）")]:
     a.axvspan(1.5, 4.4, color="#eef5fd", zorder=0)
     for q, mk in [("01", "o"), ("10", "s")]:
-        v = ST[ST.target == q].set_index("n_bin")[col].reindex(bins); a.plot(range(5), v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}")
+        v = ST[ST.target == q].set_index("n_bin")[col].reindex(bins); a.plot(range(5), v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}", ls="-" if q == "01" else "--")
         up = (q == "01") == (col == "same_strong_pct")
         for i, y in enumerate(v): 
             if i > 2: continue
@@ -92,7 +99,7 @@ for a, col, std, yl in [(ax[0], "same_strong_pct", 80, "仍然同方向而且明
             a.annotate(f"{y:.1f}", (i, y), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=7.5, color=INK)
     a.axhline(std, color=GREY, ls="--", lw=1); a.text(4.4, std + (1 if std == 80 else .6), f"標準 {std}%", ha="right", va="bottom", fontsize=7.5, color=INK)
     a.set_xticks(range(5)); a.set_xticklabels(xl, fontsize=7.5); a.set_xlabel("條件的件數"); a.set_ylabel(yl); a.set_xlim(-.4, 4.4)
-ax[0].set_ylim(50, 110); ax[1].set_ylim(-4, 34); [chosen(a, 1.5, "採用 300 件以上") for a in ax]; ax[0].legend(loc="lower right"); save(fig, "min_count", "件數達到 300 件後，兩種代理情形都符合標準")
+ax[0].set_ylim(50, 110); ax[1].set_ylim(-4, 34); [chosen(a, 1.5, "採用 300 件以上") for a in ax]; ax[0].legend(loc="lower right"); graph(ax[0], "(a)", "仍然成立"); graph(ax[1], "(b)", "方向相反"); save(fig, "min_count", "件數達到 300 件後，兩種代理情形都符合標準")
 s3 = ST[ST.n_bin == "300–999"]; s1 = ST[ST.n_bin == "100–299"]
 ck.ok("300 件這一級通過兩個標準，100 件這一級沒有通過", (s3.same_strong_pct >= 80).all() and (s3.reversed_pct < 7).all() and not ((s1.same_strong_pct >= 80).all() and (s1.reversed_pct < 7).all()))
 
@@ -100,23 +107,40 @@ ck.ok("300 件這一級通過兩個標準，100 件這一級沒有通過", (s3.s
 FB = rd("robustness/threshold_E1_fine_bins.csv", dtype={"target": str}); fr = sorted(FB.n_from.unique()); i300 = fr.index(300)
 fig, ax = plt.subplots(figsize=(7.4, 3.2)); ax.axvspan(i300 - .5, len(fr) - .6, color="#eef5fd", zorder=0)
 for q, mk in [("01", "o"), ("10", "s")]:
-    v = FB[FB.target == q].set_index("n_from").same_strong_pct.reindex(fr); ax.plot(range(len(fr)), v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}")
+    v = FB[FB.target == q].set_index("n_from").same_strong_pct.reindex(fr); ax.plot(range(len(fr)), v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}", ls="-" if q == "01" else "--")
     if q == "10":
         for k, dy in [(250, -13), (300, 8), (400, -13)]: ax.annotate(f"{v[k]:.1f}", (fr.index(k), v[k]), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=8, color=INK)
 ax.axhline(80, color=GREY, ls="--", lw=1); ax.text(-.4, 80.6, "標準 80%", va="bottom", fontsize=7.5, color=INK)
 ax.set_xticks(range(len(fr))); ax.set_xticklabels([f"{a:,}" for a in fr], fontsize=7.5); ax.set_xlim(-.5, len(fr) - .6); ax.set_ylim(50, 110); chosen(ax, i300 - .5, "採用 300 件以上")
-ax.set_xlabel("條件的件數（每一級的起點）"); ax.set_ylabel("仍然同方向而且明顯的比例（%）"); ax.legend(loc="lower right"); save(fig, "min_count_fine", "只有被告有律師的條件，到 300 件時明顯變穩定")
+ax.set_xlabel("條件的件數（每一級的起點）"); ax.set_ylabel("仍然同方向而且明顯的比例（%）"); ax.legend(loc="lower right"); graph(ax); save(fig, "min_count_fine", "只有被告有律師的條件，到 300 件時明顯變穩定")
 
 # ---------- 第五章：最多項數 ----------
 LN = rd("experiments/E0_E1/E1_length.csv", dtype={"target": str}); LN = LN[(LN.plan == "B") & LN.k.between(2, 6)]
 fig, ax = plt.subplots(figsize=(5.4, 2.9)); ax.axvspan(1.7, 3.5, color="#eef5fd", zorder=0)
 for q, mk in [("01", "o"), ("10", "s")]:
-    v = LN[LN.target == q].set_index("k").pct; ax.plot(v.index, v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}")
+    v = LN[LN.target == q].set_index("k").pct; ax.plot(v.index, v, color=QCOLOR[q], marker=mk, lw=2, ms=6, label=f"{q} {QN[q]}", ls="-" if q == "01" else "--")
     for k in [2, 3]: ax.annotate(f"{v[k]:.1f}", (k, v[k]), xytext=(9, 3), textcoords="offset points", fontsize=8, color=INK)
 v4 = LN[LN.k == 4].set_index("target").pct; ax.annotate(f"4 項：{v4['01']:.1f}、{v4['10']:.1f}", (4, 6), xytext=(8, 4), textcoords="offset points", ha="left", fontsize=8, color=INK)
 ax.axhline(5, color=GREY, ls="--", lw=1); ax.text(6.25, 5.6, "標準 5%", ha="right", va="bottom", fontsize=7.5, color=INK)
-ax.set_xticks(range(2, 7)); ax.set_xlim(1.7, 6.3); ax.set_ylim(-2, 54); chosen(ax, 3.5, "採用最多 3 項", ha="right", dx=-4); ax.set_xlabel("條件的項數"); ax.set_ylabel("提供新資訊的條件比例（%）"); ax.legend(loc="upper right"); save(fig, "max_items", "第 4 項特徵幾乎沒有帶來新資訊")
+ax.set_xticks(range(2, 7)); ax.set_xlim(1.7, 6.3); ax.set_ylim(-2, 54); chosen(ax, 3.5, "採用最多 3 項", ha="right", dx=-4); ax.set_xlabel("條件的項數"); ax.set_ylabel("提供新資訊的條件比例（%）"); ax.legend(loc="upper right"); graph(ax); save(fig, "max_items", "第 4 項特徵幾乎沒有帶來新資訊")
 ck.ok("3 項至少一種代理情形達 5%，4 項都不到", LN[LN.k == 3].pct.max() >= 5 and LN[LN.k == 4].pct.max() < 5)
+
+# ---------- 第五章：Fisher 檢定的例子 ----------
+from scipy.stats import hypergeom
+CS = pd.read_parquet(ROOT / "experiments/conditions/B_select.parquet").set_index("condition"); pr, zc = CS.loc["專業=保險"], CS.loc["專業=保險 & 法院=臺北地方法院"]; xs_ = np.arange(0, 96); pm = hypergeom.pmf(xs_, pr.n_z, pr.n10, zc.n_z) * 100; ex = zc.n_z * pr.n10 / pr.n_z
+fig, ax = plt.subplots(figsize=(6.6, 2.9)); ax.bar(xs_, pm, width=.9, color="#9aa5b1"); ax.set_ylim(0, pm.max() * 1.3); ax.annotate(f"如果和其他法院沒有差別\n大約 {ex:.0f} 件", (ex, pm.max()), xytext=(26, 2), textcoords="offset points", va="center", fontsize=8.5, color=INK)
+ax.axvline(zc.n10, color=C2, lw=2.2); ax.text(zc.n10 - 1.2, pm.max() * .75, f"實際 {zc.n10} 件", ha="right", va="center", color=INK); ax.set_xlim(-1, 95); ax.set_xlabel(f"臺北 {zc.n_z} 件保險案件中，只有被告有律師的件數"); ax.set_ylabel("碰巧出現的機率（%）"); ax.grid(axis="x", visible=False); save(fig, "fisher_example", "實際件數遠超過碰巧會出現的範圍")
+ck.ok("Fisher 例子：18 與 86", round(ex) == 18 and zc.n10 == 86)
+
+# ---------- 第六章：每一步留下幾條規則 ----------
+EA = pd.read_parquet(ROOT / "experiments/plan_B/E3_rules.parquet"); vc = EA.value_class.value_counts(); ER = rd("experiments/plan_B/E5_rule_eval.csv"); n_ = len(EA); ST_ = [("候選規則", n_)]
+for lab, key in [("不是冗餘", "冗餘"), ("夠明顯（1.5 倍）", "近獨立"), ("有新資訊", "由父條件解釋"), ("挑規律段件數足夠", "明顯且有新資訊（挑規律段件數不足）"), ("挑規律段同方向", "明顯且有新資訊（挑規律段反轉）"), ("通過統計檢定", "明顯且有新資訊（挑規律段未通過檢定）")]: n_ -= int(vc[key]); ST_.append((lab, n_))
+ST_ += [("合併相似的規則", len(ER)), ("逐年檢查", int(ER.robust.sum()))]; fig, ax = plt.subplots(figsize=(6.8, 3.9)); col = [GREY] + [C1] * 3 + [C2] * 3 + ["#7a5cc4"] * 2
+for i, ((lab, v), c) in enumerate(zip(ST_, col)): ax.barh(i, v, left=-v / 2, color=c, height=.72); ax.text(v / 2 + 60, i, f"{v:,}", va="center", fontsize=8.5, color=INK)
+ax.set_yticks(range(len(ST_))); ax.set_yticklabels([a_ for a_, _ in ST_]); ax.invert_yaxis(); ax.set_xlim(-2600, 3150); ax.set_xticks([]); ax.grid(False); ax.spines["bottom"].set_visible(False); ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
+for c, lab in [(C1, "用找規律段"), (C2, "用挑規律段"), ("#7a5cc4", "用 2017 到 2022 年全部")]: ax.barh(0, 0, color=c, label=lab)
+ax.set_xlabel("條的長度代表留下的規則數"); ax.legend(loc="lower right", fontsize=7.8); save(fig, "funnel", f"{ST_[0][1]:,} 條候選規則，最後留下 {ST_[-1][1]} 條")
+ck.ok("漏斗：5,048、424、399、152、123、122", [v for _, v in ST_][0] == 5048 and [v for _, v in ST_][4:] == [424, 399, 152, 123, 122])
 
 # ---------- 第六章：檢定通過與沒通過的規則 ----------
 E3 = pd.read_parquet(ROOT / "experiments/plan_B/E3_rules.parquet"); F = E3[E3.sel_in_family & ~E3.value_class.str.contains("反轉")]
@@ -198,6 +222,7 @@ for a, c in zip(ax.ravel(), CON):
     mid = (v.min() + v.max()) / 2; a.set_ylim(mid - SPAN / 2, mid + SPAN / 2 + .8); a.set_title(CON[c].replace("\n", ""), fontsize=8.5); a.axvline(2022.5, color=GREY, ls="--", lw=.8); a.grid(axis="x", visible=False); a.set_xticks(yr)
     if a.get_ylim()[0] < 0 < a.get_ylim()[1]: a.axhline(0, color=GREY, lw=1)
 for a in ax[:, 0]: a.set_ylabel("差距（百分點）")
+for a, tg in zip(ax.ravel(), "abcd"): graph(a, f"({tg})", a.get_title())
 h, l = ax[0, 0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=2, bbox_to_anchor=(.5, -.04)); save(fig, "yearly_gap", "被告端的差距沒有縮小，原告端的 01 vs 00 逐年擴大")
 
 # ---------- 第六章：難案假設 ----------
@@ -246,9 +271,9 @@ for i, r in zip(y, PF.itertuples()): ax.text(r.null_mean + 1.2, i, f"{r.null_mea
 ax.axvline(act, color=C2, lw=2); ax.text(act + 1.5, 5.6, f"實際資料\n{act} 條", va="center", color=INK); ax.set_yticks(y); ax.set_yticklabels([s.replace("×", " × ").replace("  ", " ") if s != "專業" else "專業類別" for s in PF.fixed]); ax.invert_yaxis()
 ax.set_xlim(0, 145); ax.set_xlabel("打亂後平均找到的規則數"); ax.set_ylabel("固定的特徵"); ax.legend(loc="lower center", bbox_to_anchor=(.45, 1), ncol=2); ax.grid(axis="y", visible=False); save(fig, "permutation_fixed", "大部分的規則和案由、金額、程序有關")
 
-# ---------- 第五章：S3 和 S4 的分類結果 ----------
-CP = rd("stage4A/cluster_profiles.csv"); PSR = rd("stage4A/ps_summary.csv").set_index("contrast").loc["q01−q00"]
-fig, ax = plt.subplots(1, 2, figsize=(7.8, 3.3), gridspec_kw={"width_ratios": [1.35, 1]})
+# ---------- 第五章：S3 三群的結局 ----------
+CP = rd("stage4A/cluster_profiles.csv")
+fig, a3 = plt.subplots(figsize=(6.8, 2.5)); ax = [a3]
 CP["其他結局"] = CP["pct_移送管轄"] + CP["pct_撤回、和解、其他"]; left = np.zeros(len(CP))
 for col, lab, c in [("pct_原告勝訴", "原告勝訴", C1), ("pct_勝敗互見", "勝敗互見", C4), ("pct_原告敗訴", "原告敗訴", C2), ("pct_裁定駁回", "裁定駁回", "#9aa5b1"), ("其他結局", "其他", "#dfe3e8")]:
     ax[0].barh(range(len(CP)), CP[col], left=left, color=c, height=.6, edgecolor="white", lw=1.2, label=lab)
@@ -256,12 +281,57 @@ for col, lab, c in [("pct_原告勝訴", "原告勝訴", C1), ("pct_勝敗互見
         if v >= 7: ax[0].text(left[i] + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=7.5, color="black")
     left += CP[col].to_numpy()
 ax[0].set_yticks(range(len(CP))); ax[0].set_yticklabels([f"第{a}群" for a in "一二三"]); ax[0].invert_yaxis(); ax[0].set_xlim(0, 100); ax[0].grid(axis="y", visible=False)
-ax[0].set_xlabel("雙方都沒有律師時，各種結局的比例（%）"); ax[0].set_title("S3：結局相似的放在一起"); ax[0].legend(loc="upper center", bbox_to_anchor=(.5, -.2), ncol=5, fontsize=7.5, columnspacing=1, handlelength=1)
-p5 = [PSR[f"q{k}_n_a"] / (PSR[f"q{k}_n_a"] + PSR[f"q{k}_n_c"]) * 100 for k in range(1, 6)]
-ax[1].bar(range(5), p5, color=C1, width=.62); ax[1].set_xticks(range(5)); ax[1].set_xticklabels(["第 1 組\n（最低）", "第 2 組", "第 3 組", "第 4 組", "第 5 組\n（最高）"], fontsize=7.5)
-for i, v in enumerate(p5): ax[1].text(i, v + .8, f"{v:.1f}%", ha="center", fontsize=8, color=INK)
-ax[1].set_ylim(0, 46); ax[1].set_ylabel("只有原告有律師的比例（%）"); ax[1].set_xlabel("依請律師的機率分成五組"); ax[1].set_title("S4：請律師機率相近的放在一起"); ax[1].grid(axis="x", visible=False)
-save(fig, "strata_methods", "S3 依結局分類，S4 依請律師的機率分類")
+ax[0].set_xlabel("雙方都沒有律師時，各種結局的比例（%）"); ax[0].legend(loc="upper center", bbox_to_anchor=(.5, -.3), ncol=5, fontsize=7.5, columnspacing=1, handlelength=1)
+save(fig, "strata_methods", "結局相似的案件放在同一群")
+
+# ---------- 第五章：S2 到 S5 的選擇依據 ----------
+SUB = rd("experiments/strata/strata_subsets.csv").fillna({"strata": ""}); GR = rd("experiments/strata/strata_greedy.csv"); FN = {"cause_group": "案由", "amount_bin": "金額", "procedure": "程序", "court_type": "法院類型", "specialty": "專業", "court": "法院"}
+fig, ax = plt.subplots(2, 2, figsize=(7.8, 6.2)); ax = ax.ravel(); u = SUB[SUB.contrast == "q01−q00"].set_index("strata"); gr = GR[GR.contrast == "q01−q00"].sort_values("step").iloc[:5]; cur = []
+for st in gr.itertuples():
+    if st.step:
+        cd = [(f, u.loc["×".join(x for x in FN if x in cur + [f])]) for f in FN if f not in cur]; cd = [(f, r_) for f, r_ in cd if r_.coverage_pct >= 90]
+        ax[0].scatter([st.step] * len(cd), [r_.adj_diff * 100 for _, r_ in cd], color="#b8bec7", s=20, zorder=2, label="其他候選特徵" if st.step == 1 else None); cur.append(st.added)
+ax[0].plot(gr.step, gr.adj_diff * 100, color=C1, marker="o", lw=2, ms=6, zorder=3, label="選中的特徵")
+for st in gr.itertuples(): ax[0].annotate(sign(st.adj_diff * 100), (st.step, st.adj_diff * 100), xytext=(0, 8) if st.step else (9, -3), textcoords="offset points", ha="center" if st.step else "left", fontsize=7.5, color=INK)
+ax[0].set_xticks(gr.step); ax[0].set_xticklabels(["不分層"] + [f"＋{x}" for x in gr.added_name[1:].str.replace("專業", "專業類別")], fontsize=7.5); ax[0].set_ylim(-30, 3); ax[0].set_xlim(-.4, 4.4); ax[0].set_xlabel("依序加入的特徵"); ax[0].set_ylabel("調整後差距（百分點）"); ax[0].legend(loc="lower right"); graph(ax[0], "(a)", "S2：先加入影響最大的特徵")
+KS = rd("stage4A/cluster_k_selection.csv"); ax[1].plot(KS.K, KS.ARI, color=C1, marker="o", lw=2, ms=6); ax[1].axhline(.8, color=GREY, ls="--", lw=1); ax[1].text(12, .81, "標準 0.8", ha="right", va="bottom", fontsize=7.5, color=INK)
+for r_ in KS[KS.K <= 4].itertuples(): ax[1].annotate(f"{r_.ARI:.3f}", (r_.K, r_.ARI), xytext=(7, 4 if r_.K != 2 else -13), textcoords="offset points", fontsize=7.5, color=INK)
+kb = KS[KS.chosen].iloc[0]; ax[1].scatter(kb.K, kb.ARI, s=130, facecolors="none", edgecolors="black", lw=1.2, zorder=4); ax[1].set_ylim(.35, 1.03); ax[1].set_xticks(range(2, 13)); ax[1].set_xlabel("群數"); ax[1].set_ylabel("兩次分群的一致程度（ARI）"); graph(ax[1], "(b)", f"S3：選 {int(kb.K)} 群")
+PSR = rd("stage4A/ps_summary.csv").set_index("contrast").loc["q01−q00"]; p5 = [PSR[f"q{k}_n_a"] / (PSR[f"q{k}_n_a"] + PSR[f"q{k}_n_c"]) * 100 for k in range(1, 6)]
+ax[2].bar(range(5), p5, color=C1, width=.6, zorder=2); ax[2].set_xticks(range(5)); ax[2].set_xticklabels(["1\n（最低）", "2", "3", "4", "5\n（最高）"], fontsize=7.5); ax[2].set_ylim(0, 47); ax[2].set_xlabel("依請律師的機率分成五組"); ax[2].set_ylabel("只有原告有律師的比例（%）")
+for i, v in enumerate(p5): ax[2].text(i, v + .8, f"{v:.1f}", ha="center", fontsize=7.5, color=INK)
+graph(ax[2], "(c)", "S4：機率越高，請律師的越多"); TD = rd("stage4A/tree_depth_selection.csv"); tb = TD[TD.chosen].iloc[0]
+ax[3].plot(TD.depth, TD.logloss_select, color=C1, marker="o", lw=1.8, ms=3.5); ax[3].scatter(tb.depth, tb.logloss_select, s=110, facecolors="none", edgecolors="black", lw=1.2, zorder=4); ax[3].annotate(f"深度 {int(tb.depth)}，誤差最小", (tb.depth, tb.logloss_select), xytext=(-4, 22), textcoords="offset points", ha="right", fontsize=8, color=INK, arrowprops=dict(arrowstyle="-", color=GREY, lw=.8))
+ax[3].set_xlabel("樹的深度"); ax[3].set_ylabel("挑規律段的預測誤差"); graph(ax[3], "(d)", "S5：深度 20 之後幾乎不再改善"); save(fig, "strata_choice", "S2 到 S5 的設定怎麼決定")
+
+# ---------- 第五章：兩條規則的逐年倍數 ----------
+YM = pd.read_parquet(V1 / "data/cases_M.parquet", columns=["end_year", "quadrant", "cause_group", "specialty", "court"]); YM = YM[YM.end_year <= 2022]
+
+
+def yr_ratio(par, ct):
+    g, h_ = YM[par], YM[par & (YM.court == ct)]; n_ = h_.groupby("end_year").size(); o_ = (h_.quadrant == "10").groupby(h_.end_year).sum(); return (o_ + .5) / (n_ * (g.quadrant == "10").groupby(g.end_year).mean() + .5)
+
+
+fig, ax = plt.subplots(figsize=(6.4, 3.0))
+for v, lab, c, mk, ls in [(yr_ratio(YM.specialty == "保險", "臺北地方法院"), "保險 ∧ 臺北地方法院（保留）", C1, "o", "-"), (yr_ratio(YM.cause_group == "買賣", "桃園地方法院"), "買賣 ∧ 桃園地方法院（排除）", C2, "s", "--")]:
+    ax.plot(v.index, v, color=c, marker=mk, ls=ls, lw=2, ms=6, label=lab)
+    for x_, y_ in v.items(): ax.annotate(f"{y_:.2f}", (x_, y_), xytext=(0, 7 if mk == "o" or x_ != 2019 else -14), textcoords="offset points", ha="center", fontsize=7.5, color=INK)
+ax.axhline(1, color=GREY, ls="--", lw=1); ax.text(2022.35, .93, "1 倍：和父條件相同", ha="right", va="top", fontsize=7.5, color=INK); ax.set_ylim(0, 7.4); ax.set_xlim(2016.6, 2022.4); ax.set_xlabel("終結年"); ax.set_ylabel("相對父條件倍數"); ax.legend(loc="upper left", ncol=2); graph(ax); save(fig, "rule_yearly", "一條規則每年都成立，另一條只有 2019 年特別高")
+
+# ---------- 第五章：特徵平衡 ----------
+BL = rd("stage4A/strata_balance.csv"); fig, ax = plt.subplots(figsize=(6.8, 3.4)); SL = ["S0 不分層", "S1 主要分層", "S2 換特徵", "S3 結局分群", "S4 傾向分數", "S5 決策樹"]
+for (c, t), col, mk, off in zip(CON.items(), [C1, C3, C2, C4], "oDs^", [-.21, -.07, .07, .21]):
+    v = BL[BL.contrast == c].set_index("strategy").max_abs_smd.reindex(SS); ax.scatter(v, np.arange(6) + off, color=col, marker=mk, s=42, edgecolors="white", lw=.6, zorder=3, label=t.split("\n")[1].strip("（）"))
+ax.axvline(.1, color="black", ls="--", lw=1); ax.text(.115, -.45, "慣例 0.1", fontsize=8, va="center"); ax.set_yticks(range(6)); ax.set_yticklabels(SL); ax.set_ylim(5.55, -.7); ax.set_xlim(0, 1.22); ax.set_xlabel("兩組差最多的特徵差多少（標準化差異，越小越相近）")
+for y_ in np.arange(.5, 5): ax.axhline(y_, color="#e3e3e3", lw=.8)
+ax.legend(loc="lower right", ncol=2, title="四組比較", title_fontsize=8); graph(ax); ax.grid(axis="y", visible=False); save(fig, "strata_balance", "S1 在四組比較中都接近慣例的 0.1")
+
+# ---------- 第六章：兩種「贏」的定義 ----------
+fig, ax = plt.subplots(figsize=(6.8, 3.1)); two = tri[tri.strategy == "S1"].set_index(["contrast", "definition"])
+for j, (d_, c_) in enumerate([("全勝", C1), ("至少部分勝訴", C4)]):
+    g = two.xs(d_, level="definition").loc[list(CON)]; v = g.adj_diff.to_numpy() * 100; x_ = np.arange(4) + (j - .5) * .36; ax.bar(x_, v, width=.34, color=c_, label=d_); ax.errorbar(x_, v, yerr=[v - g.ci_lo * 100, g.ci_hi * 100 - v], fmt="none", color=INK, lw=1, capsize=2)
+    for a_, b_, lo, hi in zip(x_, v, g.ci_lo * 100, g.ci_hi * 100): ax.text(a_, hi + .7 if b_ > 0 else lo - .7, sign(b_), ha="center", va="bottom" if b_ > 0 else "top", fontsize=8, color=INK)
+ax.axhline(0, color=GREY, lw=1); ax.set_xticks(range(4)); ax.set_xticklabels([f"{t.split('：')[0]}\n{t.split(chr(10))[1].strip('（）')}" for t in CON.values()]); ax.set_ylim(-9, 34); ax.set_ylabel("調整後差距（百分點）"); ax.legend(loc="upper left", title="「贏」的定義", title_fontsize=8); ax.grid(axis="x", visible=False); save(fig, "win_definition", "被告端不受定義影響，原告端的 01 vs 00 方向會反過來")
 
 # ---------- 附錄 A：明顯的門檻 ----------
 G = rd("robustness/threshold_lift_grid.csv"); fig, ax = plt.subplots(1, 2, figsize=(7.6, 2.9))
@@ -272,15 +342,15 @@ ax[1].plot(G.lift, G.formal_eligible_exact_or_similar_pct, color=C1, marker="o",
 ax[1].plot(G.lift, G.formal_exact_or_similar_pct, color=C2, marker="s", lw=2, ms=5, ls="--", label="全部主要規則（122 條）"); ax[1].set_ylabel("仍被找到的比例（%）"); ax[1].set_ylim(0, 108); ax[1].legend(loc="lower left")
 for a in ax: a.axvline(1.5, color=GREY, ls="--", lw=1); a.set_xlabel("「明顯」的門檻（倍）"); a.set_xticks([1.25, 1.5, 1.75, 2, 2.25, 2.5])
 chosen(ax[0], 1.5, "採用 1.5 倍"); chosen(ax[1], 1.5, "採用 1.5 倍", y=.5)
-save(fig, "strength_threshold", "門檻提高時，規則逐漸減少，沒有突然改變的地方")
+graph(ax[0], "(a)", "規則有幾條"); graph(ax[1], "(b)", "主要規則找回多少"); save(fig, "strength_threshold", "門檻提高時，規則逐漸減少，沒有突然改變的地方")
 
 # ---------- 附錄 A：每層最少件數 ----------
 MS = rd("robustness/threshold_4A_minscan.csv"); MS = MS[MS.definition == "全勝"]; xs = sorted(MS.min_per_stratum.unique()); fig, ax = plt.subplots(1, 2, figsize=(7.6, 3.1))
-for (c, t), col, mk in zip(CON.items(), [C1, C3, C2, C4], "oDs^"):
+for (c, t), col, mk, st_ in zip(CON.items(), [C1, C3, C2, C4], "oDs^", ["-", "--", "-.", ":"]):
     g = MS[MS.contrast == c].sort_values("min_per_stratum"); lab = t.split("\n")[1].strip("（）") + ("（原告端）" if t.startswith("原") else "（被告端）")
-    ax[0].plot(range(len(xs)), g.adj_diff * 100, color=col, marker=mk, lw=2, ms=5, label=lab); ax[1].plot(range(len(xs)), g.coverage_pct, color=col, marker=mk, lw=2, ms=5)
+    ax[0].plot(range(len(xs)), g.adj_diff * 100, color=col, marker=mk, ls=st_, lw=2, ms=5, label=lab); ax[1].plot(range(len(xs)), g.coverage_pct, color=col, marker=mk, ls=st_, lw=2, ms=5)
 for a in ax: a.axvspan(xs.index(10), xs.index(100), color="#eef5fd", zorder=0); a.axvline(xs.index(30), color=GREY, ls="--", lw=1); a.set_xticks(range(len(xs))); a.set_xticklabels(xs, fontsize=7.5); a.set_xlabel("每層兩組各至少幾件")
 chosen(ax[0], xs.index(30), "採用 30 件", y=.5); chosen(ax[1], xs.index(30), "採用 30 件", y=.3)
 ax[0].axhline(0, color=GREY, lw=1); ax[0].set_ylabel("調整後差距（百分點）"); ax[1].set_ylabel("有律師組被涵蓋的比例（%）"); ax[1].set_ylim(0, 104)
-h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(.5, -.07)); save(fig, "stratum_size", "每層 10 到 100 件之間，差距的變化不到 0.8 個百分點")
-ck.ok("20 張圖都已輸出", len(list(O.glob("data_*.png"))) == 20); ck.report()
+h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(.5, -.07)); graph(ax[0], "(a)", "差距"); graph(ax[1], "(b)", "涵蓋的案件"); save(fig, "stratum_size", "每層 10 到 100 件之間，差距的變化不到 0.8 個百分點")
+ck.ok("26 張圖都已輸出", len(list(O.glob("data_*.png"))) == 26); ck.report()

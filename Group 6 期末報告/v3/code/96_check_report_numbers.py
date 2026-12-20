@@ -84,7 +84,6 @@ for c, lab in [("q01−q00", "01 vs 00"), ("q11−q10", "11 vs 10"), ("q10−q00
     has("06", f"{lab} |", f"表 6.6 列 {lab}")
     has("06", f"{pp(g('S0').adj_diff)} |", f"表 6.6 {lab} S0")
     has("06", f"{pp(s1.adj_diff)}**（{pp(s1.ci_lo)} 到 {pp(s1.ci_hi)}）" if c in ("q10−q00", "q11−q01") else f"{pp(s1.adj_diff)}（{pp(s1.ci_lo)} 到 {pp(s1.ci_hi)}）", f"表 6.6 {lab} S1 與信賴區間")
-    has("06", f"{pp(min(rest))} 到 {pp(max(rest))}", f"表 6.6 {lab} S2–S5 範圍")
     has("06", f"| {pp(t4.loc[(c, '全勝', 'S1')].adj_diff)} |", f"表 6.6 {lab} 2023–2025")
 for c, d, v in [("q10−q00", "至少部分勝訴", None), ("q11−q01", "至少部分勝訴", None)]:
     has("06", f"{pp(tri.loc[(c, d, 'S1')].adj_diff)}", f"6.4.2 {c} 至少部分勝訴")
@@ -249,7 +248,7 @@ for prm, lab in [("e_parent_min", "父條件預期件數 | 10 件 | 5、20 件")
 kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.7 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
 ck.ok("表 5.7 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
 allv = list(tr.drop("主設定")[fk][["n(z) 100", "n(z) 200", "n(z) 500", "n(z) 1,000", "拿掉法院特徵"]]) + list(tl[tl.lift != 1.5][fk]) + list(e4[~e4.setting.isin(["父條件預期 ≥ 10", "每年最少 100 件", "容許 1 年例外"])][fk])
-ck.ok(f"圖 6.10：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
+ck.ok(f"圖 6.12：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
 # ---------- 5.7.3 五種分層方式 ----------
 tv = rd("stage4A/triangulation.csv"); tv = tv[(tv.contrast == "q01−q00") & (tv.definition == "全勝")].set_index("strategy")
 for k, nm in [("S1", "研究者選定"), ("S2", "資料挑出的特徵"), ("S3", "結局的比例"), ("S4", "模型預測的機率"), ("S5", "模型找出的條件")]: has("05", f"| {nm} | {int(tv.n_strata[k])} |", f"表 5.6 {k} 類數")
@@ -258,7 +257,7 @@ has("05", f"第一群的原告在 {cpf.loc[1, 'pct_原告勝訴']:.1f}% 的案�
 has("05", f"機率最低的一組只有 {sh(1):.1f}% 的案件是原告有律師，最高的一組有 {sh(5):.1f}%", "5.7.3 S4")
 ccl = rd("stage4A/cluster_cells.csv").set_index("cell").cluster; ck.ok("5.7.3 借貸和分割共有物的例子在同一群", ccl["借貸|10萬–50萬|簡易"] == ccl["分割共有物|150萬–500萬|通常"] == 1)
 gr = rd("experiments/strata/strata_greedy.csv"); ck.ok("5.7.3 三組比較依序選出案由、程序、專業", sum(list(g.sort_values("step").added_name[1:4]) == ["案由", "程序", "專業"] for _, g in gr.groupby("contrast")) == 3)
-has("06", f"01 vs 00 的 S3 是 −{-tv.adj_diff['S3'] * 100:.1f}，和其他四種方式的 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].min() * 100:.1f} 到 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].max() * 100:.1f}", "6.4.1 S3 的差別")
+has("06", f"01 vs 00 是 −{-tv.adj_diff['S3'] * 100:.1f}，其他四種在 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].min() * 100:.1f} 到 −{-tv.adj_diff[['S1', 'S2', 'S4', 'S5']].max() * 100:.1f} 之間", "6.4.1 S3 的差別")
 # ---------- 6.2.2 各案由 ----------
 cq = pd.crosstab(M[M.end_year <= 2022].cause_group, M[M.end_year <= 2022].quadrant, normalize="index") * 100
 has("06", f"信用卡及消費款是 {cq['00'].max():.1f}%，公司事件只有 {cq['00'].min():.1f}%", "6.2.2 案由的差別"); has("06", f"則以保險事件的 {cq['10'].max():.1f}% 最高", "6.2.2 只有被告有律師最高")
@@ -271,6 +270,26 @@ k3, k4 = max(ln[3, "01"], ln[3, "10"]), max(ln[4, "01"], ln[4, "10"]); has("05",
 ty = rd("robustness/threshold_typology_cells.csv").set_index("min_cell_n"); ck.ok("6.5 第一群占 63% 到 65%、99% 以上案件同群、50 與 1,000 件選出三群", ty.cluster1_share_pct.between(63, 65).all() and ty.same_cluster_cases_pct.min() > 99 and set(ty.index[ty.K_by_rule == 3]) == {50, 1000} and set(ty.K_by_rule) == {2, 3})
 wd = rd("stage4B/typology_metrics.csv").set_index("metric").value["ARI（K-means vs Ward）"]; has("06", f"和原本結果的一致程度是 {wd:.3f}", "6.5 Ward")
 ck.ok("第六章 6.3 不再使用 80% 判準", "80% 標準" not in TXT["06"] and "比例要 ≥ 80%" not in TXT["05"])
+# ---------- S1 到 S5 的設定依據、平衡與結果 ----------
+CO4 = ["q01−q00", "q11−q10", "q10−q00", "q11−q01"]; ad = lambda c, st_, d="全勝": tri.loc[(c, d, st_)].adj_diff
+for st_, nm in [("S0", "S0 不分層"), ("S1", "S1 主要分層"), ("S2", "S2 換特徵"), ("S3", "S3 結局分群"), ("S4", "S4 傾向分數"), ("S5", "S5 決策樹")]:
+    b_ = "**" if st_ == "S1" else ""; has("06", "| " + " | ".join(f"{b_}{x}{b_}" for x in [nm] + [pp(ad(c, st_)) for c in CO4]) + " |", f"表 6.7 {st_}")
+df_ = lambda st_: max(abs(round(ad(c, st_) * 100, 1) - round(ad(c, "S1") * 100, 1)) for c in CO4); ck.ok(f"6.4.1 S2、S5 和 S1 的最大差（{df_('S2'):.1f}、{df_('S5'):.1f}）、S4 的 10 vs 00 大 3.1", df_("S2") < 2 and df_("S5") <= 1.0 + 1e-9 and round(ad("q10−q00", "S4") * 100 - ad("q10−q00", "S1") * 100, 1) == 3.1)
+ck.ok("6.4.1 五種方式方向都相同", all(len({np.sign(ad(c, f"S{k}")) for k in range(1, 6)}) == 1 for c in CO4))
+gg = rd("experiments/strata/strata_greedy.csv"); g1 = gg[gg.contrast == "q01−q00"].set_index("step").adj_diff; su = rd("experiments/strata/strata_subsets.csv").fillna({"strata": ""}); s1_ = su[(su.contrast == "q01−q00") & (su.k == 1) & (su.strata != "cause_group")].adj_diff
+has("05", f"第一步加入案由，差距從 {pp(g1[0])} 縮小到 {pp(g1[1])}", "5.7.3 S2"); has("05", f"第二步選程序，差距變成 {pp(g1[2])}。第三步選專業類別，差距是 {pp(g1[3])}", "5.7.3 S2"); ck.ok("5.7.3 其他五個特徵的差距都在 −21 以下", len(s1_) == 5 and s1_.max() < -.21)
+need = {c: next((int(r.step) for r in g.sort_values("step").iloc[::-1].itertuples() if r.step and abs(r.change) >= .01), 0) for c, g in gg.groupby("contrast")}; ck.ok(f"5.7.3 只有 10 vs 00 需要第三個特徵，11 vs 10 選金額和案由（{need}）", need["q10−q00"] == 3 and need["q01−q00"] == 2 and need["q11−q01"] < 3 and gg[(gg.contrast == "q11−q10") & (gg.step > 0)].added_name.tolist() == ["金額", "案由"])
+kk_ = rd("stage4A/cluster_k_selection.csv").set_index("K").ARI; has("05", f"分成兩群是 {kk_[2]:.3f}，三群是 {kk_[3]:.3f}，四群就掉到 {kk_[4]:.3f}", "5.7.3 S3"); ck.ok("表 5.7 四群以上都不到 0.8", (kk_.loc[4:] < .8).all() and kk_.index.max() == 12)
+td = rd("stage4A/tree_depth_selection.csv").set_index("depth"); ck.ok("5.7.3 S5：28 層誤差最小、172 片葉子、20 層以上誤差相差不到 0.001", td.logloss_select.idxmin() == 28 and td.n_leaves[28] == 172 and td.logloss_select.loc[20:].max() - td.logloss_select.min() < .001 and (td.index.min(), td.index.max()) == (2, 30)); ck.ok("5.7.3 樹的第一個問題是損害賠償", "損害賠償" in (ROOT / "stage4A/tree_rules.txt").read_text(encoding="utf-8").split("\n")[0])
+bl = rd("stage4A/strata_balance.csv"); bp = bl.pivot(index="strategy", columns="contrast", values="max_abs_smd"); has("05", f"標準化差異高達 {bp.loc['S0', 'q01−q00']:.2f}", "5.7.3 平衡"); has("05", f"最大的差異在 {bp.loc['S1'].min():.2f} 到 {bp.loc['S1'].max():.2f} 之間", "5.7.3 平衡 S1"); has("05", f"S3 的差異仍在 {bp.loc['S3'].min():.2f} 到 {bp.loc['S3'].max():.2f} 之間", "5.7.3 平衡 S3")
+ck.ok("5.7.3 平衡：S1 剩下的差異都來自專業類別，S0 的 01 vs 00 是程序，63 個類別", set(bl[bl.strategy == "S1"].max_feature) == {"專業類別"} and bl[(bl.strategy == "S0") & (bl.contrast == "q01−q00")].max_feature.iloc[0] == "程序" and set(bl.n_levels) == {63}); ck.ok("5.7.3 平衡：S4 兩組約 0.1、兩組約 0.5，S2、S5 都小於不分層的六成", all(round(bp.loc["S4", c], 1) == .1 for c in ["q11−q10", "q11−q01"]) and all(round(bp.loc["S4", c], 1) == .5 for c in ["q01−q00", "q10−q00"]) and (bp.loc[["S2", "S5"]] < .6 * bp.loc["S0"]).all().all())
+ck.ok("5.7.3 S2 剩下的差異是金額", set(bl[bl.strategy == "S2"].max_feature) == {"金額"})
+mh = rd("stage4A/mh_rr.csv").set_index(["contrast", "definition"]).MH_OR; lo_ = rd("stage4A/logit_or.csv"); lo_ = lo_[lo_.model == "A"].set_index(["contrast", "outcome"]).OR
+has("06", f"Mantel–Haenszel 勝算比是 {mh['q10−q00', '全勝']:.2f} 和 {mh['q11−q01', '全勝']:.2f}，邏輯斯迴歸是 {lo_['q10−q00', 'defendant_win']:.2f} 和 {lo_['q11−q01', 'defendant_win']:.2f}", "6.4.1 勝算比"); has("06", f"01 vs 00 是 {mh['q01−q00', '全勝']:.2f} 和 {lo_['q01−q00', 'plaintiff_win']:.2f}，11 vs 10 是 {mh['q11−q10', '全勝']:.2f} 和 {lo_['q11−q10', 'plaintiff_win']:.2f}", "6.4.1 勝算比")
+has("06", f"Mantel–Haenszel 勝算比是 {mh['q01−q00', '至少部分勝訴']:.2f}，邏輯斯迴歸是 {lo_['q01−q00', 'plaintiff_atleast']:.2f}", "6.4.2 勝算比")
+from scipy.stats import hypergeom as _hg
+_c = pd.read_parquet(ROOT / "experiments/conditions/B_select.parquet").set_index("condition"); _p, _z = _c.loc["專業=保險"], _c.loc["專業=保險 & 法院=臺北地方法院"]; _pr = _hg.cdf(30, _p.n_z, _p.n10, _z.n_z) - _hg.cdf(7, _p.n_z, _p.n10, _z.n_z)
+ck.ok(f"5.4.2 碰巧大多落在 8 到 30 件之間（{_pr * 100:.1f}%）", _pr > .99 and "大多落在 8 到 30 件之間" in TXT["05"])
 # ---------- 圖：檔案存在、編號連續、正文有提到 ----------
 nfig = 0
 for c in sorted(TXT):

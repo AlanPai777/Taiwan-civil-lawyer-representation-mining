@@ -123,7 +123,7 @@ plain = "\n".join(re.sub(r"<[^>]+>", "", p_) for p_ in re.findall(r"<w:p[ >].*?<
 ck = Checks()
 ck.ok("標題在文件中", title in plain)
 ck.ok("每一章都在文件中", all(h in plain for h in ["第一章 緒論", "第二章 相關文獻探討", "第三章 問題定義", "第四章 資料", "第五章 研究方法", "第六章 實驗結果與討論", "第七章 結論", "參考文獻", "附錄"]))
-ck.ok("公式編號 (3.1)–(3.5)、(5.1)–(5.6) 都保留", all(f"({c})" in plain for c in ["3.1", "3.2", "3.3", "3.4", "3.5", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6"]))
+ck.ok("公式編號 (3.1)–(3.5)、(5.1)–(5.7) 都保留", all(f"({c})" in plain for c in ["3.1", "3.2", "3.3", "3.4", "3.5", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7"]))
 NF = sum(len(re.findall(r"^!\[", p_, re.M)) for p_ in parts)
 ck.ok(f"{NF} 張圖都嵌入", sum(n_.startswith("word/media/") for n_ in zipfile.ZipFile(DOCX).namelist()) == NF)
 NT = sum(len(re.findall(r"^\|[ :|-]+\|$", p_, re.M)) for p_ in parts)
