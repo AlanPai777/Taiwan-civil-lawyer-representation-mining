@@ -72,7 +72,7 @@ for seed in SEEDS:
     fd = M[seg == "find"]; sd = M[seg == "select"]; h = split_half(fd, SEED_HALF, ("a", "b"))
     fc, sc = enumerate_conditions(fd), enumerate_conditions(sd)
     C = redundancy(prep(fc)); Ca, Cb = prep(enumerate_conditions(fd[h == "a"])), prep(enumerate_conditions(fd[h == "b"]))
-    mmin, kmax = choose_mmin(stability(C, Ca, Cb)), choose_kmax(length_table(C))
+    mmin = choose_mmin(stability(C, Ca, Cb)); kmax = choose_kmax(length_table(C, min_n=mmin))   # 修正 5：只看最少件數以上的條件
     NZf = dict(zip(fc.condition, fc.n_z))
     P, D, R = pipeline(fc, sc, NZf, mmin=mmin or 300, kmax=kmax or 3)
     R = R.merge(yearly_E5(R, MS), on="rule_id"); rob = R[R.robust]

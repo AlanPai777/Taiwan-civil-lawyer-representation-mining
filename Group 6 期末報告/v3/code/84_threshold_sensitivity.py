@@ -1,4 +1,7 @@
-"""v3：複製 v2 84 的完整版本。規則相關的設定都經過 v3 的檢定（rules.pipeline 預設 test=True），結果和 v2 不同。
+"""【修正 5，2026-12-21】決定最多項數（kmax）的部分改由 84b_kmax_min_n.py 用 300 件重算，輸出原本的檔名。
+本程式的 kmax 部分保留 v1、v2 的 100 件做法，輸出改成 *_n100.csv 當作對照，不再覆蓋 84b 的結果。
+
+v3：複製 v2 84 的完整版本。規則相關的設定都經過 v3 的檢定（rules.pipeline 預設 test=True），結果和 v2 不同。
 和規則無關的部分（增量與 kmax、E1 判準、4A 每層件數、難案門檻、排除格子、分群 K）預期和 v2 完全相同，最後逐欄比對。
 
 以下為 v2 原說明。WP4 門檻敏感度：依決策紀錄 v2 V7 事先寫定的網格，換門檻後主要結論是否改變。只用 2017–2022、方案 B。
@@ -115,12 +118,12 @@ INC_V7 = [.01, .02, .03]                                        # V7 事先寫�
 INC_ALL = [.005, .01, .015, .02, .025, .03, .04, .05]            # 2026-12-16 經討論擴充（事後加做）
 rows, det = [], []
 for inc in INC_ALL:
-    lt = length_table(C, inc_pp=inc)
+    lt = length_table(C, inc_pp=inc, min_n=100)
     det.append(lt.assign(increment_pp=inc * 100))
     rows.append({"increment_pp": inc * 100, "in_V7_grid": inc in INC_V7, "kmax": choose_kmax(lt),
                  **{f"k{k}_max_pct": lt.query("k == @k").pct.max() for k in range(2, 7)}})
-kk = write_csv(pd.DataFrame(rows).round(2), O / "threshold_kmax.csv")
-write_csv(pd.concat(det, ignore_index=True), O / "threshold_kmax_detail.csv")
+kk = write_csv(pd.DataFrame(rows).round(2), O / "threshold_kmax_n100.csv")
+write_csv(pd.concat(det, ignore_index=True), O / "threshold_kmax_detail_n100.csv")
 
 # 新資訊標準改用相對倍數（E3 的 1.5 倍）：比每個上一層的比例都差 1.5 倍以上（或 1/1.5 以下）才算有新資訊（事後加做）
 idx = {s_: i for i, s_ in enumerate(C.condition)}
@@ -136,7 +139,7 @@ for q in ["01", "10"]:
         rows.append({"target": q, "k": k, "n_strong_nonredundant": len(sub), "n_ratio_1_5": int(ok), "pct": round(ok / len(sub) * 100, 1) if len(sub) else np.nan})
 kr = pd.DataFrame(rows); kr_k = int(kr.groupby("k").pct.max().pipe(lambda g: g[g >= 5].index.max()))
 kr["kmax_by_5pct"] = kr_k
-write_csv(kr, O / "threshold_kmax_relative.csv")
+write_csv(kr, O / "threshold_kmax_relative_n100.csv")
 
 # ---------- 4A：每層最少件數 ----------
 J = outcome_flags(M[M.in_Mj]).reset_index(drop=True); J["cell"] = J[STRATA].agg("|".join, axis=1)
@@ -250,9 +253,9 @@ st_b = read_csv(X / "E0_E1/E1_stability.csv", dtype={"target": str}); st_b = st_
 st_b["n_bin"] = pd.Categorical(st_b.n_bin, categories=["30–99", "100–299", "300–999", "1000–2999", "≥3000"], ordered=True)
 rows = [{"same_pct": sp, "reversed_pct": rp, "mmin": choose_mmin(st_b, same=sp, rev=rp)} for sp in [70, 80, 90] for rp in [5, 7, 10]]
 e1c = write_csv(pd.DataFrame(rows), O / "threshold_E1_criteria.csv")
-lt_b = read_csv(X / "E0_E1/E1_length.csv", dtype={"target": str}); lt_b = lt_b[lt_b.plan == "B"]
+lt_b = read_csv(X / "E0_E1/E1_length_n100.csv", dtype={"target": str}); lt_b = lt_b[lt_b.plan == "B"]
 mx = lt_b.groupby("k").pct.max()
-kpr = write_csv(pd.DataFrame({"k": mx.index.astype(int), "max_pct_01_10": mx.values}), O / "threshold_kmax_pct_range.csv")
+kpr = write_csv(pd.DataFrame({"k": mx.index.astype(int), "max_pct_01_10": mx.values}), O / "threshold_kmax_pct_range_n100.csv")
 k3, k4 = float(mx.loc[3]), float(mx.loc[4])          # 新資訊比例門檻落在 (k4, k3] 之間時，kmax 都是 3
 
 # ⑦ 分群 K 的 ARI 門檻
@@ -295,7 +298,7 @@ ck.ok(f"⑤ 主設定（預期 ≥ 10、每年 ≥ 100、容許 1 年）＝{NR} 
 ck.ok("⑥ 判準 80%／7% 選出 mmin＝300（同 WP2）", int(e1c[(e1c.same_pct == 80) & (e1c.reversed_pct == 7)].mmin.iloc[0]) == 300)
 ck.ok("⑥ 新資訊比例 5% 落在 k4 與 k3 之間（kmax＝3）", k4 < 5 <= k3)
 ck.ok("⑦ ARI 0.8 選出的 K＝各報告採用的 K", ck_K[ck_K.ari_threshold == .8].same_as_main.all())
-same_as_v2("robustness", ck, only={"threshold_kmax.csv", "threshold_kmax_detail.csv", "threshold_kmax_relative.csv", "threshold_4A.csv",
+same_as_v2("robustness", ck, only={"threshold_4A.csv",
                                     "threshold_hard_case.csv", "excluded_cells.csv", "excluded_by_cause.csv", "threshold_4A_minscan.csv",
-                                    "threshold_4A_win_loss_10.csv", "threshold_E1_criteria.csv", "threshold_kmax_pct_range.csv", "threshold_cluster_K.csv"})
+                                    "threshold_4A_win_loss_10.csv", "threshold_E1_criteria.csv", "threshold_cluster_K.csv"})
 ck.report()

@@ -119,13 +119,15 @@ def stability(C, Ca, Cb):
     return pd.DataFrame(rows)
 
 
-def length_table(C, inc_pp=.02):
+def length_table(C, inc_pp=.02, min_n=MMIN):
+    """各條件長度中，明顯、非冗餘、且相對每個父條件都有 ≥ inc_pp 增量的比例。
+    min_n：只看件數 ≥ min_n 的條件。v1、v2 用 100 件，v3 修正 5 改用最少件數（300 件），讓「最少件數 → 最多項數」的順序一致。"""
     rows = []
     for k in range(1, 7):
-        ck = C[(C.k == k) & (C.n_z >= 100)]
+        ck = C[(C.k == k) & (C.n_z >= min_n)]
         for q in TARGET:
             sk = ck[(strong(ck[f"lift{q}"]) != "其他") & ~ck.redundant]; inc = sk[f"min_increment{q}"]
-            rows.append({"k": k, "target": q, "n_conditions_100": len(ck), "strong_nonredundant": len(sk),
+            rows.append({"k": k, "target": q, "n_conditions_min_n": len(ck), "min_n": min_n, "strong_nonredundant": len(sk),
                          "increment_2pp": int((inc >= inc_pp).sum()) if k > 1 else len(sk),
                          "pct": round(((inc >= inc_pp).mean() if k > 1 else 1) * 100, 1) if len(sk) else np.nan})
     return pd.DataFrame(rows)

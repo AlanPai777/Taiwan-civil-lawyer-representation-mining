@@ -232,7 +232,8 @@ has("05", f"10 的兩個比例變成 {st.same_strong_pct['300–999']:.1f}% 和 
 ln = rd("experiments/E0_E1/E1_length.csv", dtype={"target": str}); ln = ln[ln.plan == "B"].set_index(["k", "target"]).pct
 has("05", f"三項條件中還有 {ln[3, '01']:.1f}%（01）和 {ln[3, '10']:.1f}%（10）提供新資訊，四項條件只剩 {ln[4, '01']:.1f}% 和 {ln[4, '10']:.1f}%", "5.2.3 三項與四項")
 e1 = rd("robustness/threshold_E1_criteria.csv"); ck.ok("5.2.2 70% 與 80% 都選 300 件，90% 選 1,000 件", set(e1[e1.same_pct <= 80].mmin) == {300} and set(e1[e1.same_pct == 90].mmin) == {1000})
-km = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("5.2.3 1.5 到 4 個百分點都是 3 項，1 個百分點是 4 項", set(km.loc[1.5:4]) == {3} and km[1.0] == 4)
+km = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("5.2.3 1 到 3 個百分點都是 3 項，0.5 是 4 項，4 以上是 2 項", set(km.loc[1:3]) == {3} and km[0.5] == 4 and set(km.loc[4:]) == {2})
+mn = rd("robustness/threshold_kmax_min_n.csv").set_index("min_n").kmax; ck.ok("5.2.3 與表 5.7：只看 100 件仍是 3 項，30 件是 4 項", mn[300] == 3 and mn[100] == 3 and mn[30] == 4)
 ms = rd("robustness/threshold_4A_minscan.csv"); ms = ms[(ms.definition == "全勝") & ms.min_per_stratum.between(10, 100)]
 ck.ok(f"每層 10 到 100 件，差距變化不到 0.8 個百分點（最大 {ms.diff_vs_30_pp.abs().max():.2f}）", len(ms) > 0 and ms.diff_vs_30_pp.abs().max() < .8 and "變化都不到 0.8 個百分點" in TXT["05"] and "差距變化不到 0.8 個百分點" in TXT["05"])
 e4 = rd("robustness/threshold_E4E5.csv"); ck.ok("合併與逐年檢查換值都達到標準", e4.pass_top50.all() and e4.pass_formal.all())
@@ -245,7 +246,7 @@ has("05", f"100 到 500 件時，仍找回 {tr.loc[['n(z) 100', 'n(z) 200', 'n(z
 has("05", f"放寬時仍找回 {tl[tl.lift < 1.5][fk].min():.1f}% 以上", "表 5.7 明顯門檻放寬"); ck.ok("表 5.7 提高門檻時符合者全部找回", (tl[tl.lift > 1.5].formal_eligible_exact_or_similar_pct == 100).all() and (tl.lift != 1.5).sum() == 7)
 for prm, lab in [("e_parent_min", "父條件預期件數 | 10 件 | 5、20 件"), ("min_year_n", "每年最少件數 | 100 件 | 50、200 件"), ("exceptions", "容許例外的年數 | 1 年 | 0、2 年")]:
     has("05", f"| {lab} | 仍找回 {e4[e4.param == prm][fk].min():.1f}% 以上 |", f"表 5.7 {lab[:8]}")
-kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.7 項數標準：共 7 種其他值，寬鬆 4 或 5 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1.5]) == {4, 5} and kk[5.0] == 2)
+kk = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("表 5.7 項數標準：共 7 種其他值，寬鬆 4 項、嚴格 2 項", len(kk) == 8 and set(kk[kk.index < 1]) == {4} and kk[5.0] == 2)
 ck.ok("表 5.7 每層件數：共 10 種其他值", rd("robustness/threshold_4A_minscan.csv").min_per_stratum.nunique() == 11)
 allv = list(tr.drop("主設定")[fk][["n(z) 100", "n(z) 200", "n(z) 500", "n(z) 1,000", "拿掉法院特徵"]]) + list(tl[tl.lift != 1.5][fk]) + list(e4[~e4.setting.isin(["父條件預期 ≥ 10", "每年最少 100 件", "容許 1 年例外"])][fk])
 ck.ok(f"圖 6.12：{len(allv)} 種換法中 {sum(v < 90 for v in allv)} 種沒有達到 90%", len(allv) == 18 and sum(v < 90 for v in allv) == 5 and "沒有達到標準的有 5 種" in TXT["06"])
@@ -266,7 +267,7 @@ ck.ok("6.2.2 案由名稱與三成的說法", (cq["00"].idxmax(), cq["00"].idxmi
 nu = rd("post_test/rules_test_null.csv").same_direction_pct; fi = rd("post_test/rules_test_fisher.csv"); bad = fi[~fi.holm_pass]
 has("06", f"打亂 {len(nu):,} 次。打亂之後，平均有 {nu.mean():.1f}% 的規則碰巧同方向，和丟硬幣差不多。最高的一次也只有 {nu.max():.1f}%", "6.3 打亂"); has("06", f"{len(fi)} 條中有 {int(fi.holm_pass.sum())} 條通過。沒有通過的 {len(bad)} 條中，{int((~bad.same_direction).sum())} 條就是方向相反的規則，另外 {int(bad.same_direction.sum())} 條方向相同", "6.3 檢定")
 my = fi[(fi.condition == "案由=抵押權") & (fi.target == 10)].iloc[0]; has("06", f"「案由＝抵押權 ⇒ 10」從 {my.frozen_lift_vs_parent:.2f} 倍降到 {my.test_lift_vs_parent:.2f} 倍", "6.3 抵押權"); ck.ok("6.3 抵押權沒有通過檢定，反向的 3 條都沒有通過", not my.holm_pass and not fi[~fi.same_direction].holm_pass.any())
-k3, k4 = max(ln[3, "01"], ln[3, "10"]), max(ln[4, "01"], ln[4, "10"]); has("05", f"三項條件的比例是 {k3:.1f}%，四項是 {k4:.1f}%", "5.2.3 5% 換值"); ck.ok("5.2.3 標準 3% 到 17% 都選 3 項，2% 選 4 項", k4 < 3 and k3 >= 17 and k4 >= 2 and ln[5].max() < 2)
+k3, k4 = max(ln[3, "01"], ln[3, "10"]), max(ln[4, "01"], ln[4, "10"]); has("05", f"三項條件的比例是 {k3:.1f}%，四項是 {k4:.1f}%", "5.2.3 5% 換值"); ck.ok("5.2.3 標準 1% 到 9% 都選 3 項，0.1% 以下才選 4 項", k4 < 1 and k3 >= 9 and round(k4, 1) == .1 and ln[5].max() < .1)
 ty = rd("robustness/threshold_typology_cells.csv").set_index("min_cell_n"); ck.ok("6.5 第一群占 63% 到 65%、99% 以上案件同群、50 與 1,000 件選出三群", ty.cluster1_share_pct.between(63, 65).all() and ty.same_cluster_cases_pct.min() > 99 and set(ty.index[ty.K_by_rule == 3]) == {50, 1000} and set(ty.K_by_rule) == {2, 3})
 wd = rd("stage4B/typology_metrics.csv").set_index("metric").value["ARI（K-means vs Ward）"]; has("06", f"和原本結果的一致程度是 {wd:.3f}", "6.5 Ward")
 ck.ok("第六章 6.3 不再使用 80% 判準", "80% 標準" not in TXT["06"] and "比例要 ≥ 80%" not in TXT["05"])

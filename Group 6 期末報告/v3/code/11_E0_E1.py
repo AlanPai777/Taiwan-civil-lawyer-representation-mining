@@ -7,7 +7,8 @@
       E0_quadrant_by_segment.csv   方案 A、B 各段的四象限件數與比例
       E0_single_lift.csv           單一條件在找規律、挑規律兩段的 Lift（看兩段是否相似）
       E1_stability.csv             找規律段的兩半：前半明顯的條件在後半是否同向且明顯（依 n(z) 級距）
-      E1_length.csv                各條件長度中，相對每個父條件都有 ≥ 2 個百分點增量的比例
+      E1_length.csv                各條件長度中，相對每個父條件都有 ≥ 2 個百分點增量的比例（只看 ≥ 最少件數 300 件的條件，v3 修正 5）
+      E1_length_n100.csv           同上，但用 v1、v2 的 100 件（對照用，並和 v2 核對重現性）
       E1_decision.csv              依事先寫定的判準選出的 mmin、kmax（方案 A、B，以及用 v1 資料驗證判準）
 執行：python3 11_E0_E1.py
 """
@@ -37,22 +38,24 @@ e0 = write_csv(pd.DataFrame(rows), O / "E0_quadrant_by_segment.csv")
 sl = pd.concat(lifts, ignore_index=True); write_csv(sl.round(4), O / "E0_single_lift.csv")
 
 # ---------- E1 ----------
-st_all, lt_all, dec = [], [], []
+st_all, lt_all, dec, lt_old = [], [], [], []
 for plan in "BA":
     C, _, _ = prep(load(f"{plan}_find")); C = redundancy(C)
     Ca, _, _ = prep(load(f"{plan}_find_a")); Cb, _, _ = prep(load(f"{plan}_find_b"))
-    st = stability(C, Ca, Cb).assign(plan=plan); lt = length_table(C).assign(plan=plan)
+    st = stability(C, Ca, Cb).assign(plan=plan); mm = choose_mmin(st)
+    lt = length_table(C, min_n=mm).assign(plan=plan); lt_old.append(length_table(C, min_n=100).assign(plan=plan))   # 修正 5：先選最少件數，再只看這麼多件以上的條件決定最多項數
     st_all.append(st); lt_all.append(lt)
-    dec.append({"plan": plan, "mmin": choose_mmin(st), "kmax": choose_kmax(lt), "n_conditions_find": len(C),
+    dec.append({"plan": plan, "mmin": mm, "kmax": choose_kmax(lt), "kmax_n100": choose_kmax(lt_old[-1]), "n_conditions_find": len(C),
                 "candidates_k3_mmin": int(((C.k <= 3) & (C.n_z >= (choose_mmin(st) or 0))).sum())})
 # 判準用 v1 的資料驗證：v1 主分析期與前後兩半（2017–2019／2020–2022），應選出 300、3
 v1c = pd.read_parquet(V1 / "experiments/conditions_main.parquet"); C1, _, _ = prep(v1c); C1 = redundancy(C1)
 C1a, _, _ = prep(pd.read_parquet(V1 / "experiments/conditions_main_a.parquet")); C1b, _, _ = prep(pd.read_parquet(V1 / "experiments/conditions_main_b.parquet"))
-st1 = stability(C1, C1a, C1b); lt1 = length_table(C1)
+st1 = stability(C1, C1a, C1b); lt1 = length_table(C1, min_n=100)   # v1 資料照 v1 的做法（100 件）核對
 dec.append({"plan": "v1（核對）", "mmin": choose_mmin(st1), "kmax": choose_kmax(lt1), "n_conditions_find": len(C1),
             "candidates_k3_mmin": int(((C1.k <= 3) & (C1.n_z >= 300)).sum())})
 st_all = write_csv(pd.concat(st_all + [st1.assign(plan="v1")], ignore_index=True), O / "E1_stability.csv")
-lt_all = write_csv(pd.concat(lt_all + [lt1.assign(plan="v1")], ignore_index=True), O / "E1_length.csv")
+lt_all = write_csv(pd.concat(lt_all, ignore_index=True), O / "E1_length.csv")
+lt_n100 = write_csv(pd.concat(lt_old + [lt1.assign(plan="v1")], ignore_index=True), O / "E1_length_n100.csv")
 dec = write_csv(pd.DataFrame(dec), O / "E1_decision.csv")
 
 pd.set_option("display.width", 220)
@@ -71,7 +74,10 @@ d = dec.set_index("plan")
 ck.ok("判準用在 v1 資料上選出 v1 的設定（mmin 300、kmax 3）", d.loc["v1（核對）", "mmin"] == 300 and d.loc["v1（核對）", "kmax"] == 3)
 ck.ok("方案 A、B 都選得出 mmin 與 kmax", d.loc[["A", "B"], "mmin"].notna().all() and d.loc[["A", "B"], "kmax"].notna().all())
 ck.ok("各段四象限加總＝N", (e0[[f"n{q}" for q in Q]].sum(axis=1) == e0.N).all())
-for f in ["E0_quadrant_by_segment.csv", "E1_stability.csv", "E1_length.csv", "E1_decision.csv"]:
+for f in ["E0_quadrant_by_segment.csv", "E1_stability.csv"]:
     a, b2 = read_csv(O / f), read_csv(V2 / "experiments/E0_E1" / f)
     ck.ok(f"v3 {f} 與 v2 完全相同（重現性）", a.shape == b2.shape and a.astype(str).equals(b2.astype(str)))
+a, b2 = read_csv(O / "E1_length_n100.csv").drop(columns="min_n").rename(columns={"n_conditions_min_n": "n_conditions_100"}), read_csv(V2 / "experiments/E0_E1/E1_length.csv")
+ck.ok("用 100 件時，E1_length 與 v2 完全相同（重現性，修正 5 之前的做法）", a.shape == b2.shape and a.astype(str).equals(b2.astype(str)))
+ck.ok("修正 5：方案 B 用 300 件和用 100 件，最多項數都是 3", d.loc["B", "kmax"] == 3 and d.loc["B", "kmax_n100"] == 3)
 ck.report()
