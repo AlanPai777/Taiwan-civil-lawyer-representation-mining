@@ -317,4 +317,8 @@ ck.ok(f"參考文獻每一筆都被正文引用（{sorted(set(listed) - cited) o
 old = [(k, m.group(0)) for k, v in body.items() if k != "08" for m in re.finditer(r"[（(](?:[A-Z][^（）()，,]*|[\u4e00-\u9fff]{2,4})[，,] ?(?:19|20)\d\d[ab]?[）)]|[A-Za-z\u4e00-\u9fff]（(?:19|20)\d\d[ab]?）", v)
        if "轉引自" not in v[m.start():m.end() + 12]]
 ck.ok(f"正文沒有殘留作者年份的引用（{old[:3] or '無'}）", not old)
+# ---------- 4.7 兩半的組成（99_split_balance.py） ----------
+SB = rd("data/split_balance.csv"); q00 = SB[(SB.feature == "代理情形") & (SB.category == "00")].iloc[0]
+has("04", f"兩半的比例最多只差 {SB.diff_pp.abs().max():.2f} 個百分點。例如雙方都沒有律師的比例，找規律段是 {q00.find_pct:.2f}%，挑規律段是 {q00.select_pct:.2f}%", "4.7 兩半的組成")
+SS = rd("data/split_balance_seeds.csv"); has("04", f"換成 6.6.3 節另外 4 種切法，兩半最多也只差 {SS[SS.seed != 20261216].max_diff_pp.max():.2f} 個百分點", "4.7 其他切法的組成")
 ck.report()
