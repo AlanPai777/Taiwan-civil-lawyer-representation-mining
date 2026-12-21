@@ -232,6 +232,9 @@ has("05", f"10 的兩個比例變成 {st.same_strong_pct['300–999']:.1f}% 和 
 ln = rd("experiments/E0_E1/E1_length.csv", dtype={"target": str}); ln = ln[ln.plan == "B"].set_index(["k", "target"]).pct
 has("05", f"三項條件中還有 {ln[3, '01']:.1f}%（01）和 {ln[3, '10']:.1f}%（10）提供新資訊，四項條件只剩 {ln[4, '01']:.1f}% 和 {ln[4, '10']:.1f}%", "5.2.3 三項與四項")
 e1 = rd("robustness/threshold_E1_criteria.csv"); ck.ok("5.2.2 70% 與 80% 都選 300 件，90% 選 1,000 件", set(e1[e1.same_pct <= 80].mmin) == {300} and set(e1[e1.same_pct == 90].mmin) == {1000})
+ms_ = rd("robustness/threshold_mmin_by_strength.csv").set_index("strength").mmin; ck.ok("5.2.2 明顯門檻 1.2–1.75 倍選 300 件，2 倍 1,000 件，2.5 倍 3,000 件", set(ms_.loc[1.2:1.75]) == {300} and ms_[2.0] == 1000 and ms_[2.5] == 3000)
+has("05", f"換成 1.2 到 1.75 倍，仍然選出 {ms_[1.75]} 件，換成 2 倍會變成 {ms_[2.0]:,} 件，換成 2.5 倍會變成 {ms_[2.5]:,} 件", "5.2.2 明顯門檻與最少件數")
+has("05", "最少件數在 1.75 倍以下仍是 300 件，2 倍以上變成 1,000 件以上 |", "表 5.7 明顯門檻與最少件數")
 km = rd("robustness/threshold_kmax.csv").set_index("increment_pp").kmax; ck.ok("5.2.3 1 到 3 個百分點都是 3 項，0.5 是 4 項，4 以上是 2 項", set(km.loc[1:3]) == {3} and km[0.5] == 4 and set(km.loc[4:]) == {2})
 mn = rd("robustness/threshold_kmax_min_n.csv").set_index("min_n").kmax; ck.ok("5.2.3 與表 5.7：只看 100 件仍是 3 項，30 件是 4 項", mn[300] == 3 and mn[100] == 3 and mn[30] == 4)
 ms = rd("robustness/threshold_4A_minscan.csv"); ms = ms[(ms.definition == "全勝") & ms.min_per_stratum.between(10, 100)]
