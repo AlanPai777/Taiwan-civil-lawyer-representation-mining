@@ -1,0 +1,85 @@
+﻿範圍,指標A,指標B,Spearman
+01 內,Lift（|log|）,Confidence,0.115
+01 內,Lift（|log|）,|Δ|,0.642
+01 內,Lift（|log|）,|PS|,0.423
+01 內,Lift（|log|）,Support,-0.132
+01 內,Lift（|log|）,H-confidence,-0.139
+01 內,Lift（|log|）,相對父條件（|log|）,0.067
+01 內,Lift（|log|）,保守強度（兩期較弱者）,0.029
+01 內,Confidence,|Δ|,0.812
+01 內,Confidence,|PS|,0.134
+01 內,Confidence,Support,0.392
+01 內,Confidence,H-confidence,0.401
+01 內,Confidence,相對父條件（|log|）,-0.287
+01 內,Confidence,保守強度（兩期較弱者）,-0.168
+01 內,|Δ|,|PS|,0.337
+01 內,|Δ|,Support,0.203
+01 內,|Δ|,H-confidence,0.206
+01 內,|Δ|,相對父條件（|log|）,-0.189
+01 內,|Δ|,保守強度（兩期較弱者）,-0.121
+01 內,|PS|,Support,0.729
+01 內,|PS|,H-confidence,0.725
+01 內,|PS|,相對父條件（|log|）,-0.147
+01 內,|PS|,保守強度（兩期較弱者）,0.324
+01 內,Support,H-confidence,0.999
+01 內,Support,相對父條件（|log|）,-0.281
+01 內,Support,保守強度（兩期較弱者）,0.248
+01 內,H-confidence,相對父條件（|log|）,-0.283
+01 內,H-confidence,保守強度（兩期較弱者）,0.246
+01 內,相對父條件（|log|）,保守強度（兩期較弱者）,0.421
+10 內,Lift（|log|）,Confidence,0.178
+10 內,Lift（|log|）,|Δ|,0.747
+10 內,Lift（|log|）,|PS|,0.478
+10 內,Lift（|log|）,Support,-0.063
+10 內,Lift（|log|）,H-confidence,-0.086
+10 內,Lift（|log|）,相對父條件（|log|）,0.081
+10 內,Lift（|log|）,保守強度（兩期較弱者）,0.045
+10 內,Confidence,|Δ|,0.769
+10 內,Confidence,|PS|,0.132
+10 內,Confidence,Support,0.367
+10 內,Confidence,H-confidence,0.407
+10 內,Confidence,相對父條件（|log|）,-0.213
+10 內,Confidence,保守強度（兩期較弱者）,-0.101
+10 內,|Δ|,|PS|,0.379
+10 內,|Δ|,Support,0.179
+10 內,|Δ|,H-confidence,0.191
+10 內,|Δ|,相對父條件（|log|）,-0.096
+10 內,|Δ|,保守強度（兩期較弱者）,-0.046
+10 內,|PS|,Support,0.744
+10 內,|PS|,H-confidence,0.718
+10 內,|PS|,相對父條件（|log|）,-0.107
+10 內,|PS|,保守強度（兩期較弱者）,0.353
+10 內,Support,H-confidence,0.99
+10 內,Support,相對父條件（|log|）,-0.25
+10 內,Support,保守強度（兩期較弱者）,0.307
+10 內,H-confidence,相對父條件（|log|）,-0.258
+10 內,H-confidence,保守強度（兩期較弱者）,0.297
+10 內,相對父條件（|log|）,保守強度（兩期較弱者）,0.337
+兩代理合併,Lift（|log|）,Confidence,-0.002
+兩代理合併,Lift（|log|）,|Δ|,0.645
+兩代理合併,Lift（|log|）,|PS|,0.459
+兩代理合併,Lift（|log|）,Support,-0.071
+兩代理合併,Lift（|log|）,H-confidence,-0.113
+兩代理合併,Lift（|log|）,相對父條件（|log|）,0.069
+兩代理合併,Lift（|log|）,保守強度（兩期較弱者）,0.038
+兩代理合併,Confidence,|Δ|,0.677
+兩代理合併,Confidence,|PS|,0.209
+兩代理合併,Confidence,Support,0.503
+兩代理合併,Confidence,H-confidence,0.372
+兩代理合併,Confidence,相對父條件（|log|）,-0.248
+兩代理合併,Confidence,保守強度（兩期較弱者）,-0.118
+兩代理合併,|Δ|,|PS|,0.498
+兩代理合併,|Δ|,Support,0.307
+兩代理合併,|Δ|,H-confidence,0.139
+兩代理合併,|Δ|,相對父條件（|log|）,-0.119
+兩代理合併,|Δ|,保守強度（兩期較弱者）,-0.048
+兩代理合併,|PS|,Support,0.758
+兩代理合併,|PS|,H-confidence,0.667
+兩代理合併,|PS|,相對父條件（|log|）,-0.126
+兩代理合併,|PS|,保守強度（兩期較弱者）,0.318
+兩代理合併,Support,H-confidence,0.932
+兩代理合併,Support,相對父條件（|log|）,-0.26
+兩代理合併,Support,保守強度（兩期較弱者）,0.259
+兩代理合併,H-confidence,相對父條件（|log|）,-0.27
+兩代理合併,H-confidence,保守強度（兩期較弱者）,0.271
+兩代理合併,相對父條件（|log|）,保守強度（兩期較弱者）,0.379

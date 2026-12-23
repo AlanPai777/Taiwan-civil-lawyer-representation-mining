@@ -1,0 +1,25 @@
+{
+ "mode": "final",
+ "time": "2026-12-16T17:51:26",
+ "hash_ok": {
+  "final_test/frozen_rules_B.csv": true,
+  "final_test/frozen_rules_A.csv": true,
+  "final_test/frozen_4A.csv": true,
+  "final_test/frozen_difficulty.csv": true,
+  "stage4A/cluster_cells.csv": true,
+  "data/segments.parquet": true,
+  "code/60_final_test.py": true,
+  "code/common.py": true,
+  "code/rules.py": true
+ },
+ "preregistration_commit": "867749550277812d717193a4528f78f28c5be920 2026-12-16T17:51:05+08:00",
+ "tracked": true,
+ "clean": true,
+ "n_test_M": 359207,
+ "n_test_Mj": 311645,
+ "years": [
+  2023,
+  2024,
+  2025
+ ]
+}

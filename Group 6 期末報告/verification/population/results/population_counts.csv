@@ -1,0 +1,105 @@
+﻿範圍,期間,類別,重建,基準,差異,基準來源
+主表,兩期及期間外,全部,1316341,1316341,0,reconciliation
+M0,兩期,全部,1133021,1133021,0,reconciliation
+M,兩期,全部,1073085,1073085,0,reconciliation
+M,2017–2022,全部,713878,713878,0,reconciliation
+M,2023–2025,全部,359207,359207,0,reconciliation
+Mj,兩期,全部,935285,935285,0,reconciliation
+Mj,2017–2022,全部,623640,623640,0,reconciliation
+Mj,2023–2025,全部,311645,311645,0,reconciliation
+M × quadrant,2017–2022,00,573851,573851,0,cases_M
+M × quadrant,2017–2022,01,58814,58814,0,cases_M
+M × quadrant,2017–2022,10,20593,20593,0,cases_M
+M × quadrant,2017–2022,11,60620,60620,0,cases_M
+M × quadrant,2023–2025,00,277556,277556,0,cases_M
+M × quadrant,2023–2025,01,36710,36710,0,cases_M
+M × quadrant,2023–2025,10,10887,10887,0,cases_M
+M × quadrant,2023–2025,11,34054,34054,0,cases_M
+Mj × result,2017–2022,勝敗互見,132561,132561,0,cases_M
+Mj × result,2017–2022,原告勝訴,418579,418579,0,cases_M
+Mj × result,2017–2022,原告敗訴,72500,72500,0,cases_M
+Mj × result,2023–2025,勝敗互見,76546,76546,0,cases_M
+Mj × result,2023–2025,原告勝訴,195913,195913,0,cases_M
+Mj × result,2023–2025,原告敗訴,39186,39186,0,cases_M
+M × amount_bin,2017–2022,1000萬以上,19149,19149,0,cases_M
+M × amount_bin,2017–2022,10萬–50萬,234532,234532,0,cases_M
+M × amount_bin,2017–2022,10萬以下,281017,281017,0,cases_M
+M × amount_bin,2017–2022,150萬–500萬,61683,61683,0,cases_M
+M × amount_bin,2017–2022,500萬–1000萬,18880,18880,0,cases_M
+M × amount_bin,2017–2022,50萬–150萬,89132,89132,0,cases_M
+M × amount_bin,2017–2022,無金額,9485,9485,0,cases_M
+M × amount_bin,2023–2025,1000萬以上,10270,10270,0,cases_M
+M × amount_bin,2023–2025,10萬–50萬,104155,104155,0,cases_M
+M × amount_bin,2023–2025,10萬以下,138859,138859,0,cases_M
+M × amount_bin,2023–2025,150萬–500萬,36964,36964,0,cases_M
+M × amount_bin,2023–2025,500萬–1000萬,10713,10713,0,cases_M
+M × amount_bin,2023–2025,50萬–150萬,53106,53106,0,cases_M
+M × amount_bin,2023–2025,無金額,5140,5140,0,cases_M
+M × cause_group,2017–2022,不當得利,10176,10176,0,cases_M
+M × cause_group,2017–2022,保險事件,1675,1675,0,cases_M
+M × cause_group,2017–2022,信用卡及消費款,138250,138250,0,cases_M
+M × cause_group,2017–2022,借貸,211344,211344,0,cases_M
+M × cause_group,2017–2022,僱傭及勞動,13891,13891,0,cases_M
+M × cause_group,2017–2022,公司事件,874,874,0,cases_M
+M × cause_group,2017–2022,公寓大廈管理費,4612,4612,0,cases_M
+M × cause_group,2017–2022,公用事業費用,13728,13728,0,cases_M
+M × cause_group,2017–2022,其他,45847,45847,0,cases_M
+M × cause_group,2017–2022,分割共有物,12944,12944,0,cases_M
+M × cause_group,2017–2022,契約及違約,6924,6924,0,cases_M
+M × cause_group,2017–2022,委任,1288,1288,0,cases_M
+M × cause_group,2017–2022,強制執行事件,8173,8173,0,cases_M
+M × cause_group,2017–2022,所有權及占有,28736,28736,0,cases_M
+M × cause_group,2017–2022,承攬,7902,7902,0,cases_M
+M × cause_group,2017–2022,抵押權,5557,5557,0,cases_M
+M × cause_group,2017–2022,損害賠償,151362,151362,0,cases_M
+M × cause_group,2017–2022,票據,20786,20786,0,cases_M
+M × cause_group,2017–2022,租賃,6738,6738,0,cases_M
+M × cause_group,2017–2022,繼承,7748,7748,0,cases_M
+M × cause_group,2017–2022,買賣,15323,15323,0,cases_M
+M × cause_group,2023–2025,不當得利,6907,6907,0,cases_M
+M × cause_group,2023–2025,保險事件,1328,1328,0,cases_M
+M × cause_group,2023–2025,信用卡及消費款,37496,37496,0,cases_M
+M × cause_group,2023–2025,借貸,71842,71842,0,cases_M
+M × cause_group,2023–2025,僱傭及勞動,6002,6002,0,cases_M
+M × cause_group,2023–2025,公司事件,368,368,0,cases_M
+M × cause_group,2023–2025,公寓大廈管理費,1852,1852,0,cases_M
+M × cause_group,2023–2025,公用事業費用,14153,14153,0,cases_M
+M × cause_group,2023–2025,其他,23918,23918,0,cases_M
+M × cause_group,2023–2025,分割共有物,7460,7460,0,cases_M
+M × cause_group,2023–2025,契約及違約,4133,4133,0,cases_M
+M × cause_group,2023–2025,委任,530,530,0,cases_M
+M × cause_group,2023–2025,強制執行事件,4324,4324,0,cases_M
+M × cause_group,2023–2025,所有權及占有,14451,14451,0,cases_M
+M × cause_group,2023–2025,承攬,3800,3800,0,cases_M
+M × cause_group,2023–2025,抵押權,2476,2476,0,cases_M
+M × cause_group,2023–2025,損害賠償,133519,133519,0,cases_M
+M × cause_group,2023–2025,票據,8565,8565,0,cases_M
+M × cause_group,2023–2025,租賃,3464,3464,0,cases_M
+M × cause_group,2023–2025,繼承,2542,2542,0,cases_M
+M × cause_group,2023–2025,買賣,10077,10077,0,cases_M
+M × procedure,2017–2022,小額,265976,265976,0,cases_M
+M × procedure,2017–2022,簡易,269091,269091,0,cases_M
+M × procedure,2017–2022,通常,178811,178811,0,cases_M
+M × procedure,2023–2025,小額,132124,132124,0,cases_M
+M × procedure,2023–2025,簡易,129915,129915,0,cases_M
+M × procedure,2023–2025,通常,97168,97168,0,cases_M
+M × specialty,2017–2022,一般,677010,677010,0,cases_M
+M × specialty,2017–2022,保險,8767,8767,0,cases_M
+M × specialty,2017–2022,其他專業,792,792,0,cases_M
+M × specialty,2017–2022,勞動,16333,16333,0,cases_M
+M × specialty,2017–2022,消費,927,927,0,cases_M
+M × specialty,2017–2022,營建,6920,6920,0,cases_M
+M × specialty,2017–2022,醫療,1086,1086,0,cases_M
+M × specialty,2017–2022,金融,2043,2043,0,cases_M
+M × specialty,2023–2025,一般,337120,337120,0,cases_M
+M × specialty,2023–2025,保險,6530,6530,0,cases_M
+M × specialty,2023–2025,其他專業,254,254,0,cases_M
+M × specialty,2023–2025,勞動,7574,7574,0,cases_M
+M × specialty,2023–2025,消費,704,704,0,cases_M
+M × specialty,2023–2025,營建,3610,3610,0,cases_M
+M × specialty,2023–2025,醫療,597,597,0,cases_M
+M × specialty,2023–2025,金融,2818,2818,0,cases_M
+M × court_type,2017–2022,地方法院,215572,215572,0,cases_M
+M × court_type,2017–2022,簡易庭,498306,498306,0,cases_M
+M × court_type,2023–2025,地方法院,116127,116127,0,cases_M
+M × court_type,2023–2025,簡易庭,243080,243080,0,cases_M

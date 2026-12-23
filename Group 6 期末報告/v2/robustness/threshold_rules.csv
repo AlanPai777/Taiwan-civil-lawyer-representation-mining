@@ -1,0 +1,9 @@
+﻿setting,mmin,lift,drop_court,n_selected,n_robust,top50_jaccard,formal_exact_pct,formal_exact_or_similar_pct,formal_eligible,formal_eligible_exact_or_similar_pct,pass_top50,pass_formal_exact,pass_formal_similar
+主設定,300,1.5,False,229,220,1.0,100.0,100.0,220,100.0,True,True,True
+n(z) 100,100,1.5,False,282,242,0.9231,100.0,100.0,220,100.0,True,True,True
+n(z) 200,200,1.5,False,249,236,1.0,100.0,100.0,220,100.0,True,True,True
+n(z) 500,500,1.5,False,201,193,0.7544,87.7273,87.7273,193,100.0,True,False,False
+"n(z) 1,000",1000,1.5,False,166,159,0.6129,72.2727,72.2727,159,100.0,False,False,False
+Lift 1.25,300,1.25,False,535,495,0.8182,97.2727,100.0,220,100.0,True,True,True
+Lift 2.0,300,2.0,False,95,95,0.9231,41.3636,43.1818,91,100.0,True,False,False
+拿掉法院特徵,300,1.5,True,120,118,0.7241,53.6364,53.6364,118,100.0,True,False,False

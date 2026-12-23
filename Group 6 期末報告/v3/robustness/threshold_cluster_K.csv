@@ -1,0 +1,7 @@
+﻿source,ari_threshold,K,fallback_max_ari,K_main,same_as_main
+4A 結果分布分群,0.7,3,False,3,True
+4A 結果分布分群,0.8,3,False,3,True
+4A 結果分布分群,0.9,3,False,3,True
+4B 配置類型,0.7,5,False,2,False
+4B 配置類型,0.8,2,False,2,True
+4B 配置類型,0.9,2,True,2,True

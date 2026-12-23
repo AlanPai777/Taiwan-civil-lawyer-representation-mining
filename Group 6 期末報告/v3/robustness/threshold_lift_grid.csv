@@ -1,0 +1,9 @@
+﻿lift,in_V7_grid,n_selected,n_robust,top50_jaccard,formal_exact_or_similar_pct,formal_eligible,formal_eligible_exact_or_similar_pct
+1.2,False,221,219,0.9231,97.541,122,97.541
+1.25,True,206,204,0.9231,97.541,122,97.541
+1.3,False,182,180,0.9608,97.541,122,97.541
+1.4,False,149,148,1.0,100.0,122,100.0
+1.5,True,123,122,1.0,100.0,122,100.0
+1.75,False,92,92,1.0,75.4098,91,100.0
+2.0,True,71,71,0.9608,58.1967,70,100.0
+2.5,False,39,39,0.6481,31.1475,37,100.0

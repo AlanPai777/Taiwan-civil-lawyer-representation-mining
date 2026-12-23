@@ -1,0 +1,2 @@
+﻿z_id,condition,k,target,n_z,o,e,lift,redundant,best_parent,p_parent,e_parent,lift_vs_parent,ext_n_z,ext_o,ext_lift,ext_lift_vs_parent,frequency,strength,zero,zero_meaningful_global,zero_meaningful_parent,in_traditional,novel_vs_parent,ext_enough,ext_replicated,value_class,parent_direction,value_type,來源
+z0154,案由=信用卡及消費款 & 法院=基隆地方法院,2,01,2278,0,187.677,0.0,False,案由=信用卡及消費款,0.005,10.892,0.044,892,12,0.132,1.111,低頻,明顯缺乏,True,True,True,False,True,True,方向相反,明顯且有新資訊（延伸期反轉）,比父條件缺乏,,只有方案 C 找得到

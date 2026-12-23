@@ -1,0 +1,4 @@
+﻿version,candidates,checked_in_select,passed_select,e4_selected,e5_robust,e5_conditions,core_5_seeds,test_n_enough,test_same_direction_pct,test_still_strong_pct,test_median_strength,perm_actual_selected,perm_null_mean_selected,perm_false_share_pct
+v1,,,,229,208,185,,,,,,,,
+v2,5048.0,424.0,399.0,229,220,175,152.0,212.0,94.34,64.151,1.658,229.0,10.31,4.502
+v3,5048.0,424.0,152.0,123,122,87,101.0,120.0,97.5,79.167,1.821,123.0,0.02,0.016
