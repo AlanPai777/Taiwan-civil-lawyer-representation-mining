@@ -30,8 +30,8 @@
 
 ## 期末報告與簡報
 
-- 期末報告（Google Docs，持續更新中）：https://docs.google.com/document/d/16uOWE8YJgpk93XwfrxtpFdR1TtigWRL2Zn-EghevYpw/edit?usp=sharing
-- 簡報（共同編輯中，持續更新中）：https://canva.link/pxoiqcqar6noujf
+- 期末報告（Google Docs，持續更新中）：[Google Docs](https://docs.google.com/document/d/16uOWE8YJgpk93XwfrxtpFdR1TtigWRL2Zn-EghevYpw/edit?usp=sharing)
+- 簡報（共同編輯中，持續更新中）：[Canva](https://canva.link/pxoiqcqar6noujf)
 
 ## 研究問題
 
