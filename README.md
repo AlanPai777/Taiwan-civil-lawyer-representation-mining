@@ -61,19 +61,22 @@
 ## 資料夾
 
 ```
+├── code/                    分析程式（檔名數字就是執行順序）
+├── data/                    分析用案件資料 cases_M.parquet 與資料切分
+├── experiments/             條件列舉、規則挑選與合併
+├── final_test/  post_test/  新年份的最終測試與測試後分析
+├── stage4A/  stage4B/       判決結果比較、律師資源配置類型
+├── robustness/              穩健性分析
+├── report/                  報告、原稿與圖
+├── dashboard/               dashboard 產生程式
+├── docs/                    事前登記、偏差紀錄、線上 dashboard 與截圖
 ├── data_preprocessing/      原始資料的解析、去重、篩選與欄位建立
-├── Group 6 期末報告/
-│   ├── v3/                  目前版本：code/、stage4A/、stage4B/、robustness/、report/ 等
-│   ├── v2/                  前一版
-│   ├── code/                第一版正式分析（v3 沿用它的 data/cases_M.parquet）
-│   └── verification/ 等     第一版的獨立驗證與補充分析
-├── analysis/                早期草稿，已被取代
-└── docs/                    研究設計文件、線上 dashboard（index.html）與截圖
+└── history/                 舊版分析與早期研究文件（僅供查閱）
 ```
 
 ## 如何重跑
 
-分析所需的 `cases_M.parquet` 已經在 repo 裡。
+分析所需的 `data/cases_M.parquet` 已經在 repo 裡。
 
 ```bash
 git clone https://github.com/AlanPai777/Taiwan-civil-lawyer-representation-mining.git
@@ -82,10 +85,10 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install pandas pyarrow numpy scipy scikit-learn statsmodels mlxtend matplotlib pillow reportlab pypdfium2 python-docx py7zr pytest
 ```
 
-`Group 6 期末報告/v3/code/` 的檔名數字就是執行順序，例如：
+`code/` 的檔名數字就是執行順序，例如：
 
 ```bash
-python3 -B "Group 6 期末報告/v3/code/01_build_segments.py"
+python3 -B code/01_build_segments.py
 ```
 
 圖表和 PDF 需要中文字型，程式會自動搜尋系統常見的字型資料夾。

@@ -5,7 +5,7 @@ data_preprocessing/deliverables/excel/
 data_preprocessing/data/raw/cases/
 data_preprocessing/data/raw/docs/
 data_preprocessing/data/interim/
-analysis/data/excluded.csv
+history/analysis/data/excluded.csv
 
 __pycache__/
 .pytest_cache/
